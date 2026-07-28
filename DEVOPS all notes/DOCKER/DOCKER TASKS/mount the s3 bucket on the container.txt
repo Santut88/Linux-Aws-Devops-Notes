@@ -1,0 +1,21 @@
+**MOUNT THE S3 BUCKET ON THE DOCKER-CONTAINER**
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.create a container
+   { docker run -it --privileged --name ubuntu1 --rm ubuntu }
+
+    1  apt-get update
+    2  apt-get install s3fs -y
+    3  echo "<access_key>:<secret_key>" > ~/.mayur-passwd
+    4  chmod 600 ~/.mayur-passwd
+    5  mkdir /mnt/s3
+    6  s3fs mayur-s3-bucket /mnt/s3 -o passwd_file=/root/.mayur-passwd -o url=https://s3.amazonaws.com -o use_path_request_style
+    7  ls /mnt/s3
+    9  cd /mnt/s3/
+   11  touch file1
+   12  touch mayur
+
+2.check on the s3 bucket wheather the files are created or not
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------

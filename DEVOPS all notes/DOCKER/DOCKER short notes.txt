@@ -1,0 +1,291 @@
+DOCKER===>>
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**what is docker**
+1.docker is a free and open source platform as a service that uses the os-level virtualization to create , package,shipping and running the applications.
+2.it provides the ability to run an application in an isolated environment called container
+3.makes deployment and development efficient
+
+**why need a docker**
+Because docker provides the flexibility to create and runs the application on the same host os as other applications runs in the isolated environment
+
+**docker images**
+1.it is a kind of ready to use sodtware read only template
+2.images is made with source codes,libraris,exrternal dependencies and tools
+3.images can not be upadated
+4.if you want to make change in image you have yo create new image
+5.images can not run directly
+
+example:-
+1.application tools and libraries.
+   1.node js setup 
+   2.react setup
+   3.code of appplicaton
+   4.any other supporting tools
+   5.docker file too
+2.we say that image is a template of project
+
+
+**docker container**
+1.the contaianer is a process that runs application with images 
+2.container is an isolated process
+3.means container run independenlty on computer
+4.container is nothing but the instance that runs the application
+
+**dockerhub**
+1.dockerhub is nothing but the registry of docker images
+2.it is also the repo where we can push our docker images
+
+**Base image**
+1.sometimes project need another image of programming language or other library
+2.eg.in node js project needs a base image of node js.
+             build                   run
+dockerfile==========>docker images============>docker container
+
+
+**DOCEKR VS VIRTUAL MACHINE**
+
+Docker containers:-
+1.low impact on os,very fast,low disk space usage
+2.sharing rebuilding and distribution is easy
+3.encapsulate apps instead of whole machine
+
+virtual machine:-
+1.high impact on os,slower,high disk space usage
+2.sharing,rebuilding and distribution is challenging
+3.encapsulate whole machine
+
+
+**FLOW OF DOCKER**
+
+dockerfile--------->image---------->multiple containers
+
+
+**dockerfile**
+dockerfile is a text document that have all the command that a user could call on command line to assemble an image.
+
+
+**dockerhub**
+1.dockerhub is a registry that have the docker images
+2.its a repo where we can also push our customized docker images
+3.more than 100000 plus docker container images available on dockerhub
+
+           build         push
+dockerfile------->image--------->dockerhub or private repo
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+**SAMPLE PROJECT**
+1.download node for windows
+2.another is vs-code for code
+
+1.open folder(project) as integrated terminal in vs-code
+   1.node -v   
+   2.npx create-react-app testapp 
+        testapp folder created
+   3.cd testapp/
+   4.npm start
+      localhost:3000
+   5.delete node modules
+   
+2.create a dockerfile in project folder
+   FROM node:20
+   WORKDIR /myapp
+   COPY . /myapp 
+   RUN npm install 
+   EXPOSE  3000
+   CMD ["npm", "start"]
+
+3.docker build -t nodeapp .
+4.docker images
+5.docker run -d -p 3000:3000 --name "app" nodeapp
+6.docker ps -a
+7.{localhost:3000} / {public_ip:3000}
+
+#these command can automatically removes the container when u stop the   container
+8.{ docker run -d -p 3000:3000 --rm --name "app" nodeapp }
+
+##Push the image in the dockerhub
+9.docker tag nodeapp mayurpandit25/devops:newest
+10.docker login 
+11.docker push mayurpandit25/devops:newest
+
+##How to pull these customized dockerhub images 
+1.docker pull mayurpandit25/devops:newest
+2.docker images
+3.docker run -d -p 3000:3000 --rm --name "myapp" (image_id)
+4.{localhost:3000} / {public_ip:3000}
+
+##you can also backup your container data in volume
+1.docker run -d -p 3000:3000 -v myvol:/myapp/ --name "mynode" (image_id)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+**DOCKER-IGNORE**
+
+generally used for not copying files in the main folder that havent we used 
+
+1.create a folder (.dockerignore)
+
+   #we can simple name the files that we can ignore like
+     1.dockerfile
+     2..git
+  
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ **DOCKER NETWORKING**
+
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+**DOCKER COMPOSE**
+
+   generally used for creating multiple container at once with the help of docker-compose 
+
+1.create a docker-compose.yml file in vs-code
+
+version: '3'
+services: 
+   mysqldb:
+      image: mysql:latest 
+      port: 
+        - 3306:3306
+      environment: 
+        - MYSQL_ROOT_PASSOWRD="admin123"
+        - MYSQL_DATABASE="userinfo"
+      container_name: "mysqldb"
+      
+   httpd:
+      image: httpd:latest 
+      ports: 
+        - 8001:80 
+      container_name: "myweb1"
+ 
+   nginx:
+      image: nginx:latest 
+      ports:
+        - 8002:80 
+      container_name: "myweb2"
+     
+
+2.docker-compose up -d
+3.docker ps
+4.docker-compose down 
+5.docker ps
+
+##If your file name is docker-compose2.yml then you can run like these
+1.docker-compose -f docker-compose2.yml up -d
+2.docker-compose -f docker-compose2.yml down 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+**YOU CAN ALSO WRITE YOUR YAML FILE IN JSON FORMAT**
+
+1.search...convert yaml to json in browser and convert your file content in jason form and copy these contents
+
+2.create docker-compose.json
+
+
+{
+  "version": "3",
+  "services": {
+    "httpd": {
+      "image": "httpd:latest",
+      "ports": [
+        "8001:80"
+      ],
+      "container_name": "myweb1"
+    },
+    "nginx": {
+      "image": "nginx:latest",
+      "ports": [
+        "8002:80"
+      ],
+      "container_name": "myweb2"
+    }
+  }
+}
+
+
+3.docker-compose -f docker-compose.json up -d
+4.docker-compose -f docker-compose.json down
+
+##because yaml file is a superset of jason file thats why we can also write yaml file in jason format
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**DOCKER COMPOSE BASIC COMMANDS**
+
+1.docker-compose up ---------------------it can create the containers,volume as well as create the networks
+2.docker-compose down -------------------it can delete the containers ,volume as well as network
+3.docker-compose create -----------------it can only create the containers but not crates the networks
+4.docker-compose start ------------------starts the stop containers
+5.docker-compose stop -------------------stop the runnning containers
+6.docker compose rm  --------------------it can remove the containers
+7.docker-compose pause ------------------it can pause the container
+8.docker-compose unpause ----------------it can unpause the containers
+9.docker-compose ps ---------------------to check the containers
+10.docker-compose kill ------------------to kill the containers
+11.docker-compose port (cont_id)---------to check the ports of containes
+12.docker-compose logs -f ---------------to check the logs 
+13.docker-compose help
+14.docker-compose exec (cont_id) ls -----it can run the ls command inside the terminal and give the output
+15.docker-compose restart ---------------to restart the container
+16.docker-compose scale (cont_id)=4 -----to scale the containers
+17.docker-compose top -------------------to check running process
+18.docker-compose exec (cont_id) env-----to see environment variables
+
+---------------------------------------------------------------
+
+**BIND MOUNT**
+
+1.create a folder ot
+2.vim docker-compose.yml
+  
+version: '3'
+services: 
+  httpd:
+    image: httpd:alpine
+    ports: 
+    - 8000:80 
+    volumes:
+    - ./ot/:/usr/local/apache2/htdocs/
+
+3.docker-compose up -d
+
+---------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

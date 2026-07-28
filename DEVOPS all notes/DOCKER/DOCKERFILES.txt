@@ -1,0 +1,239 @@
+DOCKERFILES:-
+
+
+✅ 1. Nginx Static Website
+
+FROM nginx:latest
+RUN apt update -y && \
+    apt install -y nginx unzip
+ADD https://templatemo.com/download/templatemo_602_graph_page /var/www/html/templatemo_602_graph_page.zip
+RUN rm -rf /var/www/html/index.html && \
+    unzip /var/www/html/templatemo_602_graph_page.zip -d /var/www/html/ && \
+    mv /var/www/html/templatemo_602_graph_page/* /var/www/html/
+EXPOSE 80
+CMD ["nginx","-g","daemon off;"]
+
+docker build -t nginx .
+docker run -d --name nginx-web -p 80:80 nginx
+http://localhost:80
+
+docker tag nginx mayurpandit25/nginx:latest 
+docker push nginx mayurpandit25/nginx:latest
+
+============================================================================================================================================================
+
+✅ 2. Apache Web Server
+
+FROM ubuntu:latest
+RUN apt update -y && apt install apache2 -y
+COPY index.html /var/www/html/index.html
+CMD ["apachectl", "-D", "FOREGROUND"]
+EXPOSE 80
+
+docker build -t apache-web:v1 .
+docker run -d --name apache-web -p 8080:80 apache-web:v1
+http://localhost:8080
+
+============================================================================================================================================================
+
+✅ 3. Node.js App
+
+FROM node:18
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+CMD ["node", "server.js"]
+
+
+docker build -t node-app:v1 .
+docker run -d --name node-app -p 3000:3000 node-app:v1
+http://localhost:3000
+
+============================================================================================================================================================
+
+✅ 4. Python Flask App
+
+FROM python:3.10
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]
+
+
+docker build -t flask-app:v1 .
+docker run -d --name flask-app -p 5000:5000 flask-app:v1
+http://localhost:5000
+
+============================================================================================================================================================
+
+✅ 5. Spring Boot Jar
+
+FROM openjdk:17
+WORKDIR /app
+COPY target/myapp.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+docker build -t spring-app:v1 .
+docker run -d --name spring-app -p 8080:8080 spring-app:v1
+http://localhost:8080
+
+============================================================================================================================================================
+
+✅ 6. MySQL Custom Image
+
+
+FROM mysql:8
+ENV MYSQL_ROOT_PASSWORD=root
+ENV MYSQL_DATABASE=testdb
+COPY init.sql /docker-entrypoint-initdb.d/
+
+docker build -t mymysql:v1 .
+docker run -d --name mysql-db -p 3306:3306 mymysql:v1
+docker logs mysql-db
+
+============================================================================================================================================================
+
+✅ 7. Tomcat Deployment
+
+FROM tomcat:9.0
+COPY app.war /usr/local/tomcat/webapps/
+EXPOSE 8080
+
+docker build -t tomcat-app:v1 .
+docker run -d --name tomcat-app -p 8080:8080 tomcat-app:v1
+http://localhost:8080/app
+
+
+============================================================================================================================================================
+
+✅ 8. PHP + Apache
+
+FROM php:8.0-apache
+COPY . /var/www/html/
+EXPOSE 80
+
+docker build -t php-web:v1 .
+docker run -d --name php-web -p 8080:80 php-web:v1
+http://localhost:8080
+
+============================================================================================================================================================
+
+✅ 9. React App (Multi-Stage)
+
+Project Structure:-
+
+react-app/
+│
+├── package.json       → React dependencies + scripts
+├── public/
+│   └── index.html     → Main HTML file where React mounts
+│
+└── src/
+    ├── App.js         → Main React component
+    └── index.js       → Entry point for React app
+
+
+1.mkdir react-app
+2.vim package.json
+
+{
+  "name": "my-react-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  }
+}
+
+3.mkdir public
+4.vim public/index.html
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simple React App</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
+
+5.mkdir src
+6.vim src/index.js
+
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+
+7.vim src/App.js
+
+function App() {
+  return (
+    <div style={{ padding: "20px", textAlign: "center" }}>
+      <h1>Hello World! 👋</h1>
+      <p>This is a simple React app running with Docker.</p>
+    </div>
+  );
+}
+
+export default App;
+
+8.vim Dockerfile
+
+FROM node:18 AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+FROM nginx:latest
+COPY --from=builder /app/build /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+
+9.docker build -t react-web:v1 .
+10.docker run -d --name react-web -p 8080:80 react-web:v1
+  < http://localhost:8080 >
+
+============================================================================================================================================================
+
+✅ 10. Multi-Stage Python (Advanced)
+
+FROM python:3.10 AS builder
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --prefix=/install -r requirements.txt
+
+FROM python:3.10-slim
+WORKDIR /app
+COPY --from=builder /install /usr/local
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]
+
+docker build -t python-adv:v1 .
+docker run -d --name python-adv -p 5000:5000 python-adv:v1
+http://localhost:5000
+
+============================================================================================================================================================

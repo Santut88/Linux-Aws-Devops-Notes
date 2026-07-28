@@ -1,0 +1,392 @@
+FULL_PROJECT ON NOTES-APP
+
+=======================================================================================================================================================================
+
+DOCKERIZE THE NOTES-APP
+
+django-notes-app/
+│
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── manage.py
+├── .env
+│
+├── nginx/
+│   ├── Dockerfile
+│   └── nginx.conf
+│
+└── data/
+    └── mysql/
+        └── db/
+
+
+1.git clone https://github.com/mayurpandit25/django-notes-app.git
+2.cd django-notes-app
+
+3.vim Dockerfile
+
+FROM python:3.9
+
+WORKDIR /app/backend
+
+COPY requirements.txt /app/backend
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y gcc default-libmysqlclient-dev pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install app dependencies
+RUN pip install mysqlclient
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . /app/backend
+
+EXPOSE 8000
+
+--------------------------------------------------------------------------------------
+
+4.vim docker-compose.yml
+
+version: "3.8"
+services:
+
+  nginx:
+    build: ./nginx
+    image: nginx
+    container_name: "nginx_cont"
+    ports:
+      - "80:80"
+    restart: always
+    depends_on:
+      - django_app
+    networks:
+      - notes-app-nw
+
+  django_app:
+    build:
+      context: .
+    image: django_app
+    container_name: "django_cont"
+    ports:
+      - "8000:8000"
+    command: sh -c "python manage.py migrate --noinput && gunicorn notesapp.wsgi --bind 0.0.0.0:8000"
+    env_file:
+      - ".env"
+    depends_on:
+      - db
+    restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/admin || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - notes-app-nw
+
+  db:
+    image: mysql
+    container_name: "db_cont"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=test_db
+    volumes:
+      - ./data/mysql/db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks:
+      - notes-app-nw
+
+networks:
+  notes-app-nw:
+
+
+5.docker-compose up -d --build
+6.docker ps
+
+<http://localhost:80>
+
+--------------------------------------------------------------
+
+TAG IMAGE AND PUSH IT TO DOCKERHUB:-
+
+1.docker tag django_app mayurpandit25/notes-app:latest 
+2.docker push mayurpandit25/notes-app:latest
+
+=======================================================================================================================================================================
+
+DEPLOY ON K8S
+
+django-notes-app/
+│
+└── k8s/
+    ├── mysql-pv.yml
+    ├── mysql-pvc.yml
+    ├── mysql-deployment.yml
+    ├── mysql-service.yml
+    │
+    ├── django-deployment.yml
+    └── django-service.yml
+
+
+1.vim mysql-pv.yml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mysql-pv
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: /mnt/data/mysql
+
+2.vim mysql-pvc.yml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+3.vim mysql-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: root
+            - name: MYSQL_DATABASE
+              value: test_db
+          ports:
+            - containerPort: 3306
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: /var/lib/mysql
+      volumes:
+        - name: mysql-storage
+          persistentVolumeClaim:
+            claimName: mysql-pvc
+
+4.vim mysql-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+spec:
+  selector:
+    app: mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
+  type: ClusterIP
+
+------------------------------------------------------------
+
+5.vim django-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: django-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: django
+  template:
+    metadata:
+      labels:
+        app: django
+    spec:
+      containers:
+        - name: django
+          image: mayurpandit25/notes-app:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DB_NAME
+              value: test_db
+            - name: DB_USER
+              value: root
+            - name: DB_PASSWORD
+              value: root
+            - name: DB_HOST
+              value: mysql
+            - name: DB_PORT
+              value: "3306"
+          command:
+            - sh
+            - -c
+            - |
+              python manage.py migrate --noinput &&
+              gunicorn notesapp.wsgi:application --bind 0.0.0.0:8000
+
+6.vim django-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: django-service
+spec:
+  selector:
+    app: django
+  ports:
+    - port: 80
+      targetPort: 8000
+      nodePort: 30007
+  type: NodePort
+
+
+7.kubectl apply -f mysql-pv.yml
+8.kubectl apply -f mysql-pvc.yml
+9.kubectl apply -f mysql-deployment.yml
+10.kubectl apply -f mysql-service.yml
+
+11.kubectl apply -f django-deployment.yml
+12.kubectl apply -f django-service.yml
+
+13.kubectl get pods 
+14.kubectl get svc
+
+15. kubectl port-forward svc/django-service 3000:3000 --address=0.0.0.0 &
+
+<http://public_ip:3000>
+
+=======================================================================================================================================================================
+
+DEPLOY WITH JENKINS (CI/CD)
+
+{ repo_url:- https://github.com/mayurpandit25/django-notes-app.git }
+
+django-notes-app/
+│
+├── Jenkinsfile
+│
+├── Dockerfile
+├── docker-compose.yml
+│
+└── k8s/
+    ├── mysql-pv.yml
+    ├── mysql-pvc.yml
+    ├── mysql-deployment.yml
+    ├── mysql-service.yml
+    ├── django-deployment.yml
+    └── django-service.yml
+
+
+1.sudo usermod -aG docker jenkins
+
+ADD THE DOCKER-HUB_CREDENTIALS
+1.manage jenkins ---> credentials ---> global_credentials ----> add
+  1.kind -----> secret text
+  2.secret ---> docker_hub PAT
+  3.id -------> dockerhub-credentials-id
+  4.save
+
+CERATE THE K8S_CREDENTIALS
+1.Run the command on terminal
+  kubectl config view --raw --flatten
+2.create a text file on notepad
+  paste all the output and save it as kubeconfig-embedded
+3.manage jenkins ---> credentials ---> global_credentials ----> add
+  1.kind ------> secret file
+  2.file ------> kubeconfig-embedded
+  3.id --------> kubeconfig
+  4.save
+
+GO TO JENKINS
+  1.name ----> notesapp-pipeline
+  2.item ----> pipeline
+  3.paste these jenkins_file
+
+pipeline {
+    agent any
+
+    environment {
+        DOCKERHUB_USER = "mayurpandit25"
+        IMAGE_NAME     = "notes-app"
+        DOCKER_PAT_ID  = "dockerhub-credentials-id"
+        KUBECONFIG_ID  = "kubeconfig"
+    }
+
+    stages {
+
+        stage('Clone Repository') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/mayurpandit25/django-notes-app.git'
+            }
+        }
+
+        stage('Build & Test with Docker Compose') {
+            steps {
+                sh '''
+                docker compose up -d --build
+                docker compose down
+                '''
+            }
+        }
+
+        stage('Docker Login & Push Image') {
+            steps {
+                withCredentials([string(
+                    credentialsId: "${DOCKER_PAT_ID}",
+                    variable: "DOCKER_PAT"
+                )]) {
+                    sh '''
+                    echo "$DOCKER_PAT" | docker login -u "$DOCKERHUB_USER" --password-stdin
+                    docker build -t $DOCKERHUB_USER/$IMAGE_NAME:latest .
+                    docker push $DOCKERHUB_USER/$IMAGE_NAME:latest
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                withCredentials([file(
+                    credentialsId: "${KUBECONFIG_ID}",
+                    variable: 'KUBECONFIG'
+                )]) {
+                    sh '''
+                    export KUBECONFIG=$KUBECONFIG
+                    kubectl apply -f k8s/.
+                    '''
+                }
+            }
+        }
+    }
+}
+
+4.build the pipeline
+5.kubectl get pods
+6.kubectl get svc
+
+7.kubectl port-forward svc/django-service 3000:80 --address=0.0.0.0 &
+
+<http://public_ip:3000>
+
+=======================================================================================================================================================================

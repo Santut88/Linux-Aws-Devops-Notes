@@ -1,0 +1,83 @@
+create a deployment of tomcat using helm chart create a load balancer service {network load balancer} 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.dowload the helm on minikube
+   1.curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+   2.chmod 700 get_helm.sh
+   3../get_helm.sh
+   4.helm version
+
+2.create our own helm chart
+   1.mkdir mycharts
+   2.cd mycharts
+   3.helm create my-chart
+   4.ll
+   5.cd templates
+   6.rm -rf ingress.yaml service.yaml serviceaccount.yaml  deployment.yaml hpa.yaml tests/ NOTES.txt
+   7.ll
+   
+3.create our own files like deployment and service in the template 
+4.cd template
+
+1.create a tomcat-deploy.yaml
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tomcat-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tomcat
+  template:
+    metadata:
+      labels:
+        app: tomcat
+    spec:
+      containers:
+      - name: tomcat
+        image: mayurpandit25/student:multi-stage
+        ports:
+        - name: mytomcat
+          containerPort: 8080
+...
+
+2.create a tomcat-service-nlb.yaml
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tomcat-nlb-service
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: nlb
+spec:
+  type: LoadBalancer
+  selector:
+    app: tomcat
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+...
+
+5.cd 
+6.cd mycharts
+7.helm install tomcat ./my-chart/
+
+8.kubectl get all -o wide
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+

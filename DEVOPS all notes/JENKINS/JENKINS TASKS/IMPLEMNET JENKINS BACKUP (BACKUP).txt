@@ -1,0 +1,26 @@
+IMPLEMNET JENKINS BACKUP (BACKUP)
+
+#######################################################################################################################################################################
+
+1.go to manage jenkins-----> plugins-----> available-plugins-------> backup---------> install and restart
+
+2.click on the manage jenkins
+     1.at last click on the backup-manager
+     2.Hudson root directory-------->/var/lib/Jenkins
+     3.Backup directory------------->/opt
+     4.format----------------------->zip
+     5.filename template------------>jenkins-backup
+     6.you can choose which content you want to backup
+     7.save
+
+2.go to jenkins-server
+     1.chmod -R 777 /opt
+     
+3.on the jenkins---> click on the backup hudson configuration
+  
+4.check on the server
+    1.cd /opt
+    2.ls 
+       jenkins-backup
+
+#######################################################################################################################################################################

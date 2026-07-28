@@ -1,0 +1,73 @@
+Hide Tomcat 8080 Port Using NGINX
+
+=====================================================================================================================================================
+
+CREATE A TOMCAT-CONTAINER & SETUP:-
+
+mkdir -p /root/docker
+
+1.docker run -d -p 8080:8080 --name student --network mynetwork tomcat
+2.docker ps
+3.wget https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war
+4.docker cp student.war student:/usr/local/tomcat/webapps/
+
+< http://localhost:8080/student >
+
+
+SETUP THE NGINX-CONTAINER FOR USE AS REVERSE-PROXY:-
+
+1.mkdir -p /root/docker/nginx-proxy
+2.cd /root/docker/nginx-proxy/
+
+3.vim nginx.conf
+
+events {}
+
+http {
+    server {
+        listen 80;
+
+        location / {
+            proxy_pass http://student:8080;
+        }
+    }
+}
+
+{ Note:- student its my container name }
+
+4.docker run -d -p 80:80 --name mynginx --network mynetwork -v $(pwd)/nginx.conf:/etc/nginx/nginx.conf:ro nginx
+
+
+ON BROWSER:-
+
+http://localhost/student
+
+=====================================================================================================================================================
+
+IF YOU WANT TO HIDE /student ALSO:-
+
+1.edit the nginx.conf file 
+
+events {}
+
+http {
+    server {
+        listen 80;
+
+        location / {
+            proxy_pass http://student:8080/student/;
+        }
+    }
+}
+
+
+RESTART THE NGINX:-
+
+1.docker stop mynginx
+2.docker rm mynginx
+3.docker run -d -p 80:80 --name mynginx --network mynetwork -v $(pwd)/nginx.conf:/etc/nginx/nginx.conf:ro nginx
+4.docker ps
+
+http://localhost
+
+=====================================================================================================================================================

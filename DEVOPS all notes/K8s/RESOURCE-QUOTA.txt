@@ -1,0 +1,86 @@
+WHAT IS RESOURCE QUOTA:-
+
+Resource Quotas in Kubernetes are used to limit and control the amount of compute resources that can be consumed within a namespace. They are a way to ensure fair usage of resources among different applications or teams sharing the same Kubernetes cluster. 
+
+Isolation and Fairness:
+Resource Quotas help in isolating workloads within a namespace, ensuring that one application or team does not consume all available resources, impacting others.
+
+Resource Usage Control:
+By setting resource limits and requests, you can control how much CPU and memory each pod is allowed to consume. This helps prevent runaway applications from 
+monopolizing resources.
+
+Predictable Performance:
+Resource quotas help in providing a more predictable performance for applications. Each application knows its resource constraints, preventing unexpected performance degradation due to resource contention.
+
+Cost Management:
+In cloud environments where you pay for resources based on usage, Resource Quotas can help manage costs by preventing excessive resource consumption.
+
+Multi-Tenancy:
+In a multi-tenant Kubernetes cluster where multiple teams or applications share the same infrastructure, Resource Quotas provide a way to allocate and control 
+resources for each tenant.
+
+Preventing Resource Exhaustion:
+Resource Quotas can prevent namespace-level resource exhaustion, ensuring that the cluster remains responsive and can serve the needs of all applications.
+
+Enforcing Policies:
+Resource Quotas can be used to enforce policies related to resource consumption. For example, you might want to ensure that no single pod consumes more than a certain percentage of the cluster's resources.
+
+Operational Efficiency:
+Resource Quotas can contribute to the operational efficiency of managing a Kubernetes cluster. By setting limits and constraints, you reduce the chances of performance issues and make it easier to troubleshoot when they occur.
+
+It's important to note that while Resource Quotas help control resources within a namespace, they don't provide hard isolation or security boundaries between namespaces. If stronger isolation is required, you may need to look into using additional mechanisms like Network Policies or separate clusters.
+
+***********************************************************************************************************************************************************************
+
+1.vim pod.yaml
+
+apiVersion: v1
+kind: Pod
+metadata: 
+  name: my-pod
+  labels: 
+    app: myapp
+spec: 
+  containers: 
+  - name: mycontainer
+    image: nginx:latest  
+    ports: 
+    - name: myport
+      containerPort: 80
+    resources: 
+      requests: 
+        cpu: "100m"
+        memory: "128Mi"
+      limits: 
+        cpu: "200m"
+        memory: "256Mi" 
+         
+2.kubectl apply -f pod.yaml
+3.kubectl describe pod my-pod
+
+***********************************************************************************************************************************************************************
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

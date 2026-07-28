@@ -1,0 +1,274 @@
+KUBERNETES QUESTIONS AND ANSWERS
+
+=======================================================================================================================================================================
+
+1.types of users in the k8s cluster
+---> 1.normal user
+     2.service accounts (used by applications/pods to access APIs)
+
+=======================================================================================================================================================================
+
+2.what are the types of services in k8s
+---> 1.ClusterIP
+     2.NodePort
+     3.LoadBalancer
+     4.ExternalName
+
+=======================================================================================================================================================================
+
+3.what are the policies of load balancer
+---> 1.round robin (circular)
+     2.least connections
+     3.least response time
+     4.IP hash 
+     5.weighted routing
+     6.session persistence
+
+=======================================================================================================================================================================
+
+4.what is node affinity
+----> it is used to schedule a pod on a particular node while anti affinity avoids.
+
+=======================================================================================================================================================================
+
+5.what is affinity and antiaffinity
+----> affinity means pods should run together
+      antiaffinity means pods should not run together
+
+=======================================================================================================================================================================
+
+6.what is kubectx
+----> it is used to switch between Kubernetes cluster and namespace easily
+
+=======================================================================================================================================================================
+
+7.what are the events in the cluster
+---> system generated messages showing what is happening in the cluster
+
+=======================================================================================================================================================================
+
+8.what is kubernetes
+---> it is a free and open source systems for autoscaling, deployments, management of containerize applications.
+     its a tool for managing the containers.
+
+=======================================================================================================================================================================
+
+9.tools for containerized apps
+---> 1.docker
+     2.podman
+     3.containerd
+
+=======================================================================================================================================================================
+
+10.why container orchestration
+----> 1.autoscaling 
+      2.load balancing
+      3.self-healing
+      4.rolling updates
+
+orchestration basically means the clustering of any number of containers which is running on the different network's
+
+=======================================================================================================================================================================
+
+11.why manage containerized apps
+---> because containers
+      1.can crash
+      2.need scaling
+      3.need networking
+      4.need storage handling
+
+=======================================================================================================================================================================
+
+12.diffence between k8s and docker-swarm
+----> 
+ Kubernetes                docker swam
+ 1.complex 		   1.simple
+ 2.highly scalable         2.limited
+ 3.production-ready        3.basic
+ 4.industry standard       4.less used
+
+=======================================================================================================================================================================
+
+13.k8s architecture
+---> In k8s architecture there are two components..
+
+MASTER_NODE              WORKER_NODE
+1.api server             1.kubelet
+2.etcd server            2.kubeproxy
+3.control manager        3.container engine
+4.kube schedular         4.pods
+
+=======================================================================================================================================================================
+
+14.How to use API server via cli
+---> using kubectl that talks to api server
+
+=======================================================================================================================================================================
+
+15.what is kube and cloud controller manager
+--->
+1.kube-controller-manager:- core controllers (replica, node)
+2.cloud-controller-manager:- cloud specific logic (LB, volumes)
+
+=======================================================================================================================================================================
+
+16.Types of cloud controller manager
+----> 
+1.node
+2.route
+3.service
+4.volume
+
+=======================================================================================================================================================================
+
+17.what is stateful and stateless apps
+---> 
+1.stateless --> no data stored (frontend)
+2.stateful ---> stores data (DB)
+
+=======================================================================================================================================================================
+
+18.problems that solves the k8s
+---> 1.downtime
+     2.scaling issue
+     3.manual deployments
+     4.infrastructure dependency
+     5.load balancing
+     6.auto-healing
+
+=======================================================================================================================================================================
+
+19.difference between the pod / container / deployments
+----> 
+1.pod -----------> a outer covering for the containers that manage one or more containers
+2.container -----> a running instance
+3.deployments ---> that manages the pods and the replicas
+
+=======================================================================================================================================================================
+
+20.difference between the replicaset and the deployments
+---->
+1.replicaset ----> that maintains the count
+2.deployments ---> that manages the replicaset and the updates
+
+=======================================================================================================================================================================
+
+Difference:-
+
+clusterip ----> clusterip is a default ip a static ip which is accessible within the cluster. & with it we can also setup communication between the pods
+nodeport ----->  a service that exposes our application on a port which is accessible from outside of the cluster.
+loadbalancer -> load balancer basically used form distributing traffic to the pods and it exposes the application from outside of the cluster it provide a domain url 
+               that should be accessible from the internet.
+
+=======================================================================================================================================================================
+
+21.what is namespace
+----> logical isolation inside a cluster (dev,test,prod)
+
+=======================================================================================================================================================================
+
+22.day to day k8s activities
+---> 1.deploy apps
+     2.monitor pods
+     3.scale workloads
+     4.debug failures
+
+=======================================================================================================================================================================
+
+23.why ingress over load balancer
+---> 1.single entry point
+     2.path-based routing
+     3.cost-effective
+
+=======================================================================================================================================================================
+
+24.what is hashicorp vault in k8s
+---> it is used to securely store secrets like passwords, tokens, certificates
+
+=======================================================================================================================================================================
+
+25.role of cloud controller manager
+----> manages cloud resources (LB, volumes, routes)
+
+=======================================================================================================================================================================
+
+26.what is container engine
+----> use to create and runs the containers
+
+=======================================================================================================================================================================
+
+27.explanation of k8s architecture:-
+
+Kubernetes works in a cluster which is a group of nodes.
+The cluster has a control plane and worker nodes.
+The control plane includes API Server, etcd, Controller Manager, and Scheduler.
+API Server acts as the central communication hub.
+etcd stores the cluster state in key-value format.
+Controller Manager ensures the desired state matches the actual state.
+Scheduler assigns pods to suitable worker nodes.
+Worker nodes contain kubelet, kube-proxy, and container runtime.
+kubelet manages pods on the node, kube-proxy handles networking, and pods are the smallest unit that wraps containers.
+
+=======================================================================================================================================================================
+
+28.whats the range of the k8s NodePort
+----> 30000–32767
+
+=======================================================================================================================================================================
+
+29.whats the range of docker containers ports
+----> 32768 to 61000
+
+=======================================================================================================================================================================
+
+30.default ip range when a container is created in docker
+----> 
+Default ip when container is created:-
+172.17.0.2
+
+while docker0 reserved the ip:-
+172.17.0.1 
+
+=======================================================================================================================================================================
+
+31.Which is default service type in k8s
+---> ClusterIP
+
+=======================================================================================================================================================================
+
+32.Difference between the service account user and the normal user
+
+service account:-
+1.Used by pods / applications
+2.Works inside the cluster
+3.Example: a pod accessing Kubernetes API
+
+user:-
+1.Used by humans
+2.Works outside the cluster
+3.Example: a developer using kubectl
+
+=======================================================================================================================================================================
+
+33.Difference between the role and the clusterrole
+
+Role + RoleBinding
+1.Used for single namespace
+2.Limits access to one namespace only
+
+ClusterRole + ClusterRoleBinding
+1.Used for entire cluster
+2.Can access cluster-wide resources or all namespaces
+
+👉 Namespace work → Role
+👉 Cluster work → ClusterRole
+
+=======================================================================================================================================================================
+
+
+
+
+
+
+
+

@@ -1,0 +1,147 @@
+BASIC INTERVIEW QUESTIONS AND ANSWERS
+
+1.What is Jenkins
+   Jenkins is a free and open source automation server that helps to automate the build, test and deployment process in ci/ci pipelines
+
+2.why do we use Jenkins
+---> 
+1.automation
+2.faster deployments
+3.supports multiple tools like (docker, maven, git etc)
+4.detects bugs easily
+
+3.What is ci/cd
+---> ci / cd is a continuous delivery and continuous deployment tool that helps us to automated the building, testing and the deployment
+
+4.what language is Jenkins written in
+---> java
+
+5.what are Jenkins job
+----> jobs are nothing but the task that Jenkins executes such as building the code, running the tests and deploying the applications.
+
+6.Types of Jenkins job
+---> 1.freestyle job
+     2.pipeline job
+     3.maven jobs
+     4.multibranch pipeline
+
+7.what are freestyle job
+---> freestyle jobs are job that generally used to run the different different scripts
+
+8.what is Jenkins pipeline
+----> Jenkins pipeline is a ci/cd that helps us to build test and deploy the application
+
+9.what is a Jenkins file
+----> Jenkins file is a file that having the pipeline stages and steps 
+
+10.where is Jenkins file stored
+---> Jenkins file stored in a git
+
+11.what are pipeline types
+---> 1.declarative pipeline
+     2.scripted pipeline
+
+12.difference between the declarative and scripted
+---> 1.declarative ---> simple and structured
+     2.scripted ------> flexible and complex
+
+13.what are stages in Jenkins
+---> 1.build 
+     2.test
+     3.deploy
+
+14.what is Jenkins agent
+----> agent is nothing but the node where Jenkins runs jobs
+
+15.master vs agent
+---> 1.master ---> that controls Jenkins
+     2.agent ----> Jenkins executes jobs
+
+16.What is workspace
+---> a area or directory where the Jenkins stored the project files
+
+17.What is SCM in Jenkins
+---> SCM is nothing but a source code management (git,svn)
+
+18.which scm tool Jenkins support
+---> 
+1.git 
+2.github
+3.gitlab
+4.bitbucket
+5.svn
+
+19.What is plugin in jenkins
+---> plugin exetends the jenkins functionality (git,docker,aws)
+
+20.How to install Jenkins plugin
+---> dashboard --> manage jenkins ---> manage plugins
+
+21.What is webhook
+---> Webhook trigger jenkins automatically when a code is push into the repository
+
+21.what is poll scm
+---> that checks scm periodically to automate the task
+
+21.What is build artifact
+---> that generates the output files like (war jar zip)
+
+22.What is RBAC in Jenkins
+---> its a role based access control to restrict user permissions
+
+23.what is Jenkins credentials
+---> that securely stores passwords, tokens and ssh keys
+
+24.Types of credentials
+---> 1.username and password
+     2.ssh keys
+     3.secret file
+     4.secret text
+
+25.what is jenkins node label
+---> labels are used to run the jobs on specific nodes
+
+26.What is jenkins backup
+---> backing up $JENKINS_HOME directory
+
+27.jenkins supports build tools
+---> maven, Gradle, Ant, npm
+
+28.what is jenkins logs rotation
+---> automatically deletes old build logs
+
+29.what is master goes down
+---> no job scheduling, agents stop receiving tasks
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

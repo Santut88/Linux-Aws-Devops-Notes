@@ -1,0 +1,71 @@
+PROJECT---> { REMOTE WEBSERVER CHANGES }
+
+#######################################################################################################################################################################
+
+steps:-1.apache server on the node-server
+       2.Jenkins on the the jenkins-server
+       3.code on the github
+
+we want to change the webpage on the node-server our code is present on the git
+
+working:-
+  
+GIT -----------> Jenkins server ---------> Node-Server (apache webserver)
+
+------------------------------------------------------------------------------------------
+
+1.On node-server
+   1.yum install httpd -y
+   2.systemctl start httpd 
+   3.systemctl enable httpd 
+   4.systemctl status httpd
+   5.useradd Jenkins
+   6.passwd jenkins
+   7.usermod -aG wheel jenkins -----> #add Jenkins user into the group wheel
+
+2.on repository <https://github.com/mayurpandit25/demo-.git>
+   1.index.html 
+
+3.on my Jenkins-server
+  1.cd /etc/ansible/hosts/
+    { node_ip}
+  2..mkdir playbook
+
+vim webserver_update.yml
+
+---
+- name: upload new code and restart the service
+  hosts: <node_ip>
+  vars: 
+    - app: httpd
+ 
+  tasks: 
+  - name: place custom html file
+    copy:  
+      src: /var/lib/Jenkins/workspace/webserver_update/index.html
+      dest: /var/www/html/index.html
+    become: true
+
+  - name: start the service
+    service: 
+      name: httpd
+      state: restarted
+      enabled: yes
+    become: true
+
+4.create a job
+   1.name -----> webserver_update 
+   2.freestyle project
+   3.build-trigger----> poll scm ----> * * * * * 
+   3.scm ----> git ---> https://github.com/mayurpandit25/docker-.git ----> branch (main)
+   4.add build step --> invoke ansible playbook ----> /etc/ansible/playbooks/webserver_update.yml
+   5.advanced --------> add extra variable
+        key ----------> ansible_become_pass
+	value --------> (user_Jenkins_password_from_node)
+   6.post-build actions-----> email notifications -----> send email for unstable build
+   7.save
+   8.build step
+
+{ Note:- when u edit in the repository your repo automatically build and also u get the notifications on the mail }
+
+#######################################################################################################################################################################

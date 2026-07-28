@@ -1,0 +1,18 @@
+1.vim namespace.yml
+
+apiVersion: v1
+kind: Namespace 
+metadata: 
+  name: apache
+
+2.kubectl apply -f namespace.yml
+
+****************************************************************************************
+
+TO CHANGE THE NAMESPACE:-
+kubectl config set-context --current --namespace=apache
+
+TO RETURN IN DEFAULT
+kubectl config set-context --current --namespace=default
+
+****************************************************************************************

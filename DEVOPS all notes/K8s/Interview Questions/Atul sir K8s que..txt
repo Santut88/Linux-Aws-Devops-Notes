@@ -1,0 +1,255 @@
+-what is k8s?
+
+k8s is a free and open source system for autoscaling, deployment, scaling and managing the containerized applications.its a tool that manages the containerized applications.it basically provides the higher level objects like the autoscaling, load balancing, enterpises support and autohealing features and also get the resources that help us to save the cost.
+
+=======================================================================================================================================================================
+
+-why we are using k8s?
+
+
+=======================================================================================================================================================================
+
+-diff between k8s,Openshift and Dockerswarm?
+
+Kubernetes (often abbreviated as K8s), Docker Swarm, and OpenShift are all popular container orchestration platforms, but they have different features, architectures, and use cases. Here's a brief overview of the differences between them:
+
+1. Kubernetes (K8s):
+   - Kubernetes is an open-source container orchestration platform developed by Google.
+   - It is highly extensible and widely adopted for managing containerized applications and services.
+   - Kubernetes provides features such as automatic scaling, load balancing, rolling updates, and service discovery.
+   - It has a large and active community contributing to its development and maintenance.
+   - Kubernetes uses a declarative approach to define the desired state of the application, and it manages the underlying infrastructure to ensure that the desired  
+     state is achieved and maintained.
+
+2. Docker Swarm:
+   - Docker Swarm is Docker's native clustering and orchestration tool for managing Docker containers.
+   - It is designed to be simple to use and integrates seamlessly with Docker Engine.
+   - Docker Swarm follows a "batteries-included" approach, meaning that many features are built into the Docker platform itself.
+   - It supports features such as service discovery, load balancing, and rolling updates.
+   - Docker Swarm is often chosen by users who are already familiar with Docker and want a straightforward way to orchestrate their containers without needing to learn 
+     
+additional tools.
+
+3. OpenShift:
+   - OpenShift is a Kubernetes-based container platform developed by Red Hat.
+   - It extends Kubernetes with additional features for enterprise users, such as built-in CI/CD pipelines, developer tools, and security enhancements.
+   - OpenShift includes a web console and developer-focused features to streamline the application development and deployment process.
+   - It provides integrated support for Docker containers and containerized applications.
+   - OpenShift is often used by organizations that require enterprise-grade features and support for deploying and managing containerized applications at scale.
+
+=======================================================================================================================================================================
+
+-what are the tools using other than k8s?
+
+Docker: Docker is a containerization platform used for building, distributing, and running containers. It provides tools for creating container images and managing containerized applications.
+
+Terraform: Terraform is an infrastructure as code (IaC) tool used for provisioning and managing infrastructure resources across various cloud providers. It allows users to define infrastructure in declarative configuration files and automate resource deployment.
+
+Helm: Helm is a package manager for Kubernetes used for managing and deploying applications on Kubernetes clusters. It simplifies the process of packaging, versioning, and managing Kubernetes manifests and configurations.
+
+Prometheus: Prometheus is an open-source monitoring and alerting toolkit used for collecting, storing, and querying time-series metrics data. It is commonly used in Kubernetes environments for monitoring containerized applications and infrastructure.
+
+Grafana: Grafana is a data visualization tool used for creating dashboards and graphs based on metrics data collected by monitoring systems like Prometheus. It provides a user-friendly interface for visualizing and analyzing metrics data.
+
+Jenkins: Jenkins is an open-source automation server used for implementing continuous integration (CI) and continuous delivery (CD) pipelines. It automates the process of building, testing, and deploying software applications.
+
+Ansible: Ansible is an automation tool used for configuration management, application deployment, and task automation. It allows users to define infrastructure configurations and automate deployment tasks using simple, declarative YAML files.
+
+GitLab CI/CD: GitLab CI/CD is a built-in continuous integration and continuous delivery platform integrated with GitLab version control system. It provides features for automating software development workflows, including building, testing, and deploying applications.
+
+Istio: Istio is an open-source service mesh platform used for managing, securing, and monitoring microservices-based applications. It provides features like traffic management, security policies, and telemetry collection for distributed systems.
+
+Rancher: Rancher is a container management platform used for managing Kubernetes clusters and containerized applications. It provides tools for provisioning, monitoring, and securing Kubernetes clusters across different environments.
+
+=======================================================================================================================================================================
+
+-tell me the process of how pod is scheduling?
+
+  1.so when a pod is created, scheduler looks for a suitable node based on the pod's resource requirements and constraints. 
+  2.It selects the best node, assigns the pod to it, and then the kubelet on that node starts running the pod's containers.
+   
+                                                                 OR 
+
+so when the pod is created shedular basically checks the resources of a node where the resources are free and shedule the pod on the best node after that kubelet in the node start the containers of the pod
+
+=======================================================================================================================================================================
+
+-What is the use of API server?
+
+so basically api works like the mediater i can generally used for communicating between the services.we can api to communicate between the multiple service in the cluster.if a user request for the pod these request is managed by apiserver and communicate to the schedular to shedule the request for the creation of pod.
+
+=======================================================================================================================================================================
+
+Argo CD:-
+
+  Argo CD is a continuous delivery tool for Kubernetes that helps automate the deployment of applications to Kubernetes clusters.It provides a GitOps approach to managing Kubernetes manifests and configurations.
+
+=======================================================================================================================================================================
+
+-What is the use of etcd?
+
+  1.Etcd works like the database for, storing the information about the cluster's configuration and state. 
+  2.it can stores the information about the cluster in the key-value form
+  3.It ensures reliability and consistency, allowing Kubernetes components to communicate effectively, make decisions, and maintain cluster stability even in the face 
+    of failures.
+
+=======================================================================================================================================================================
+
+-what is the use of scheduler?
+
+so when the pod is created shedular basically checks the resources of a node where the resources are free and shedule the pod on the best node after that kubelet in the node start the containers of the pod
+
+=======================================================================================================================================================================
+
+-what are the activity perform on backend while shedulig pod?
+
+   1.while sheduling the pods shedular basically check the available nodes and the resources on that nodes and deploy the pods on the nodes based on these factors
+   2.It ensures efficient resource utilization and maintains cluster stability by assigning pods to appropriate nodes.
+
+=======================================================================================================================================================================
+
+-what are the possible reason if pod not scheduling?
+
+    1.Insufficient Resources
+    2.Crash loop
+    3.If image not found
+    4.Node Selector Mismatch
+    5.If liveness and readyness not properly working
+    6.Scheduling Constraints
+
+=======================================================================================================================================================================
+
+-A node has been disconnected from the cluster then what are the actions perform by k8s?
+
+Node Status Update: Kubernetes detects that the node is unreachable and updates the status of the node to "NotReady" or "Unknown" depending on the nature of the disconnection.
+
+Pod Eviction: Kubernetes initiates pod eviction for the pods running on the disconnected node. This ensures that workloads are rescheduled onto healthy nodes to maintain availability and reliability.
+
+Rescheduling Pods: Pods that were running on the disconnected node are rescheduled onto other available nodes in the cluster based on scheduling constraints and resource availability.
+
+Node Recovery: If the node becomes reachable again, Kubernetes attempts to reconnect to the node and updates its status accordingly. Any pods that were evicted may be rescheduled back onto the recovered node if it is deemed healthy.
+
+Node Termination (Optional): In some cases, if a node remains unreachable for an extended period or is deemed permanently unhealthy, Kubernetes may initiate node termination to remove it from the cluster completely.
+
+=======================================================================================================================================================================
+
+-How node is registered with cluster & what are the activities perform on backend?
+
+
+=======================================================================================================================================================================
+
+-how to upgrade k8s cluster?
+
+Backup: Before upgrading, it's crucial to back up any critical data and configurations in your cluster.
+
+Review Release Notes: Read the release notes for the new Kubernetes version to understand any changes, deprecations, or new features that may affect your cluster or applications.
+
+Upgrade Plan: Develop a plan for upgrading your cluster, including scheduling downtime if necessary, and communicating with stakeholders about the upgrade process.
+
+Control Plane Upgrade:
+Upgrade the control plane components (API server, controller manager, scheduler, etcd, etc.) one by one, ensuring that each component is upgraded and fully functional before proceeding to the next.
+For managed Kubernetes services (e.g., AWS EKS, Google GKE, Azure AKS), the control plane upgrade may be handled automatically or through a managed upgrade process provided by the service.
+
+Node Upgrade:
+Upgrade the nodes in your cluster one by one or in batches, ensuring that there is no disruption to your workloads.
+Drain each node before upgrading to ensure that no workloads are running on it. Once drained, upgrade the node's Kubernetes components and the underlying OS (if necessary).
+
+Verify Upgrade:
+After upgrading the control plane and nodes, verify that the cluster is functioning as expected.
+Test your applications and workloads to ensure they are running correctly on the upgraded cluster.
+
+Rollback Plan:
+Have a rollback plan in place in case the upgrade encounters issues or if applications experience unexpected behavior.
+Keep backups of critical data and configurations to facilitate rollback if necessary.
+
+Monitor and Maintain:
+Monitor the upgraded cluster for any performance issues, errors, or warnings.
+Regularly update and patch your Kubernetes cluster to stay up-to-date with security fixes and new features.
+
+=======================================================================================================================================================================
+
+-Can we schedule pod on master node?
+
+1.Yes, Kubernetes allows you to schedule pods on master nodes, but it's generally not recommended for production workloads.because basically the master node is used 
+  for running the control plane components like the api server,etcd server,controll manager and the schdeular.
+2.Running user workloads on master nodes can potentially impact the stability and performance of these critical components.
+
+
+If you do decide to schedule pods on master nodes, consider the following points:
+
+Resource Isolation: Ensure that the pods running on master nodes are properly isolated from control plane components to prevent resource contention and potential performance issues.
+
+Taints and Tolerations: Use taints and tolerations to mark master nodes as unschedulable for general workloads, allowing only specific pods to be scheduled on them if necessary.
+
+Consideration for High Availability: If you have multiple master nodes for high availability, spreading workload across them might be acceptable as long as it doesn't impact the cluster's overall stability.
+
+Security Considerations: Running user workloads on master nodes might introduce security risks, so ensure proper security measures are in place to protect sensitive data and control plane components.
+
+=======================================================================================================================================================================
+
+-what are the component required while we deploy applicaton in container?
+
+Container Image: The application code and its dependencies are packaged into a container image. This image includes everything needed to run the application, such as binaries, libraries, and configuration files.
+
+Container Runtime: The container runtime, such as Docker or containerd, is responsible for managing containers on the host system. It pulls container images, creates container instances, and executes processes within them.
+
+Orchestration Platform: An orchestration platform like Kubernetes is used to manage and schedule containers across a cluster of nodes. It provides features such as automatic scaling, service discovery, and load balancing.
+
+Networking: Container networking allows containers to communicate with each other and with external systems. Networking solutions like Kubernetes' CNI (Container Network Interface) plugins or Docker's built-in networking capabilities provide connectivity between containers and external networks.
+
+Storage: Containers may need access to persistent storage for storing data or sharing files. Storage solutions like Kubernetes' PersistentVolumes and PersistentVolumeClaims or Docker volumes provide mechanisms for managing storage resources.
+
+Monitoring and Logging: Monitoring and logging tools help track the performance and health of containerized applications. Solutions like Prometheus for monitoring and Fluentd or ELK stack for logging collect and analyze container metrics and logs.
+
+Secrets Management: Securely managing sensitive information such as passwords, API keys, and certificates is essential. Kubernetes provides Secrets objects to store and distribute sensitive data to containers securely.
+
+Service Discovery and Load Balancing: Containers often need to be exposed to external clients or other services within the cluster. Service discovery and load balancing solutions like Kubernetes Services or Docker Swarm's routing mesh facilitate communication between containers and external clients.
+
+=======================================================================================================================================================================
+
+-what are the liveness ,readyness and startup probes?
+
+*liveness probes:-
+  liveness probes basically ensures that the container is properly running and also check the health of the container
+
+*readiness probes:-
+  while readiness probes ensure that a container is ready to serve traffic on the container
+
+*startup probes:- 
+  startup probes is a set of liveness probe that delays the livenesss probe to get the extra time for the container to deploy the application on the container.
+
+=======================================================================================================================================================================
+
+-What is nodeaffinity, affinity and antiaffinity?
+
+1.node affinity ----------->Node affinity is a set of rules used by the scheduler to determine where a pod can be placed. The rules are defined using custom labels on 
+                            nodes and label selectors specified in pods. Node affinity allows a pod to specify an affinity (or anti-affinity) towards a group of nodes                     
+                            it can be placed on. 
+
+2.affinity-------->affinity is used to create and deploy the pods besides to the another pod
+
+3.antiaffinity---->antiaffinity is used to create and deploy the pods that these pod should not be create besides to the another pod
+
+=======================================================================================================================================================================
+
+-what is Taint & Tollerence?
+
+=======================================================================================================================================================================
+
+-what is configmap and secrets?
+
+1.configmap
+   configmap basically used for setting up the variables as well it can passes the variable on the existing container.with the help of config we can easily manages the passwords,credentials and api-keys means dont need to assgin the hard coded values on the yaml
+
+2.secrets
+   secrets is also used for setting up the variable and passess the varibles on the existing container but it can pass the variable in the encrypted form.it can pass the passwords, credentials and api-keys but in the encrypted form.
+
+=======================================================================================================================================================================
+
+-How to create users in EKS cluster?
+
+
+
+=======================================================================================================================================================================
+
+

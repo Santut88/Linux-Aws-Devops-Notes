@@ -1,0 +1,288 @@
+DEVSECOPS PROJECT:- (https://github.com/DevMadhup/wanderlust/tree/devops#)
+
+{ project_url:- https://github.com/DevMadhup/wanderlust.git }
+
+1.github ----------> to store the code
+2.sonarqube -------> Code Quality + Vulnerabilities
+3.owasp -----------> Dependency Security Scan
+4.trivy -----------> Image/Filesystem Scan
+5.docker ----------> Build & Deploy
+6.jenkins ---------> CI/CD Orchestration
+
+=======================================================================================================================================================================
+
+1.create a instance 
+   1.type ----> t2.large 
+   2.os ------> Ubuntu
+   3.sg ------> 22-8080-9000
+
+----------------------------------------------------------------------------------------------------------------
+
+2.Installation Setup of docker 
+   1.sudo apt-get update 
+   2.sudo apt-get install docker.io -y 
+   3.sudo apt-get install docker-compose -y
+   4.usermod -aG docker $USER 
+   5.usermod -aG docker Jenkins
+   6.chmod 777 /var/run/docker.sock
+
+----------------------------------------------------------------------------------------------------------------
+
+3.Installation of Jenkins
+
+   Install Java
+     sudo apt update
+     sudo apt install fontconfig openjdk-21-jre -y
+     java -version
+
+   Install Jenkins
+     sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
+     https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key
+     echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]"    \
+     https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
+     /etc/apt/sources.list.d/jenkins.list > /dev/null
+     sudo apt update
+     sudo apt install Jenkins -y
+
+   { http://public_ip:8080 }
+      password:- cat /var/lib/jenkins/secrets/initialAdminPassword
+
+----------------------------------------------------------------------------------------------------------------
+
+4.Installation of plugins
+   1.Sonarqube scanner
+   2.Sonar quality gates
+   3.Owasp Dependency-Check
+   4.Docker
+   5.github integration
+   6.pipeline maven integration
+
+----------------------------------------------------------------------------------------------------------------
+
+5.Installation and setup of SonarQube
+   1.docker run -itd --name sonarqube-server -p 9000:9000 sonarqube:lts-community
+      public_ip: 9000
+        username: admin 
+        password: admin
+
+==>> Integrate Jenkins with SonarQube
+
+Create token in SonarQube:-
+  1.administration ---> security -----> users ----> token ----> create token -----> copy
+
+Add token in Jenkins:-
+  2.jenkins -----> credentials -------> secret------> paste token -------> ID (Sonar)
+
+Configure sonar in Jenkins:-
+  3.system ------> SonarQube -------> name (Sonar) ------> http://public_ip:9000 ------> token (Sonar)
+
+==>> Create webhook in SonarQube 
+      1.sonarqube --> admin --> configuration --> webhook --> create
+         Name -> jenkins-webhook
+         URL  -> http://public_ip:8080/sonarqube-webhook/
+
+----------------------------------------------------------------------------------------------------------------
+
+==>> Create webhook in GitHub 
+      1.github --> setting --> webhook --> (http://PUBLIC_IP:8080/github-webhook/) --> content_type (Jason) --> create
+
+----------------------------------------------------------------------------------------------------------------
+
+6.Installation of trivy
+   1.sudo apt-get install wget apt-transport-https gnupg lsb-release
+   2.wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | \
+     gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+   3.echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb \
+     $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list
+   4.sudo apt-get update
+   5.sudo apt-get install trivy
+   6.trivy --version
+
+----------------------------------------------------------------------------------------------------------------
+
+7.Installation of OWASP
+   1.manage Jenkins --> Tools --> Owasp dependency check --> Name (dc) --> auto install (GitHub.com)
+
+----------------------------------------------------------------------------------------------------------------
+      
+8.git checkout devops
+
+8.complete CI/CD
+
+@Library('Shared') _
+pipeline {
+    agent any
+    
+    environment{
+        SONAR_HOME = tool "Sonar"
+    }
+    stages {
+        
+        stage("Workspace cleanup"){
+            steps{
+                script{
+                    cleanWs()
+                }
+            }
+        }
+        
+        stage('Git: Code Checkout') {
+            steps {
+                script{
+                    code_checkout("https://github.com/DevMadhup/wanderlust.git","devops")
+                }
+            }
+        }
+        
+        stage("OWASP: Dependency check"){
+            steps{
+                script{
+                    owasp_dependency()
+                }
+            }
+            post{
+                success{
+                    archiveArtifacts artifacts: '**/dependency-check-report.xml', followSymlinks: false, onlyIfSuccessful: true
+                }
+            }
+        }
+        
+        stage("Trivy: Filesystem scan"){
+            steps{
+                script{
+                    trivy_scan()
+                }
+            }
+        }
+        
+        stage("SonarQube: Code Analysis"){
+            steps{
+                script{
+                    sonarqube_analysis("Sonar","wanderlust","wanderlust")
+                }
+            }
+        }
+        
+        stage("SonarQube: Code Quality Gates"){
+            steps{
+                script{
+                    sonarqube_code_quality()
+                }
+            }
+        }
+        
+        stage('Exporting environment variables') {
+            parallel{
+                stage("Backend env setup"){
+                    steps {
+                        script{
+                            dir("Automations"){
+                                sh "bash updateBackend.sh"
+                            }
+                        }
+                    }
+                }
+                
+                stage("Frontend env setup"){
+                    steps {
+                        script{
+                            dir("Automations"){
+                                sh "bash updateFrontend.sh"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        stage("Docker: Build Images"){
+            steps{
+                script{
+                    dir('backend'){
+                        docker_build("backend-wanderlust","test-image-donot-use","madhupdevops")
+                    }
+                    
+                    dir('frontend'){
+                        docker_build("frontend-wanderlust","test-image-donot-use","madhupdevops")
+                    }
+                }
+            }
+        }
+        
+        stage("Docker: Push to DockerHub"){
+            steps{
+                script{
+                    docker_push("backend-wanderlust","test-image-donot-use","madhupdevops") 
+                    docker_push("frontend-wanderlust","test-image-donot-use","madhupdevops")
+                }
+            }
+        }
+    }
+    
+    post{
+        success{
+            build job: "Wanderlust-CD", parameters: [
+                string(name: 'FRONTEND_DOCKER_TAG', value: "test-image-donot-use"),
+                string(name: 'BACKEND_DOCKER_TAG', value: "test-image-donot-use")
+            ]
+        }
+    }
+}
+
+9.build now
+
+======================================================================================================
+
+DEVSECOPS ARCHITECTURE DIAGRAM:-
+
+
+                          ┌────────────────────────┐
+                          │        GitHub Repo              │
+                          │  (wanderlust project)   	    │
+                          └───────────┬────────────┘
+                                      │
+                                      │ Webhook
+                                      ▼
+                     ┌────────────────────────────────┐
+                     │            Jenkins            			  │
+                     │      (CI/CD Orchestrator)    			  │
+                     └───────┬────────────────────────┘
+                             │
+     ┌───────────────────────┼─────────────────────────────────────────┐
+     │                       │                                         │
+     ▼                       ▼                                         ▼
+┌───────────┐ ┌───────────────┐                  ┌────────────────┐
+│  OWASP    │        │   Trivy       │                        │   SonarQube    │
+│Dependency │        │Filesystem/Img │                        │ Code Analysis  │
+│  Check    │        │ Vulnerability │                        │ Quality Gates  │
+└─────┬─────┘ └──────┬────────┘                  └──────┬─────────┘
+      │                     │                                          │
+      │ Reports            │ Reports                                   │ Webhoo
+      ▼                     ▼                                          ▼
+   Jenkins  <------------------------------------------------------ SonarQube
+   Pipeline
+      │
+      ▼
+┌──────────────┐
+│  Docker Build 	 │
+│ Backend+Front 	 │
+└──────┬────────┘
+       │ Push Images
+       ▼
+┌─────────────────┐
+│   DockerHub       	 │
+└──────────────────┘
+       │ Deployment Triggers
+       ▼
+┌─────────────────┐
+│ Wanderlust-CD    		 │
+│ (CD Job)        		 │
+└──────────────────┘
+       │
+       ▼
+┌────────────────────────┐
+│ EC2 / Docker Runtime    		  │
+│ Frontend + Backend Live 		  │
+└────────────────────────┘
+
+======================================================================================================

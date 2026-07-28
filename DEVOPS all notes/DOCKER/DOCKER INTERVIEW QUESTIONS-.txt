@@ -1,0 +1,344 @@
+ DOCKER INTERVIEW QUESTIONS:-
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+PATHS FOR APACHE2
+
+1./var/www/html 
+   used when we install the apache2 with the os package manager
+
+example:-
+
+FROM ubuntu:latest 
+RUN apt update -y && apt install apache2 -y
+COPY index.html /var/www/html/
+CMD ["apache2ctl","-D","FOREGROUND"]
+
+------------------------------------------------------
+
+2./usr/local/apache2/htdocs/ 
+    used by official docker image httpd
+
+example:-
+
+FROM httpd:latest
+COPY index.html /usr/local/apache2/htdocs
+
+------------------------------------------------------
+
+“/var/www/html is used when Apache is installed via OS packages, while /usr/local/apache2/htdocs is used by the official Apache Docker image.”
+
+=======================================================================================================================================================
+
+PATHS FOR NGINX
+
+1./var/www/html
+    used when we install nginx with the os package manager
+
+example:
+
+FROM ubuntu:latest
+RUN apt update -y && apt install nginx -y 
+COPY index.html /var/www/html/
+CMD ["nginx","-g","daemon off;"]
+
+----------------------------------------------------
+
+2./usr/share/nginx/html
+    used by official docker image nginx
+
+example:
+
+FROM nginx:latest 
+COPY index.html /usr/share/nginx/html/
+
+----------------------------------------------------
+
+“/var/www/html is used when nginx is installed via OS packages, while /usr/share/nginx/html is used by the official nginx Docker image.”
+
+=======================================================================================================================================================
+
+1.explain the docker networking how it woks and how to secure our container from other container
+
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+2.what is the multi stage container and distroless images
+
+
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+3.what is docker
+
+1.docker is a free and open source containerization tool that uses the os-level virtulization to create deploy and run the applications
+2.it enable developers to package applications into containers.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+4.how containers are different from virtual machine
+
+1.basically containers are very light in nature because they dont have complete os whereas in a virtual machine it has its own and complete os so that the image should be very heavy weight compared to containers
+2.but the containers have the very minimal system dependencies that are requred to run the applications
+3.
+
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+5.what is docker image lifecycle
+
+1.users basically create the own dockerfile that have the multiple instructions and the dependencies that we package in the dockerfile
+2.with the help of these dockerfile we create a docker image that have all the dependencies required to run the applications. Docker image we also called a snapshot of a container
+3.after building the image run the container 
+4.we can also store our customized docker image on the registry
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+6.what are the different docker components
+
+
+1.docker client
+   docker client is basically your docker cli in which we can run the docker build/docker push/docker pull/ like commands while
+
+2.docker daemon/host
+   1.docker daemon is the heart of the docker that basically works on the docker client command if we run the docker build ,docker daemon can executed these request 
+    and create the image for u from the dockerfile 
+   2.while if the client heat the request for the docker pull ,docker daemon can pull the image for u from locally as well as it can search on the registry and pull 
+    the image
+   3.it is basically execute the docker client commands so that we can say its a heart of docker 
+
+3.registry
+   1.registry basically the storage for the docker images we can also store our customized docker images on the registry and docker daemon also pull the images from 
+     the registry as well docker daemon can also store the customized images on the registry
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+7.what is the difference between the docker copy and add 
+
+
+1.docker copy
+   docker copy can basically copy the files from your host system into the container
+
+2.docker add
+   docker add can copy the file from the internet from the url
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+
+8.what is the difference between the cmd and entrypoint
+
+1.CMD
+  if we pass the arguments in the docker cmd commands and also pass the arguments on the docker run command then the docker run command can overide the docker cmd commands
+
+2.ENTRYPOINT
+   while in the entrypoint if we pass the argument on the entrypoint and also pass additional argument on the docker run command it can overide the cli parameters as well as cmd commands.
+
+=======================================================================================================================================================================
+
+9.what are the networking types in docker and what is the default?
+
+Docker Networking:-
+Networking allows containers to communicate with each other and with the host system. Containers run isolated from the host system and need a way to communicate with each other and with the host system.
+
+By default, Docker provides two network drivers for you, the bridge and the overlay drivers.
+
+docker network ls
+NETWORK ID          NAME                DRIVER
+xxxxxxxxxxxx        none                null
+xxxxxxxxxxxx        host                host
+xxxxxxxxxxxx        bridge              bridge
+
+---------------------------------------------------------------
+
+BRIDGE NETWORKING:-
+
+It creates a private network between the host and containers, allowing containers to communicate with each other and with the host system.and its a default network for the containers basically used for communicating between the different networks
+
+If you want to secure your containers and isolate them from the default bridge network you can also create your own bridge network.
+
+docker network create -d bridge my_bridge
+Now, if you list the docker networks, you will see a new network.
+
+docker network ls
+
+NETWORK ID          NAME                DRIVER
+xxxxxxxxxxxx        bridge              bridge
+xxxxxxxxxxxx        my_bridge           bridge
+xxxxxxxxxxxx        none                null
+xxxxxxxxxxxx        host                host
+
+This new network can be attached to the containers, when you run these containers.
+
+docker run -d --network=my_bridge --name db training/postgres
+
+This way, you can run multiple containers on a single host platform where one container is attached to the default network and the other is attached to the my_bridge network.
+
+These containers are completely isolated with their private networks and cannot talk to each other.
+
+
+However, you can at any point of time, attach the first container to my_bridge network and enable communication
+
+docker network connect my_bridge web
+image
+
+---------------------------------------------------------------
+
+**HOST NETWORKING**
+
+This mode allows containers to share the host system's network stack, providing direct access to the host system's network.
+
+To attach a host network to a Docker container, you can use the --network="host" option when running a docker run command. When you use this option, the container has access to the host's network stack, and shares the host's network namespace. This means that the container will use the same IP address and network configuration as the host.
+
+Here's an example of how to run a Docker container with the host network:
+
+docker run --network="host" <image_name> <command>
+Keep in mind that when you use the host network, the container is less isolated from the host system, and has access to all of the host's network resources. This can be a security risk, so use the host network with caution.
+
+Additionally, not all Docker image and command combinations are compatible with the host network, so it's important to check the image documentation or run the image with the --network="bridge" option (the default network mode) first to see if there are any compatibility issues.
+
+---------------------------------------------------------------
+
+**OVERLAY NETWORKING**
+
+This mode enables communication between containers across multiple Docker host machines, allowing containers to be connected to a single network even when they are running on different hosts.
+
+---------------------------------------------------------------
+
+Macvlan Networking
+This mode allows a container to appear on the network as a physical host rather than as a container.
+
+=======================================================================================================================================================================
+
+10.what is the difference between the bind mount and the docker volume?
+
+volumes:-
+basically volumes are persistent volumes means if a container should be stopped and recreted the volumes should not be deleted.it can persist the data on the volumes.
+
+1.bind volume
+  bind volume is a volume that we created and attach to the container in order to backup the container data.but you have to created the volume first and after that you  
+  can attach the bind volume to a container which is basically started from / .we also used these volume for sending the data directly on the container.it default path 
+  should be its own path where you want to create your own volume.
+
+2.docker volumes
+  docker volumes are the volumes that we attach to the container in order to backup the data.these volume are created when we attach to the container and its default 
+  path is the /var/lib/docker/volumes/ 
+
+Key Differences between Volumes and Bind Directory on a host as a Mount:-
+Volumes are managed, created, mounted and deleted using the Docker API. However, Volumes are more flexible than bind mounts, as they can be managed and backed up separately from the host file system, and can be moved between containers and hosts.
+
+In a nutshell, Bind Directory on a host as a Mount are appropriate for simple use cases where you need to mount a directory from the host file system into a container, while volumes are better suited for more complex use cases where you need more control over the data being persisted in the container.
+
+=======================================================================================================================================================================
+
+11.what is multi-stage build in docker?
+
+1.the concept of the multi-stage is to build the containers lightweight
+2.multi stage build allows you to build your docker container in multiple stages allowing you to copy artifacts from one stage to other 
+3.we use the alpine images in order to build the artifacts and after the artifacts are build on the 1st stage we simple copy these artifacts on the another stage
+4.if we implement these stages our container should be more lightwieght compared to the common dockerfile where we run all the commands and increase the sizes of the  
+  container.
+
+=======================================================================================================================================================================
+
+12.what are the distroless images in docker?
+
+1.docker distrolestick images are very very minimalastick images compared to other images
+2.distroless images contain only your application and its runtime dependencies with a very minimum os libraries.
+3.they do not contain package managers,shells or any other programms you would expect to find in a standard linux distribution.
+4.thay are very small and lightweight images.
+
+=======================================================================================================================================================================
+
+REAL TIME CHALLENAGES WIHT DOCKER
+
+1.docker is a single daemon process.which can cause a single point of failure,if the docker daemon goes down for some reason all the applications are down.
+
+if the interviwer ask:- do you know any modern day soln to address the issue
+====>yes the podman is a one such thing because podman is not a daemon process so that it is not a single point of failure.podman is a tool that also runs the commands same as the docker.
+
+------------------------------------------------------------------
+
+2.docker daemon runs as a root user.which is a security threat.any process running as a root can have adverse affect.when it is comprised for security reasons,it can impact other applications or containers on the host.
+
+
+interviwer ask:- what is the solution for that
+===>basically podman is solution that doesnt run as a root user
+
+------------------------------------------------------------------
+
+3.resource constraints: if you are running too many containers on a single host,you may experience issues wiht resource constraints.this can result in slow performance or crashes.
+
+====>you have to manage/configure your resource very well if other container will not be affected.
+
+------------------------------------------------------------------
+
+12.what are the steps to secure your containers
+
+1.use distroless or images with not too many packages as your final images in multi-stage build,so that there is less chance of CVE or security issues.
+
+2.ensure that the networking is configured properly.this is one of the most comman reasons for security issues.if required configure custom bridge networks and assign them to isolate containers.
+
+3.use utilities like sync to scan your container images.
+
+=======================================================================================================================================================================
+
+11.what are the problems with the docker that docker does not solve
+
+1.it is a single host means the single point of failure beacuse it has only a docker daemon service if these service should be stopped it can affect all the application running on the docker containers.
+
+2.docker doesnt supports the autoscaling means if the traffic on the application is high it cant scale up the container automatically
+
+3.also the auto-healing is not possible on the docker it cant automatically create the container if it is stopped
+
+4.and also the docker doesnt supports the enterprises means the features like load balancing which is not possible on the docker and also some advanced features like security , firewalls etc
+
+
+**which service solved these problems---------->kubernetes that basically have all the features and also the resources that makes u create anything with k8s
+
+=======================================================================================================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,57 @@
+DOCKER CONTAINERS PATTERN
+
+=======================================================================================================================================================================
+
+1.SIDE CARD PATTERN
+   A helper container runs alongside the main application container in the same Pod and extends its functionality without modifying the main app.
+
+Common Uses
+Logging (Fluentd, Filebeat)
+Monitoring (Prometheus exporter)
+Service mesh proxies (Envoy in Istio)
+Config refresh
+
+=======================================================================================================================================================================
+
+2.ADAPTER PATTERN
+   A container that transforms or normalizes output from the main app into a standard format.
+
+Common Uses
+Converting logs to JSON
+Transforming metrics for Prometheus
+Normalizing legacy app output
+
+=======================================================================================================================================================================
+
+3.AMBASADOR PATTERN
+   A proxy container that handles all outbound/inbound network communication for the main app.
+
+Common Uses
+API gateway proxy
+TLS termination
+Authentication
+Service discovery
+
+=======================================================================================================================================================================
+
+4.WORK QUEUE PATTERN
+   Tasks are placed into a queue, and multiple worker containers process them independently and asynchronously.
+
+Common Uses
+Background jobs
+Image/video processing
+Email sending
+Data processing
+
+=======================================================================================================================================================================
+
+5.INIT PATTERN
+   A special container that runs before the main app container starts.
+
+Common Uses:-
+DB migration
+Waiting for dependencies
+Config or secret setup
+Permission fixes
+
+=======================================================================================================================================================================

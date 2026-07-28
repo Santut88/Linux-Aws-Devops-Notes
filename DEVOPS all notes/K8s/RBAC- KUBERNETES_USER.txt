@@ -1,0 +1,101 @@
+RBAC- ( KUBERNETES USER )
+
+
+Points:-
+1.Used for humans / developers / admins
+2.Identity example:
+  { mayur }
+3.use outside of the cluster
+
+
+simple meaning:-
+RBAC – (KUBERNETES USER) ----> Humans ---> Manage cluster using kubectl
+
+=======================================================================================================================================================================
+
+STEP 1: CREATE KUBERNETES USER (CERTIFICATE)
+
+1.Generate private key
+  openssl genrsa -out mayur.key 2048
+
+2.Generate CSR (Certificate Signing Request)
+  openssl req -new -key mayur.key -out mayur.csr -subj "/CN=mayur"
+
+STEP 2: SIGN CERTIFICATE USING MINIKUBE CA
+sudo openssl x509 -req -in mayur.csr -CA ~/.minikube/ca.crt -CAkey ~/.minikube/ca.key -CAcreateserial -out mayur.crt -days 365
+
+STEP 3: ADD USER TO KUBECONFIG
+kubectl config set-credentials mayur --client-certificate=mayur.crt --client-key=mayur.key
+
+STEP 4: CREATE CONTEXT FOR mayur USER
+kubectl config set-context mayur-context --cluster=minikube --user=mayur 
+
+STEP 5: SWITCH TO mayur USER
+1.kubectl config use-context mayur-context
+2.kubectl auth whoami
+
+STEP 6: TRY ACCESS (BEFORE RBAC)
+kubectl get pods -n apache
+error:- Error from server (Forbidden) ----> it means that RBAC properly working
+
+STEP 7: CREATE ROLE (ADMIN CONTEXT)
+kubectl config use-context minikube
+
+1.vim role.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: apache-manager
+  namespace: apache
+rules:
+- apiGroups: [""]
+  resources: ["pods", "services"]
+  verbs: ["get", "list"]
+
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list"]
+
+2.kubectl apply -f role.yaml
+
+STEP 8: CREATE ROLEBINDING FOR USER mayur
+
+1.vim role-binding.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: mayur-rolebinding
+  namespace: apache
+subjects:
+- kind: User
+  name: mayur
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role
+  name: apache-manager
+  apiGroup: rbac.authorization.k8s.io
+
+2.kubectl apply -f role-binding.yaml
+
+STEP 9: TEST AS mayur USER
+kubectl config use-context mayur-context
+
+1.kubectl get pods -n apache
+2.kubectl get services -n apache
+
+=======================================================================================================================================================================
+
+Notes:-
+
+1.In that scenario our admin user is the minikube so if i want to change the permission then u have to switch to the minikube user
+  { kubectl config use-context minikube }
+
+2.commands
+  1.kubectl config use-context minikube ----------> switch to minikube user
+  2.kubectl config current-context ---------------> To check current user
+  3.kubectl config set-context -------------------> To set the context/update
+
+=======================================================================================================================================================================
+
+
+

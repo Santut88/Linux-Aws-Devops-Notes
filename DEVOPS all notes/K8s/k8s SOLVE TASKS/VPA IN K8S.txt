@@ -1,0 +1,60 @@
+what is vertical pod scaling and how to implement it
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Vertical Pod Autoscaling (VPA) is a feature in Kubernetes (k8s) that automatically adjusts the CPU and memory resources allocated to a pod based on its resource usage. This helps optimize resource utilization and ensures that pods have enough resources to run efficiently without over-provisioning.
+
+VPA has three components:
+Recommender: Monitors pod resource usage and makes recommendations for CPU/Mem requests
+Updater: Monitors pod CPU/Mem request values and kills pods that don't match the recommender's values
+Kubernetes controllers: Recreate pods with the required values 
+
+VPA uses the Metrics Server running in the cluster to collect workload metrics, which it then uses to compute revised resource values. VPA can also use Prometheus to store historical metrics
+
+VPA has several benefits over the Kubernetes open source autoscaler, including:
+Takes maximum node size and resource quotas into account
+Uses historical data
+Runs Vertical Pod Autoscaler Pods as control plane processes
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+STEPS:- {refer to the docs---->https://docs.aws.amazon.com/eks/latest/userguide/vertical-pod-autoscaler.html}
+
+**TO INTSALL METRIC-SERVER ON K8S**
+1.git clone https://github.com/kubernetes-sigs/metrics-server.git
+2.kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+3.kubectl apply -f metrics-server/deploy/1.10+/
+4.kubectl get pods -n kube-system | grep metrics-server
+
+**TO CREATE VPA**
+1.git clone https://github.com/kubernetes/autoscaler.git
+
+2.cd autoscaler/vertical-pod-autoscaler/
+
+3../hack/vpa-down.sh
+
+4../hack/vpa-up.sh ------------#deploy vpa to your cluster
+
+5.kubectl get pods -n kube-system
+
+6.To test your Vertical Pod Autoscaler installation
+    kubectl apply -f examples/hamster.yaml
+
+7.kubectl get pods -l app=hamster
+    hamster-c7d89d6db-rglf5   1/1     Running   0          48s
+    hamster-c7d89d6db-znvz5   1/1     Running   0          48s
+
+8.kubectl describe pod hamster-c7d89d6db-rglf5
+
+9.kubectl get --watch Pods -l app=hamster
+
+10.When a new hamster Pod is started, describe it and view the updated CPU and memory reservations.
+   kubectl describe pod hamster-c7d89d6db-jxgfv
+
+11.Describe the hamster-vpa resource to view the new recommendation.
+   kubectl describe vpa/hamster-vpa
+
+12.When you finish experimenting with the example application, you can delete it with the following command.
+   kubectl delete -f examples/hamster.yaml
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

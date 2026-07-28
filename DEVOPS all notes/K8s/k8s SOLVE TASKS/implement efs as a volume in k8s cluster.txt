@@ -1,0 +1,74 @@
+implement efs as a volume in k8s cluster 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.create a EFS volume and assign the sg groups that are basically assign to the eks cluster
+
+2.create a EFS provisioner 
+  { kubectl apply -k "github.com/kubernetes-sigs/aws-efs-csi-driver/deploy/kubernetes/overlays/stable/ecr/?ref=release-1.4" }
+
+
+3.create a EFS storageClass { efs-sc.yaml}
+
+---
+kind: StorageClass
+apiVersion: storage.k8s.io/v1
+metadata:
+  name: efs-sc
+provisioner: efs.csi.aws.com
+...
+ 
+kubectl apply -f efs-sc.yaml
+
+
+4.create a peristentvolumeclaim { efs-pvc.yaml}
+
+---
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: efs-pvc
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: efs-sc
+  resources:
+    requests:
+      storage: 5Gi  
+...
+
+kubectl apply -f efs-pvc.yaml
+
+
+5.mount the EFS volume in the pods { deploy.yaml }
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: efs-deploy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: efs-deploy
+  template:
+    metadata:
+      labels:
+        app: efs-deploy
+    spec:
+      volumes:
+        - name: efs-volume
+          persistentVolumeClaim:
+            claimName: efs-pvc
+      containers:
+        - name: nginx
+          image: nginx
+          volumeMounts:
+            - mountPath: "/efs"
+              name: efs-volume
+...
+
+kubectl apply -f deploy.yaml
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

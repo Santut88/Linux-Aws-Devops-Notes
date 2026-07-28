@@ -1,0 +1,30 @@
+create a multi-stage dockerfile in 1st-stage build artifact and in 2nd-stage push artifact on s3 and in 3rd-statge build tomcat image
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.create a Dockerfile
+
+FROM maven:3.8.4-openjdk-11 AS build
+COPY student-ui /app
+WORKDIR /app
+RUN mvn clean package
+
+FROM amazoncorretto:11
+RUN yum install -y aws-cli
+COPY --from=build /app/target/studentapp-2.2-SNAPSHOT.war /app/studentapp.war
+RUN mkdir -p /root/.aws
+RUN echo "[default]" > /root/.aws/credentials \
+    && echo "aws_access_key_id=<add_access_key>" >> /root/.aws/credentials \
+    && echo "aws_secret_access_key=<add_secret_key>" >> /root/.aws/credentials \
+    && aws configure set region ap-southeast-1 \
+    && aws s3 cp /app/studentapp.war s3://mayur-s3-bucket/
+
+FROM tomcat:8.5.93-jre11-temurin-focal
+COPY --from=build /app/target/studentapp-2.2-SNAPSHOT.war /usr/local/tomcat/webapps/student.war
+
+2.docker build -t tomcat .
+3.docker images
+4.docker run -d -p 8080:8080 --name tomcat1 tomcat
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+

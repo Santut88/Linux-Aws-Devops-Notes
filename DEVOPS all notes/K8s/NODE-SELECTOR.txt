@@ -1,0 +1,38 @@
+NODE-SELECTOR
+
+  nodeselector basically its a way of assigning or creating the pod on a particular node using the schedular.
+
+=======================================================================================================================================================================
+
+1.kubectl get nodes
+  minikube   Ready    control-plane   25d   v1.34.0
+
+2.kubectl label node minikube type=frontend
+3.kubectl get nodes --show-labels
+  minikube   Ready   <none>   ...   type=frontend
+
+
+4.vim pod.yaml
+
+apiVersion: v1
+kind: Pod
+metadata:  
+  name: mypod
+  labels: 
+    app: myapp
+    env: devops
+spec: 
+  nodeSelector: 
+    type: frontend
+  containers: 
+    - name: mycontainer
+      image: nginx:latest 
+      ports: 
+        - name: myport 
+          containerPort: 80
+
+5.kubectl apply -f pod.yaml
+6.kubectl get pods -o wide
+
+=======================================================================================================================================================================
+

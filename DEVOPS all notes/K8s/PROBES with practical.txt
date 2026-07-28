@@ -1,0 +1,41 @@
+									**explore startup probe in k8s**
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.In Kubernetes, a startup probe is a type of liveness probe that determines whether a container is ready to accept traffic. While a regular liveness probe checks the 
+  health of a container periodically, a startup probe is specifically designed to check whether a container has started successfully after an initial delay.
+
+2.The purpose of a startup probe is to delay the liveness and readiness checks until the application inside the container has had enough time to start properly. This  
+  is useful when an application takes some time to initialize, and you don't want to mark the container as unhealthy during the startup phase.
+
+3.how to define shartup probe in k8s:-
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: your-pod
+spec:
+  containers:
+  - name: your-container
+    image: your-image:latest
+    startupProbe:
+      httpGet:
+        path: /healthz
+        port: 8080
+      periodSeconds: 10
+      failureThreshold: 30
+...
+
+
+4.httpGet specifies that the probe should perform an HTTP GET request to the /healthz path on port 8080.
+
+5.periodSeconds defines how often the probe should be performed. In this case, it's set to 10 seconds.
+
+6.failureThreshold specifies the number of consecutive failures needed to be considered a failure. If the probe fails 30 times in a row, the container will be marked 
+  as unhealthy.
+
+7.To use the startup probe, make sure your Kubernetes cluster version supports it, as it was introduced in Kubernetes version 1.16. Also, verify that your container 
+  image and application support the readiness probe endpoint specified in the startup probe configuration.
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------

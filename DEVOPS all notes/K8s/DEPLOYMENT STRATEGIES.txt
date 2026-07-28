@@ -1,0 +1,214 @@
+DEPLOYMENT STRATEGIES:-
+
+  deployment basically works on the releasing the small small update to the pod through the replicaset.
+
+It works on the strategies:-
+1.recreate:- terminating the old version and recreate the new versions.
+2.rolling update:- create the new versions on a rolling update fashion one after another
+3.blue/green:- creating the new versions alongside with the old versions and then switch the traffic.
+4.canary:- release new version to a subset of user then procced to full rollout.
+
+***********************************************************************************************************************************************************************
+
+INSTALLING THE KIND-CLUSTER:-
+
+1.git clone https://github.com/LondheShubham153/kubestarter.git
+2.cd kubestarter
+3.cd kind-cluster
+4.chmod 700 install.sh
+5../install.sh           ----------------- # install the kind
+
+update the group
+6.newgrp docker
+
+check install or not
+7.docker ps
+8.kind
+9.kubectl
+
+10.cat kind-config.yml
+
+creating the kind-cluster
+1.kind create cluster --config kind-config.yml --name mayur-kind-cluster
+2.kubectl get nodes
+
+{ u can also work on the minikube cluster }
+ 
+***********************************************************************************************************************************************************************
+
+DEPLOYMENT STRATEGY:- RECREATE
+
+1.cd kubestarter
+3.cd deployment_stategies
+4.cd recreate-deployment
+5.ls
+
+1.kubectl apply -f recreate-namespace.yml
+2.kubectl apply -f recreate-deployment.yml
+3.kubectl apply -f recreate-svc.yml
+
+FORWARD THE PORT
+4.kubectl port-forward --address 0.0.0.0 svc/recreate-service 3000:3000 -n recreate-ns &
+    { add the port 3000 in the security group } ---> { ip_address:3000 }
+
+TO UPDATE THE IMAGE
+kubectl set image deployment/online-shop online-shop=amitabhdevops/online_shop_without_footer -n recreate-ns
+
+ON ANOTHER TERMINAL
+watch kubectl get pods -n recreate-ns
+   { the containers are creating but when u check on the web u get error because of the downtime }
+
+6.kubectl port-forward --address 0.0.0.0 svc/recreate-service 3000:3000 -n recreate-ns &
+
+7.to delete the port-forwarding on port 
+  pkill -f "kubectl port-forward"
+
+7.(ip_address:3000)
+   { the footer of page should be gone because we update the image means recreate and update the another version of the image }
+
+TO DELETE ALL THE DEPLOYMENT/SERVICE
+9.kubectl delete all --all -n recreate-ns
+
+note:-
+1.recreate strategy create the new version while terminating the old version
+2.when we update the image it gets downtime so we should not use in the production environment.
+
+***********************************************************************************************************************************************************************
+
+DEPLOYMENT STRATEGY:- ROLLING-UPDATE
+
+1.cd kubestarter
+2.cd deployment_strategies
+3.cd Rolling-Update-Deployment
+4.ls
+
+1.kubectl apply -f rolling-update-namespace.yml
+2.kubectl apply -f rolling-update-deployment.yml
+3.kubectl apply -f rolling-update-svc.yml
+
+FORWARD THE PORT
+kubectl port-forward --address 0.0.0.0 svc/rolling-update-service 3000:3000 -n rolling-ns &
+    { add the port 3000 in the security group } ---> { ip_address:3000 }
+
+TO UPDATE THE IMAGE
+vim rolling-update-deployment.yml
+  { image: amitabhdevops/online_shop_without_footer }
+kubectl apply -f rolling-update-deployment.yml
+
+ON ANOTHER TERMINAL
+watch kubectl get pods -n rolling-ns
+  { the containers are creating and when check on the web website should be working not getting the downtime }
+
+TO DELETE ALL THE DEPLOYMENT/SERVICE
+kubectl delete all --all -n rolling-ns
+
+note:
+1.rolling update strategy create the new version on a rolling update fashion one after another.
+2.and when creating it doesn't get the downtime so we use these in the production environment.
+
+***********************************************************************************************************************************************************************
+
+DEPLOYMENT STRATEGY:- BLUE-GREEN DEPLOYMENT
+
+1.cd kubestarter
+2.cd deployment_strategies
+3.cd Blue-green-Deployment
+
+4.kubectl apply -f blue-green-ns.yml
+
+BLUE ===>>(live-version)
+5.kubectl apply -f online-shop-without-footer-blue-deployment.yaml
+6.kubectl get all -n blue-green-ns
+
+FORWARD THE PORT
+kubectl port-forward --address 0.0.0.0 svc/online-shop-blue-deployment-service 30001:3001 -n blue-green-ns &
+    { add the port 30001 in the security group } ---> { ip_address:30001 }
+
+
+GREEN ===>>(New-version)
+7.kubectl apply -f online-shop-green-deployment.yaml
+8.kubectl get all -n blue-green-ns
+
+FORWARD THE PORT
+kubectl port-forward --address 0.0.0.0 svc/online-shop-green-deployment-service 30000:3000 -n blue-green-ns &
+  { add the port 30000 in the security group } ---> { ip_address:30000 }
+
+
+9.vim online-shop-without-footer-blue-deployment.yaml
+  changes in service-selector from blue to green
+   { online-shop-blue ----> online-shop-green }
+
+10.kubectl apply -f online-shop-without-footer-blue-deployment.yaml
+
+11.pkill -f "kubectl port-forward"
+
+FORWARD THE PORT
+kubectl port-forward --address 0.0.0.0 svc/online-shop-blue-deployment-service 30001:3001 -n blue-green-ns &
+    { add the port 30001 in the security group } ---> { ip_address:30001 }
+
+TO DELETE ALL
+kubectl delete -f .
+
+NOTE:
+1.blue green deployment is a strategy that reduce the downtime and risk when deploying new versions of an application.
+2.it involves maintaining two separate environments which are blur and green.
+3.when we update the environment we doesn't get the downtime so we use these in the production environment.
+
+***********************************************************************************************************************************************************************
+
+DEPLOYMENT STRATEGY:- CANARY-DEPLOYMENT
+
+1.cd kubestarter
+2.cd deployment_strategies
+3.cd Simple-Canary-Example
+
+Installing the ingress
+1.kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v1.8.2/deploy/static/provider/kind/deploy.yaml
+2.kubectl patch deployment ingress-nginx-controller -n ingress-nginx --type=json \
+-p='[{"op": "remove", "path": "/spec/template/spec/nodeSelector"}]'
+3.kubectl get pods -n ingress-nginx
+
+create the namespace
+4.kubectl apply -f namespace.yaml
+
+create the configmaps
+5.kubectl apply -f nginx-configmap.yaml
+6.kubectl apply -f apache-configmap.yaml
+
+deploy the applications
+7.kubectl apply -f nginx-deployment.yaml
+8.kubectl apply -f apache-deployment.yaml
+
+create the service
+9.kubectl apply -f canary-service.yaml
+
+create the ingress
+10.kubectl apply -f ingress.yaml
+
+
+FORWARD THE PORT
+kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8080:80 --address 0.0.0.0 &
+  { add the 8080 port in sg } ---> { ip_address:8080 }
+
+NGINX (Version 1) approximately 80% of the time
+Apache (Version 2) approximately 20% of the time
+
+ADJUSTING THE TRAFFIC SPLIT
+# Increase canary traffic to ~40% (3:2 ratio)
+kubectl scale deployment nginx-deployment -n simple-canary --replicas=3
+kubectl scale deployment apache-deployment -n simple-canary --replicas=2
+
+# Increase canary traffic to ~60% (2:3 ratio)
+kubectl scale deployment nginx-deployment -n simple-canary --replicas=2
+kubectl scale deployment apache-deployment -n simple-canary --replicas=3
+
+# Complete migration to canary version (0:5 ratio)
+kubectl scale deployment nginx-deployment -n simple-canary --replicas=0
+kubectl scale deployment apache-deployment -n simple-canary --replicas=5
+
+
+NOTE:
+1.A Canary Deployment in Kubernetes is a strategy where a new version of an app is released to a small group of users first. If it works well, it’s gradually rolled out to everyone. This helps reduce the risk of issues affecting all users.
+2.there is no downtime in the application
+
+***********************************************************************************************************************************************************************

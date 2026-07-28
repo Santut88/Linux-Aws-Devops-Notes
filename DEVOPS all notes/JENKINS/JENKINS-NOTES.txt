@@ -1,0 +1,779 @@
+                                                                               JENKINS===>2.535
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.jenkins is an free and open source automation server that helps us to automate the software development cycle parts like building, testing, developing 
+1.jenkins is an open source project written in java that runs on windows, macOS, and other Unix-like operating systems.it is free, community supported and might be your 
+  first choice tool for CI
+3.it can automate the entire software development life cycle
+4.jenkins was originally developed by sun microsystem in 2004 under the name Hudson
+5.the project was later named Jenkins when oracle bought microsystems
+6.it can run on any major platform without any compatibility issues.
+7.whenever developers write code, we integrate all that code of all developers at that point of time and we build, test and deliver/deploy to the client this process
+  called as CI/CD
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**WORKFLOW OF JENKINS**
+
+1.we can attach git, maven, selenium and antifactory plugins to Jenkins
+2.once developers puts code in github, jenkins pull that code and send to maven for build.
+3.once build is done, jenkins pull that code and send to selenium for testing
+4.once testing is done,then jenkins will pull that code and send to antifactory as per requirement and so on 
+5.we can also deploy with jenkins
+
+**short points:-
+1.checkout/gitleaks
+2.sonarqube
+3.maven  
+4.selenium
+5.deploy/deliver
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**ADVANTAGES OF JENKINS**
+
+1.it has lots of plugins available
+2.you can write your own plugin
+3.you can use community plug in
+4.jenkins is not just a tool it is a framework i.e. you can do whatever you want. all you need is plugins
+5.we can attach slaves(nodes) to Jenkins master, it instruct others (slaves) to do job. it slaves are not available, Jenkins itself does the job.
+6.jenkins also behave as crone server replacement i.e. can do scheduled task
+7.it can create labels.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+WHAT IS CI-CD:-
+
+   its a method of frequently delivering apps to customers by introducing automation into the stages of the app deployment.
+
+There are basically the three stages in ci-cd:-
+
+continuous integration ===============>> continuous delivery =========================>> continuous deployment
+ build-test-merge                      (automatically release to repository) 	       (automatically deploy to production)
+
+In Continuous Integration, whenever developers push code, it automatically builds, tests, and merges with the main code.
+In Continuous Delivery, the tested code automatically gets released to a repository or staging server, ready for deployment.
+And in Continuous Deployment, the code automatically goes live to the production server without any manual step.      		
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+INSTALLING JENKINS ON THE AMAZON-LINUX ===>>> 2.535
+
+1.sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+2.sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+3.yum install java -y
+4.yum install jenkins -y
+5.systemctl start jenkins
+6.systemctl enable jenkins
+7.systemctl status jenkins
+
+                               OR 
+
+FOR AMAZON-LINUX- (RUN SCRIPT)-2.535
+
+1.vim Jenkins.sh
+
+#!/bin/bash
+yum install wget -y
+yum install git -y 
+wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/redhat-stable/jenkins.repo
+rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+yum install java -y 
+yum install jenkins -y
+systemctl start jenkins
+systemctl enable jenkins
+systemctl status jenkins
+
+2../Jenkins.sh
+
+-------------------------------
+
+FOR UBUNTU- (RUN SCRIPT)-2.535
+
+1.vim jenkins.sh
+
+apt update -y
+apt install openjdk-17-jdk wget gnupg git -y
+wget -q -O - https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key | tee /usr/share/keyrings/jenkins-keyring.asc > /dev/null
+echo deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/ | tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+apt update -y
+apt install jenkins -y
+systemctl start jenkins
+systemctl enable jenkins
+systemctl status Jenkins
+
+2../Jenkins.sh
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+LOGIN INTO THE JENKINS:-
+
+1.you can add 8080 port in your security group
+2.then hit the (public ip:8080)
+    1.unlock the jenkins    
+    2.to get password {cat /var/lib/jenkins/secrets/intialadminpassword}
+        
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+/var/lib/jenkins/secrets/intialadminpassword -------the path where the 1st time password should be stored
+/var/lib/jenkins/workspace -------------------------the path where the created jobs should be stored
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**How to create a sample job/project**
+
+1.go to dashboard
+2.create a job/new item
+     1.name ---------------job1
+     2.freestyle project---select
+     3.ok
+     4.build steps---------execute shell-------run these command----echo "<h1> this is my first job </h1>"
+     5.apply----save
+
+3.click on build now
+
+**if you want to check status of job click on job-------click on console output**
+  you get msg like these
+      {   Started by user mayur pandit
+          Running as SYSTEM
+          Building in workspace /var/lib/jenkins/workspace/job1
+          [job1] $ /bin/sh -xe /tmp/jenkins2756924212297773452.sh
+          + echo '<h1> this is my first job </h1>'
+          <h1> hello </h1>
+          Finished: SUCCESS   }
+
+{
+    1.all the jobs you performed are stored in these path
+         {/var/lib/jenkins/workspace}
+    2.your jenkins login password should be stored in these path
+         {/var/lib/jenkins/secrets/initialadminpassword}
+
+}
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+NOTE:- 1.jenkins runs as a local user not as a root user 
+       2. so u have to that permissions to access any directory or files so simple run the sudo before the command to execute the task
+
+example:-
+
+1.cd /home/mayur
+2.vim script.sh
+3.chmod 755 script.sh
+
+Jenkins:-
+1.create a job
+  execute shell
+  sudo bash /home/mayur/script.sh
+
+2.build now
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**THE FIELDS**
+
+1.peoples:-
+     it is place where we can create users
+
+2.build history:-
+     in build history you can see all the jobs that you perfomed
+
+3.manage jenkins:-
+     all configuration should be manage in these place
+
+4.systemctl configuration
+     the place where we can setup the jenkins {/var/lib/jenkins}
+
+=======================================================================================================================================================================
+
+HOW TO CONNECT AGENT TO NODE:-
+
+🎯 STEP 1 — Launch Jenkins Master (Amazon Linux)
+  #!/bin/bash
+  yum install wget -y  
+  wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  yum install java-17* -y
+  yum install jenkins -y
+  systemctl enable jenkins
+  systemctl start jenkins
+
+
+🎯 STEP 2 — Generate SSH Key on Master
+   1.ssh-keygen -t rsa -b 4096
+   2.cd ~/.ssh
+   3.id_rsa id_rsa.pub 
+< copy these id_rsa.pub key and paste it on the node-instance >
+         
+
+🎯 STEP 3 — Prepare the Agent Node (Ubuntu)
+  1.sudo apt update
+  2.sudo apt install openjdk-17-jdk -y
+Add Master’s public key
+  3.cd ~/.ssh
+  4.vim authorized_keys
+     {paste the public_key (id_rsa.pub) in these file after the 1st existed key}
+  5.chmod 700 ~/.ssh
+  6.chmod 600 ~/.ssh/authorized_keys
+
+
+🎯 STEP 4 — Install SSH Build Agent Plugin (Master)
+    < Manage Jenkins → Plugins → Available -> SSH Build Agents -> install and restart >
+
+
+🎯 STEP 5 — Add Agent Node in Jenkins
+   manage Jenkins ----> nodes and clouds
+    2.name---------------> node1
+    3.no of execuders----> 1
+    4.root directory-----> /home/ubuntu {add user of node-instance}
+    5.labels ------------> dev
+    6.usage -------------> only build with jobs
+    7.launch method------> launch agent via ssh
+    8.host---------------> private-ip of node1------{private ip of node1 instance}
+    9.user  -------------> ubuntu
+
+
+🎯 STEP 6 — Add SSH Credentials
+   credentials--------- add
+    1.kind  -----------> SSH Username with private key
+    2.username --------> ubuntu
+    3.private key -----> paste the id_rsa (from master_instance)
+    4.host key---------> non-verifying verification
+    5.availability-----> keep these agent as much as possible
+    6.save
+ 
+
+🎯 STEP 7 — Launch the Agent
+   Agent successfully connected and online
+
+===========================================================================================================
+ 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+           
+**PULL THE PUBLIC REPO**
+
+1.create a job
+     1.name --------git-pull-job
+     2.freestyle project
+     3.this project is parameterized------string parameter
+           name ----name
+           value----cloudblitz
+     4.build steps
+            1.execute shell
+                   1.git clone (paste repo)
+     5.apply and save
+
+2.build now
+3.check the console output
+
+                           OR
+
+1.create a job
+     1.name --------git-pull-job
+     2.freestyle project
+     3.this project is parameterized------string parameter
+           name ----name
+           value----cloudblitz
+     4.scm----------git-------{https://github.com/mayurpandit25/git.git} ---------------#not getting credentials because its a public repository
+     8.apply and save
+
+2.build now
+3.check the console output
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+HOW TO ADD THE CREDENTIALS FOR GITHUB ---> HTTPS
+
+1.go to gihub and create the access token (classic)
+    setting-----> developer setting ------> PAT -----> token (classic) ------> generate the token -----> copy these token
+
+1.go to manage Jenkins
+2.click on credentials
+3.add the credentials 
+    kind ---------> username and password
+    username -----> mayurpandit25
+    password ----- (paste the token here)
+    create the credentils
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+HOW TO ADD THE CREDENTIALS FOR GITHUB -----> SSH
+
+STEP-1:-Create the ssh keys as the Jenkins user
+
+sudo -u jenkins ssh-keygen -t ed25519 -C "jenkins-key" -f /var/lib/jenkins/.ssh/id_ed25519 -N ""
+
+This creates:-
+Private key → /var/lib/jenkins/.ssh/id_ed25519
+Public key → /var/lib/jenkins/.ssh/id_ed25519.pub
+------------------------------------
+STEP-2:- Copy Public Key
+
+sudo -u jenkins cat /var/lib/jenkins/.ssh/id_ed25519.pub
+------------------------------------
+STEP-3:- Add Public Key to GitHub
+
+GitHub → Profile → Settings → SSH and GPG Keys → New SSH Key
+Title: Jenkins Server
+Key: (paste the public key)
+------------------------------------
+Step-4:-Add Private Key to Jenkins Credentials
+
+Manage Jenkins → Credentials → System → Global Credentials → Add Credential
+     kind ----------> ssh username with private key
+     username ------> git
+     id ------------> ssh-key
+     private key----> enter directly -----> paste the private key (id_ed25519)
+     create the key
+------------------------------------
+Step 5 — Test SSH Access (Optional but recommended)
+sudo -u jenkins ssh -T git@github.com
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**PULL THE PRIVATE REPO**
+
+1.create a job
+     1.name -------gitpull
+     2.scm---------git
+                    1.repository url------- (repo url)
+                    2.credentials ---------> (add credentials u created already)
+                    3.branch name ---------> main
+
+2.build now
+3.check the console output
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**JENKINS PIPELINE-SAMPLE**
+
+1.Two type of pipeline we created
+      1.declarative
+      2.scripted
+
+#Declarative------DSL(domain specific language)
+#scripted---------groovy language
+
+**Declarative**
+
+1.create a project
+     1.name----------pipeline1
+
+     2.pipeline------ok
+     3.description---testpipeline
+     4.pipeline------pipeline script
+ 
+        pipeline {
+            agent any
+            stages {
+               stage ('pull') {
+                  steps {
+                     echo 'pull successful'
+                  }
+               }
+               stage ('build') {
+                  steps {
+                     echo 'build successful'
+                  }
+               }
+               stage ('test') {
+                  steps {
+                     echo 'test successful'
+                  }
+               }
+               stage ('deploy') {
+                  steps {
+                     echo 'deploy successful'
+                  }
+               }
+            }
+         }
+        
+        5.apply and save
+
+2.build now
+3.check console output
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Scripted**
+
+1.create a pipeline2
+2.scriptedpipeline.groovy on vs-code
+
+   node {
+        stage ('pull') {
+             echo 'pull successful'
+        }
+        stage ('build') {
+             echo 'build successful'
+        }
+        stage ('test') {
+             echo 'test successful'
+        }
+        stage ('deploy') {
+             echo 'deploy successful'
+        }
+                      
+ }
+
+3.create a job
+      1.name-----scriptedpipeline2
+      2.pipeline----ok
+      3.description----scripted
+      4.pipeline-------pipeline script from scm
+            1.scm------git
+            2.url------(paste repo)
+            3.credentials----panditmayur888
+            4.branch---------*/main
+            5.script path----scriptedpipeline.groovy
+      5.apply and save
+
+4.build now
+5.check the console output
+
+=======================================================================================================================================================================
+
+**PROJECT:-COMPLETE CI/CD**
+
+1.create a jenkins/master instance
+      1.name ---------jenkins-master
+      2.type ---------t2.micro
+      3.key ----------id_rsa
+      4.machine-------amazon-linux
+      5.user-data
+        #!/bin/bash
+        sudo yum install wget -y 
+        sudo yum install git -y
+        sudo wget -O /etc/yum.repos.d/jenkins.repo \
+          https://pkg.jenkins.io/redhat-stable/jenkins.repo
+        sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+        sudo yum install java* -y 
+        sudo yum install jenkins -y
+        sudo systemctl start jenkins
+        sudo systemctl enable jenkins
+        sudo systemctl status jenkins
+
+2.then access the jenkins/master instance
+   1.username-----
+   2.password----
+ 
+------------------------------------------------------------------------------------------
+
+**PULL**
+
+1.create a pipeline1.groovy
+
+pipeline {
+    agent any
+    stages {
+        stage ('checkout') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git'
+                echo 'pull successful'
+            }
+        }
+        stage ('Build') {
+            steps {
+                echo 'build successful'
+            }
+        }
+        stage ('test') {
+            steps {
+                echo 'test successful'
+            }
+        }
+        stage ('deploy') {
+            steps {
+                echo 'deploy successful'
+            }
+        }
+    }
+}
+
+
+4.create a job/project
+     1.name----------------pipeline1
+     2.pipeline------------ok
+     3.description---------this is my 1st pipeline
+     4.pipeline------------pipeline script from scm
+           1.scm-----------git
+           2.url-----------{gitlab jenkins repo url}
+           3.branch--------*/main
+           4.scriptpath----pipeline1.groovy
+
+     5.build now
+     6.check the console output
+     7.you can also check on instance {ls /var/lib/jenkins/workspace/pipeline1/}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**BUILD**---{create a artifact}
+
+1.generally maven used for building the artifact.
+2.but its a tool for java based applications.
+3.if the files have pom.xml file means the developer used maven tool.
+
+
+**MAVEN LIFECYCLE**
+1.default
+      1.validate - validate the project is correct and all necessary information is available
+      2compile - compile the source code of the project
+      3.test - test the compiled source code using a suitable unit testing framework. These tests should not require the code be packaged or deployed
+      4.package - take the compiled code and package it in its distributable format, such as a JAR.
+      5.verify - run any checks on results of integration tests to ensure quality criteria are met
+      6.install - install the package into the local repository, for use as a dependency in other projects locally
+      7.deploy - done in the build environment, copies the final package to the remote repository for sharing with other developers and projects.
+
+2.clean--cleans all artifacts created by prior builds
+
+3.site---generate site documentation for these project
+
+
+5.INSTALLATION OF MAVEN ON SERVER
+     1.curl -O https://dlcdn.apache.org/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+     2.tar -xzf apache-maven-3.9.6-bin.tar.gz -C /opt/ -------------------#extract in /opt/
+     3.cd /opt/
+     4.cd apache-maven-3.9.6
+     5.cd bin/
+     6.ll {mvn command} --------------------------------------------------#these command we can use
+     7.cd 
+     8.vim ~/.bashrc
+        alias mvn='/opt/apache-maven-3.9.6/bin/mvn' ----------------------#make the alias of the path
+     9.source ~/.bashrc
+    10.mvn --version
+
+6.configure maven in jenkins
+     1.manage jenkins------>tools---------->maven installation-------->add maven----->name(mvn)------>maven home----->{/opt/apache-maven-3.9.6/bin/mvn}
+
+Creat syntax :
+-> Go to pipeline -> pipeline syntax -> sample steps : sh. shell script -> mvn clean package -> generate -> copy and use in code -> in code replace mvn with cmd path
+-> Build
+
+7.modify the existing  pipeline
+
+pipeline {
+    agent any
+    stages {
+        stage ('checkout') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git' ---------------------#clone the repo
+                echo 'clone successful'
+            }
+        }
+        stage ('Build') {
+            steps {
+                sh '/opt/apache-maven-3.9.6/bin/mvn clean package' ---------------------------#building the artifact
+                echo 'build successful'
+            }
+        }
+        stage ('test') {
+            steps {
+                echo 'test successful'
+            }
+        }
+        stage ('deploy') {
+            steps {
+                echo 'deploy successful'
+            }
+        }
+    }
+}
+
+8.execute the pipeline---pipeline1----->build now-------console output
+    cd /var/lib/jenkins/workspace/pipeline1
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    
+**SONARQUBE**
+   sonarqube is a free and open source tool developed by sonar source for continous insepction of code quality to perform automatic reviews with static analysis of  
+   code to detect bugs and code smell on the 29 programming languages.
+
+
+ **TESTING** ---------{sonarqube}
+
+1. For test (Sonarqube) :
+     -> Launch instance for sonarqube (t2.large)
+     -> Go to server and access the sonarqube instance
+ 
+a. Install database
+     -> rpm -ivh http://repo.mysql.com/mysql57-community-release-el7.rpm
+     -> rpm --import http://repo.mysql.com/RPM-GPG-KEY-mysql-2022
+     -> yum install mysql-server -y 
+     -> mysql --version
+     -> systemctl start mysqld 
+     -> systemctl status mysqld 
+     -> systemctl enable mysqld
+     -> grep 'temporary password' /var/log/mysqld.log -----------------------------------------#to get temp password for database
+     -> mysql -u root -p'h3W;aIput(,C' --------------------------------------------------------#access to database
+     -> exit
+     -> mysql_secure_installation 
+          -> give temporary pass
+          -> then add new pass 
+          -> enter all
+
+b. Install JAVA
+      -> yum install wget epel-release -y
+      -> wget https://download.bell-sw.com/java/11.0.4/bellsoft-jdk11.0.4-linux-amd64.rpm
+      -> yum install java -y
+      -> rpm -ivh bellsoft-jdk11.0.4-linux-amd64.rpm
+      -> java -version
+
+c. Configure linux system for sonarqube
+     -> echo 'vm.max_map_count=262144' >/etc/sysctl.conf
+     -> sysctl -p
+     -> echo '* - nofile 80000' >>/etc/security/limits.conf
+     -> sed -i -e '/query_cache_size/ d' -e '$ a query_cache_size = 15M' /etc/my.cnf
+     -> systemctl restart mysqld
+
+d. Configure database for sonarqube
+     -> mysql -u root -p'Admin@123'
+     -> create database sonarqube;
+     -> create user 'sonarqube'@'localhost' identified by 'Admin@123';
+     -> grant all privileges on sonarqube.* to 'sonarqube'@'localhost';
+     -> flush privileges;
+     -> exit
+
+e. Install Sonarqube
+     -> wget https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-7.9.1.zip
+     -> yum install unzip -y
+     -> cd /opt
+     -> unzip ~/sonarqube-7.9.1.zip 
+     -> ls 
+     -> cd sonarqube-7.9.1 
+     -> ls 
+     -> cd bin/ 
+     -> cd linux-x86-64 -> you got sonar.sh ----------------------------------#get sonar.sh file for start or stop 
+     -> cd 
+     -> cd /opt/ 
+     -> mv sonarqube-7.9.1 sonar ---------------------------------------------#change name to sonar
+
+f. Configure Sonarqube
+     -> sed -i -e '/^sonar.jdbc.username/ d' -e '/^sonar.jdbc.password/ d' -e '/^sonar.jdbc.url/ d' -e '/^sonar.web.host/ d' -e '/^sonar.web.port/ d'          
+        /opt/sonar/conf/sonar.properties
+     -> sed -i -e '/#sonar.jdbc.username/ a sonar.jdbc.username=sonarqube' -e '/#sonar.jdbc.password/ a sonar.jdbc.password=Admin@123' -e '/InnoDB/ a 
+        sonar.jdbc.url=jdbc.mysql://localhost:3306/sonarqube?useUnicode=true&characterEncoding=utf&rewriteBatchedStatements=true&useConfigs=maxPerformance' -e '/
+        #sonar.web.host / a sonar.web.host=0.0.0.0 /opt/sonar/conf/sonar.properties ---------------------#change ur password in password field 
+     -> useradd sonar 
+     -> ll
+     -> chown sonar:sonar /opt/sonar/ -R
+     -> sed -i -e '/^#RUN_AS_USER/ c RUN_AS_USER=sonar' /opt/sonar/bin/linux-x86-64/sonar.sh
+
+g. Start Sonarqube
+     -> cd /opt/sonar/bin 
+     -> cd linux-x86-64 
+     -> ./sonar.sh start 
+     -> ./sonar.sh status
+     -> public IP:9000
+            username----admin 
+            password----admin
+
+MANUALLY TEST THE CODE 1ST:-
+
+2.access the dashboard/sonarqube
+   1.click on projects
+   2.name-------studentapp
+   3.generate---sonar_token-----generate----copy these token for later use
+   4.run analysis------java-----maven
+   5.copy these lines { start from mvn sonar:sonar }
+
+3.access the master-instance(jenkins)
+   1.git clone https://github.com/Pritam-Khergade/student-ui.git
+   2.cd student-ui
+   3.mvn clean package ------------------------------------#to delete the old builds and package the new build means to build the package
+   4.run these four lines { mvn sonar:sonar } -------------#installing dependencies
+
+4.access the dashboard/sonarqube
+   1.click on the project studentapp
+   2.check the overview
+   3.you get the 
+      > bugs---------------#to get the errors
+      > code smell---------#checks the length of package
+      > duplications-------#check the duplicate lines on the project
+      > vulnerabilities----#security and threds
+
+5.we can also create the quality gates
+   1.go to dashboard 
+   2.create quality gatest------>mytest----->add condition----->duplications------>1
+   3.set as a defualt 
+
+6.build the package one more time to get the overview of projects
+
+TEST THE PROJECT WITH A PIPELINE:-
+
+7.go to jenkins and install the plugins for sonarqube
+    1.manage jenkins---->plugins------>available plugins---->sonarqube scanner/sonarqube quality gatest/pipeline stage view------>install
+
+8.set the token as a secret text on the credentils
+    1.manage jenkins---->credentials--->click on global---->add credentils---->kind-->{secret text}---->{add token of sonarqube}----->id------>sonar-token--create
+
+9.configure sonarqube url in jenkins
+    1.manage jenkins---->system------>sonarqube server----->add sonarqube----->Name---->sonar-server---->add url---->http://{public_ip}:9000/----->server token 
+      auth--->sonar-token------apply and save
+
+10.create a pipeline syntax
+    1.click on the created pipeline and click on the syntax
+    2.step----->with sonarqubeenv:prepare
+    3.server auth toke---->sonar-token
+    4.generate syntax
+
+11.modify the existing pipeline
+   
+pipeline {
+    agent any
+    stages {
+         stage ('checkout') {
+            steps {
+               git 'https://github.com/Pritam-Khergade/student-ui.git' 
+               echo 'pull sucessful'
+            }
+         }  
+         stage ('build') {
+            steps { 
+               sh '/opt/apache-maven-3.9.6/bin/mvn clean package'
+               echo 'build sucessful'
+            }
+         }   
+         stage ('build-test') {
+            steps {
+               withSonarQubeEnv(installationName: 'sonar-server', credentialsId: 'sonar-token') {
+                   sh '/opt/apache-maven-3.9.6/bin/mvn sonar:sonar   -Dsonar.projectKey=studentapp'
+                  }
+               echo 'build-test sucessful'
+            }
+         }
+         stage ('deploy') {
+            steps {
+                echo 'deploy successful'
+            }
+        }
+    }
+}
+
+12.build now
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,114 @@
+**SECREATS**----(It can also store variables in encrypted form)
+
+=======================================================================================================================================================================
+
+1.secrets file generally use for setting up the variables but in a encrypted form
+2.it does not show the data like configmap. it shows the data in bytes
+
+
+1.create a secrets.yml file in vs-code
+
+apiVersion: v1 
+kind: Secret 
+metadata: 
+  name: my-secrets 
+data: 
+  mysql_root_password: YWRtaW4xMjM=           #echo -n "admin123" | base 64
+  mysql_user: YWRtaW4=                        #echo -n "admin" | base 64
+
+
+2.git add .
+  git commit -m "secrets.yaml"
+  git push origin main
+
+
+3.vim secretss.yaml
+
+1.vim ss.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  labels:
+    app: myapp
+    env: devops
+spec:
+  clusterIP: None
+  selector:
+    app: myapp
+  ports:
+    - name: mysql
+      protocol: TCP
+      port: 3306
+      targetPort: 3306
+...
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: my-ss
+  labels:
+    app: myapp
+    env: devops
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+        env: devops
+    spec:
+      containers:
+        - name: mysscontainer
+          image: mysql:8.0
+          ports:
+            - name: mysql
+              containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: my-secrets
+                  key: mysql_root_password
+
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: my-secrets
+                  key: mysql_user
+
+          volumeMounts:
+            - name: my-vol
+              mountPath: /var/lib/mysql
+
+  volumeClaimTemplates:
+    - metadata:
+        name: my-vol
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi
+
+
+4.git add .
+  git commit -m "secreatss.yaml"
+  git push origin main
+
+5.go to killerkoda
+     1.git clone (paster link of repo)
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f secretss.yaml
+     5.kubectl get all -o wide
+     6.kubectl exec -it (podname) -- env 
+
+6.kubectl describe secrets my-secrets
+
+=======================================================================================================================================================================

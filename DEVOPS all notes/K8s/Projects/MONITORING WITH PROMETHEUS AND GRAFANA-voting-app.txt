@@ -1,0 +1,77 @@
+MONITORING WITH PROMETHEUS AND GRAFANA
+
+Project:- Three-Tier App Deployment ( .Net, python, )
+URL:- https://github.com/mayurpandit25/k8s-kind-voting-app.git
+
+======================================================================================================
+
+1.Install the kind cluster
+
+2.Install The Helm
+  1.curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4
+  2.chmod 700 get_helm.sh
+  3../get_helm.sh
+  4.helm version
+
+3.kubectl create namespace monitoring
+
+4.Add the Prometheus community helm chart
+  1.search on the web -> Prometheus community helm chart -> click on repo -> copy these link
+  2.helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+  3.helm repo list
+  4.helm repo update
+  
+5.Installations
+  1.helm install prometheus-stack prometheus-community/kube-prometheus-stack --namespace monitoring --set prometheus.service.nodePort=30000 --set grafana.service.nodePort=31000 --set grafana.service.type=NodePort --set prometheus.service.type=NodePort
+  2.kubectl get pods -n monitoring 
+  3.kubectl get svc -n monitoring
+    { prometheus-stack-Grafana / Prometheus-stack-kube-prom-Prometheus }
+ 
+6.Forward The Ports
+  1.kubectl port-forward svc/prometheus-stack-kube-prom-prometheus 9090:9090 -n monitoring --address=0.0.0.0 &
+   { public_ip:9090 }
+
+  2.kubectl port-forward svc/prometheus-stack-grafana 3000:80 -n monitoring --address=0.0.0.0 &
+    1.public_ip: 3000:80
+     To get password:- 
+       kubectl get secret prometheus-stack-grafana -n monitoring -o jsonpath="{.data.admin-password}" | base64 --decode
+    2.username --> admin
+    3.password --> paste_password
+
+7.Grafana Dashboard
+  1.Home ---> connections ---> data sources ---> Prometheus (default) ----> Build The dashboard ---> Add visualizations ---> Prometheus (default)
+  2.select metric --> container_network_receive_bytes_total
+  3.select label ---> namespace
+  4.select value ---> monitoring 
+  5.Run Queries
+
+8.Select Default Dashboard
+  1.click on dashboard --> Kubernetes Cluster
+
+9.Custom Dashboard
+  1.on web search grafana dashboard --> search (Kubernetes) --> select --> copy_id to clipboard
+  2.On Grafana --> dashboard --> new (import) --> paste_id --> load 
+  3.select data source --> Prometheus (default) --> import
+
+------------------------------------------------------------------------------------------------------
+
+PROJECT:-
+
+1.git clone https://github.com/mayurpandit25/k8s-kind-voting-app.git
+2.cd k8s-kind-voting-app
+3.cd k8s-specifications
+4.kubectl apply -f .
+5.kubectl get svc
+
+Forward the port
+1.kubectl port-forward svc/vote 5000:5000 --address=0.0.0.0 &
+2.kubectl port-forward svc/result 5001:5001 --address=0.0.0.0 &
+
+5.Grafana Dashboard
+  1.click on dashboard --> select --> Kubernetes networking workload
+  2.namespace --> default
+  3.workload ---> vote
+
+6.u can add the custom dashboard as well
+
+=====================================================================================================

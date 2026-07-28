@@ -1,0 +1,564 @@
+THREE-TIER APPLICATION DEPLOYMENT AWS -----> StudentApp
+
+Architecture:
+Frontend → Backend → Database (RDS MySQL)
+
+***********************************************************************************************************************************************************************
+
+1.Create A MySQL Database
+   DB_name :- student_db
+   username:- admin
+   password:- admin123
+
+2.Create A Instance (ubuntu)
+   ami:- ubuntu
+   instance_type:- t3.micro
+   security_groups:- 22,80,443,8080,3306
+
+3.Access The Instance
+  1.apt install mysql-client -y
+  2.mysql -u admin -h <db_endpoint> -padmin123
+     1.show databases;
+     2.exit
+
+-------------------------------------------------------------
+Note:- if practical perform on the local then 
+
+apt install mysql-server -y
+systemctl start mysql
+mysql 
+CREATE DATABASE student_db;
+CREATE USER 'admin'@'localhost' IDENTIFIED BY 'admin';
+GRANT ALL PRIVILEGES ON student_db.* TO 'admin'@'localhost';           
+FLUSH PRIVILEGES;
+-------------------------------------------------------------
+
+SET UP BACKEND:-
+
+1.apt install openjdk-17-jdk -y
+2.apt install maven -y
+3.git clone https://github.com/shubhamkalsait/cloudblitz-student-app.git
+4.cd cloudblitz-student-app/backend/src/main/resource/
+5.vim application.properties
+
+  spring.datasource.url=jdbc:mysql://<db_endpont>:3306/student_db
+  spring.datasource.username=admin
+  spring.datasource.password=admin123
+  spring.jpa.hibernate.ddl-auto=update
+
+6.cd backend
+7.mvn clean package
+8.ls target
+9.java -jar student-registration-backend-0.0.1-SNAPSHOT.jar
+
+{ http://<backend_ip>:8080/api }
+
+SET UP THE FRONTEND:-
+
+1.curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+2.sudo apt install nodejs -y
+2.apt install apache2 -y
+3.systemctl start apache2
+4.cd frontend
+5.npm install
+6.vim .env
+  VITE_API_URL="http://<backend_ip>:8080/api"
+7.npm run build
+8.cp -rf dist/* /var/www/html/
+9.systemctl restart apache2
+
+http://<public_ip>
+
+**********************************************************************************************************************************************************************
+
+NOTES:-
+	
+1.A frontend (user interface — what users see)
+2.A backend (logic — handles data and requests)
+3.A database (stores data permanently)
+
+JAVA:-
+1.Used for: Building the backend (server-side) of your app.
+2.Why: It handles the logic like login, registration, connecting to the database, etc.
+3.usually works on the 8080
+
+NODE-JS:-
+1.Used for: Running JavaScript code on the server (not browser).
+2.Why here: It’s needed to build the frontend part of the app (React or Vue project).
+3.To execute:-
+  npm install
+  npm run build
+ 
+APACHE2:-
+1.Used for: Serving (hosting) webpages to users.
+2.Why: After you build your frontend, you copy it into /var/www/html/.
+
+simply:-
+1.database ----------> MySQL(RDS)
+2.backend -----------> java
+3.frontend ----------> node.js + apache
+4.server ------------> ubuntu (ec2 instance)
+
+
+**********************************************************************************************************************************************************************
+
+DOCKERIZE THESE PROJECT
+
+1.git clone https://github.com/shubhamkalsait/cloudblitz-student-app.git
+2.cd cloudblitz-student-app
+
+Project Structure:-
+cloudblitz-student-app/
+├── docker-compose.yml  
+├── backend/
+│   ├── Dockerfile       
+│   └── src/main/resources/
+│       └── application-docker.properties 
+└── frontend/
+    └── Dockerfile     
+
+BACKEND
+
+2.cd backend
+3.vim Dockerfile
+
+FROM maven:3.9.6-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY . .
+RUN mvn clean package -DskipTests
+
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+COPY src/main/resources/application-docker.properties application.properties
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+
+4.vim src/main/resources/application-docker.properties
+
+spring.datasource.url=jdbc:mysql://mysql:3306/student_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+spring.datasource.username=admin
+spring.datasource.password=admin123
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
+server.port=8080
+
+-------------------------------------------------------------------------
+
+FRONTEND
+
+1.cd frontend
+2.vim Dockerfile
+
+FROM node:18-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+ENV VITE_API_URL=http://backend:8080/api/register
+RUN npm run build
+
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+
+-------------------------------------------------------------------------
+
+1.cd cloudblitz-student-app
+2.vim docker-compose.yml
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: student_db
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+    networks:
+      - student-net
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    networks:
+      - student-net
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - student-net
+
+networks:
+  student-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+
+1.docker compose down -v
+2.docker compose up --build -d
+
+frontend:- http://localhost 
+backend:- http://localhost:8080/api/register
+
+=======================================================================================================================================================================
+
+DEPLOY ON K8S-MINIKUBE
+
+
+cloudblitz
+├── backend-deployment.yml
+├── backend-service.yml
+├── frontend-deployment.yml
+├── frontend-service.yml
+├── mysql-deployment.yml
+├── mysql-service.yml
+├── mysql-vpc.yml
+└── namespace.yml
+
+1.vim namespace.yml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cloudblitz
+
+kubectl apply -f namespace.yml
+
+------------------------------------------------
+
+MYSQL_DEPLOYMENT
+
+1.vim mysql-pvc.yaml
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  namespace: cloudblitz
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+
+2.vim mysql-deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-deployment
+  namespace: cloudblitz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: root
+        - name: MYSQL_DATABASE
+          value: student_db
+        - name: MYSQL_USER
+          value: admin
+        - name: MYSQL_PASSWORD
+          value: admin123
+        ports:
+        - containerPort: 3306
+        volumeMounts:
+        - name: mysql-storage
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: mysql-storage
+        persistentVolumeClaim:
+          claimName: mysql-pvc
+
+3.vim mysql-service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-service
+  namespace: cloudblitz
+spec:
+  selector:
+    app: mysql
+  ports:
+  - port: 3306
+    targetPort: 3306
+
+1.kubectl apply -f mysql-pvc.yaml
+2.kubectl apply -f mysql-deployment.yaml
+3.kubectl apply -f mysql-service.yaml
+
+-------------------------------------------------------------------------
+
+BACKEND_DEPLOYMENT
+
+1.vim backend-deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: cloudblitz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: mayurpandit25/studentapp-backend:latest
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: docker
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:mysql://mysql-service:3306/student_db?useSSL=false&allowPublicKeyRetrieval=true
+        - name: SPRING_DATASOURCE_USERNAME
+          value: admin
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: admin123
+        ports:
+        - containerPort: 8080
+
+2.vim backend-service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+  namespace: cloudblitz
+spec:
+  selector:
+    app: backend
+  ports:
+  - port: 8080
+    targetPort: 8080
+
+3.kubectl apply -f backend-deployment.yaml
+4.kubectl apply -f backend-service.yaml
+
+-------------------------------------------------------------------------
+
+FRONTEND_DEPLOYMENT
+
+1.vim frontend-deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  namespace: cloudblitz
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: mayurpandit25/studentapp-frontend:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: VITE_API_URL
+          value: http://backend-service:8080/api/register
+
+2.vim frontend-service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: cloudblitz
+spec:
+  selector:
+    app: frontend
+  ports:
+  - port: 80
+    targetPort: 80
+  type: NodePort
+
+3.kubectl apply -f frontend-deployment.yaml
+4.kubectl apply -f frontend-service.yaml
+
+5.kubectl get pods -o wide -n cloudblitz
+6.kubectl get svc -o wide -n cloudblitz
+
+--------------------------------------------------------------------------------------
+
+FORWARD PORTS FRONTEND_BACKEND
+
+1.kubectl port-forward svc/frontend-service 80:80 --address=0.0.0.0 -n cloudblitz &
+2.kubectl port-forward svc/backend-service 8080:8080 --address=0.0.0.0 -n cloudblitz &
+
+localhost:80 ---------------> frontend
+localhost:8080 -------------> backend 
+
+---------------------------------------------------------------------------------------
+
+NOTE:- 
+
+1.if you create a loadbalancer service for frontend then u get the frontent_url
+  minikube service frontend-service -n cloudblitz --url
+
+2.but if u get the nodeport then u can forward the ports to access the backend & frontend
+
+**********************************************************************************************************************************************************************
+
+DEPLOY USING JENKINS:-
+
+{ repo url:- https://github.com/mayurpandit25/cloudblitz-student-app.git }
+
+1.sudo usermod -aG docker jenkins
+
+ADD THE DOCKER-HUB_CREDENTIALS
+1.manage jenkins ---> credentials ---> global_credentials ----> add
+  1.kind -----> secret text
+  2.secret ---> docker_hub PAT
+  3.id -------> dockerhub-credentials-id
+  4.save
+
+CERATE THE K8S_CREDENTIALS
+1.run the command on terminal
+  kubectl config view --raw --flatten
+2.create a text file on notepad
+  paste all the output and save it as kubeconfig-embedded
+3.manage jenkins ---> credentials ---> global_credentials ----> add
+  1.kind ------> secret file
+  2.file ------> kubeconfig-embedded
+  3.id --------> kubeconfig
+  4.save
+
+GO TO JENKINS
+  1.name ----> studentapp-pipeline
+  2.item ----> pipeline
+  3.paste these jenkins_file
+
+CREATE A JENKINS FILE
+
+pipeline {
+    agent any
+
+    environment {
+        DOCKERHUB_USER = "mayurpandit25"
+        BACKEND_IMAGE  = "cloudblitz-backend"
+        FRONTEND_IMAGE = "cloudblitz-frontend"
+        DOCKER_PAT_ID  = "dockerhub-credentials-id"
+        KUBECONFIG_ID  = "kubeconfig"
+    }
+
+    stages {
+
+        stage('Clone Repository') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/mayurpandit25/cloudblitz-student-app.git'
+            }
+        }
+
+        stage('Build Docker Images') {
+            steps {
+                sh '''
+                docker build -t ${DOCKERHUB_USER}/${BACKEND_IMAGE}:latest backend
+                docker build -t ${DOCKERHUB_USER}/${FRONTEND_IMAGE}:latest frontend
+                '''
+            }
+        }
+
+        stage('Docker Login using PAT') {
+            steps {
+                withCredentials([string(
+                    credentialsId: "${DOCKER_PAT_ID}",
+                    variable: 'DOCKER_PAT'
+                )]) {
+                    sh '''
+                    echo $DOCKER_PAT | docker login -u ${DOCKERHUB_USER} --password-stdin
+                    '''
+                }
+            }
+        }
+
+        stage('Push Images to Docker Hub') {
+            steps {
+                sh '''
+                docker push ${DOCKERHUB_USER}/${BACKEND_IMAGE}:latest
+                docker push ${DOCKERHUB_USER}/${FRONTEND_IMAGE}:latest
+                '''
+            }
+        }
+
+        stage('Deploy to Kubernetes (Minikube)') {
+            steps {
+                withCredentials([file(
+                    credentialsId: "${KUBECONFIG_ID}",
+                    variable: 'KUBECONFIG'
+                )]) {
+                    sh '''
+                    kubectl apply -f k8s/namespace.yml
+                    kubectl apply -f k8s/
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ CI/CD Pipeline Executed Successfully!"
+        }
+        failure {
+            echo "❌ CI/CD Pipeline Failed"
+        }
+    }
+}
+
+2.build the pipeline
+3.kubectl get pods -n cloudblitz
+4.kubectl get svc -n cloudblitz
+
+5.kubectl port-forward svc/frontend-service 80:80 -n cloudblitz --address=0.0.0.0 &
+6.kubectl port-forward svc/backend-service 8080:8080 -n cloudblitz --address=0.0.0.0 &
+
+======================================================================================================================================================================
+

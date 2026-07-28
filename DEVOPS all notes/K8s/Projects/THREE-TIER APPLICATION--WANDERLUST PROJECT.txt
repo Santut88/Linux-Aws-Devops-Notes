@@ -1,0 +1,229 @@
+THREE TIER PROJECT ON KUBERNETES (kubeadm) ---> WANDERLUST PROJECT on MERN STACK APPLICATION
+
+=====================================================================================================
+
+🧩 1. Frontend (React App)
+
+Built using ReactJS
+Provides the UI for browsing destinations, bookings, and trips
+Containerized & deployed using Deployment + NodePort Service
+Accessible externally via NodePort
+
+🛠 2. Backend (NodeJS + ExpressJS)
+
+Powered by NodeJS + ExpressJS
+Handles APIs, authentication, business logic
+Communicates with MongoDB & Redis
+Deployed as a Deployment + ClusterIP Service inside the cluster
+
+🗄 3. Database (MongoDB)
+
+Stores user details, bookings, reviews, travel packages
+Deployed as a StatefulSet with PVC
+Ensures persistent storage even after pod restarts
+
+---------------------------------------------------------------------------------------------------
+
+🔁 Redis (Cache Layer)
+
+Acts as an in-memory cache
+Speeds up API responses
+Stores session tokens, user login data, and cached search results
+Deployed as a Deployment / StatefulSet in Kubernetes
+
+---------------------------------------------------------------------------------------------------
+
+🧱 Kubernetes (kubeadm) Setup
+
+The entire project runs on a Kubernetes cluster built using kubeadm.
+Each tier (Frontend, Backend, Database, Redis) is containerized and managed with:
+
+Deployments / StatefulSets
+Services (NodePort / ClusterIP)
+ConfigMaps & Secrets
+Persistent Volumes
+Networking between tiers
+
+This ensures scalability, reliability, and easy rollout of updates.
+
+=====================================================================================================
+
+🛠 SETUP KUBERNETES CLUSTER (VERSION 1.29)
+
+ON BOTH MASTER AND WORKER NODE:-
+
+1.sudo su 
+2.sudo apt-get update
+3.sudo apt install docker.io -y
+4.sudo chmod 777 /var/run/docker.sock
+
+Create a shell script 1.sh and paste the below code and run it :-
+
+1.vim script1.sh
+
+#!/bin/bash
+# disable swap
+sudo swapoff -a
+# Create the .conf file to load the modules at bootup
+cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOF
+sudo modprobe overlay
+sudo modprobe br_netfilter
+# sysctl params required by setup, params persist across reboots
+cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+EOF
+# Apply sysctl params without reboot
+sudo sysctl --system
+## Install CRIO Runtime
+sudo apt-get update -y
+sudo apt-get install -y software-properties-common curl apt-transport-https ca-certificates gpg
+sudo curl -fsSL https://pkgs.k8s.io/addons:/cri-o:/prerelease:/main/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/cri-o-apt-keyring.gpg
+echo "deb [signed-by=/etc/apt/keyrings/cri-o-apt-keyring.gpg] https://pkgs.k8s.io/addons:/cri-o:/prerelease:/main/deb/ /" | sudo tee /etc/apt/sources.list.d/cri-o.list
+sudo apt-get update -y
+sudo apt-get install -y cri-o
+sudo systemctl daemon-reload
+sudo systemctl enable crio --now
+sudo systemctl start crio.service
+echo "CRI runtime installed successfully"
+# Add Kubernetes APT repository and install required packages
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.29/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.29/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt-get update -y
+sudo apt-get install -y kubelet="1.29.0-*" kubectl="1.29.0-*" kubeadm="1.29.0-*"
+sudo apt-get update -y
+sudo apt-get install -y jq
+sudo systemctl enable --now kubelet
+sudo systemctl start kubelet
+
+2.bash script.sh
+
+Create a shell script2.sh and paste the below code and run it :-
+
+3.vim script2.sh
+
+sudo kubeadm config images pull
+sudo kubeadm init
+mkdir -p "$HOME"/.kube
+sudo cp -i /etc/kubernetes/admin.conf "$HOME"/.kube/config
+sudo chown "$(id -u)":"$(id -g)" "$HOME"/.kube/config
+# Network Plugin = calico
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.26.0/manifests/calico.yaml
+kubeadm token create --print-join-command
+
+4.bash script2.sh
+
+5.run kubeadm join command on worker-node and at last run --v=5
+     { <join-command> --v=5 }
+
+6.add the port that u get in the terminal in the master-node sg
+
+7.kubectl get pods 
+
+=====================================================================================================
+
+DEPLOY WANDERLUST APP:-
+
+#Clone the Repository
+  1.git clone https://github.com/DevMadhup/wanderlust.git
+  2.cd wanderlust
+  3.git checkout devops
+
+#Create Namespace
+  1.kubectl create namespace wanderlust
+  2.kubectl config set-context --current --namespace wanderlust
+
+#Update CoreDNS
+  1.kubectl edit deploy coredns -n kube-system -o yaml
+    { change replicas: 4}
+  2.kubectl get pods -n kube-system -o wide | grep -i core
+
+#Edit Backend Environment File
+  1.cd backend
+  2.ls -la
+  3.vim .env.docker
+    { # FRONTEND_URL= http://<worker-node-ip>:31000 }
+
+#Edit Frontend Environment File
+  1.cd frontend
+  2.ls -la
+  3.vim .env.docker
+    { # BACKEND_URL= http://<worker-node-ip>:31100 }
+
+#Build & push docker images on frontend
+  1.cd frontend
+  2.docker build -t mayurpandit25/frontend-wanderlust:latest 
+  3.docker login -u mayurpandit25
+  4.docker push mayurpandit25/frontend-wanderlust:latest 
+
+#Build & push docker images on backend
+  1.cd backend
+  2.docker build -t mayurpandit25/backend-wanderlust:latest 
+  3.docker login -u mayurpandit25
+  4.docker push mayurpandit25/backend-wanderlust:latest 
+
+#Deploy Database (MongoDB + Redis)
+  1.cd wanderlust/Kubernetes
+  2.kubectl apply -f persistentvolume.yml
+  3.kubectl apply -f persistenvolumeclaim.yml
+  4.kubectl apply -f mongodb.yml
+  5.kubectl apply -f redis.yml 
+  6.kubectl get pods
+
+#Deploy Frontend
+  1.add these image on the yml (mayurpandit25/frontend-wanderlust:latest )
+  2.kubectl apply -f frontend.yml
+ 
+#Deploy Backend
+  1.add these image on the yml (mayurpandit25/backend-wanderlust:latest )
+  2.kubectl apply -f backend.yml
+
+#Add Ports in Security Group
+  1.31000 ---> Frontend NodePort
+  2.31100 ---> Backend NodePort
+
+#kubectl get pods
+
+#Access Application
+#Frontend
+  1.http://<public-ip>:31000
+
+#Backend
+  1.http://<public-ip>:31100
+
+=====================================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

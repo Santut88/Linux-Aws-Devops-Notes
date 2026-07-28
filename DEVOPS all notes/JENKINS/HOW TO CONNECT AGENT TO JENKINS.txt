@@ -1,0 +1,69 @@
+HOW TO CONNECT AGENT TO NODE:-
+
+===========================================================================================================
+
+🎯 STEP 1 — Launch Jenkins Master (Amazon Linux)
+#!/bin/bash
+yum install wget -y 
+wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/redhat-stable/jenkins.repo
+rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+yum install java-17* -y
+yum install jenkins -y
+systemctl enable jenkins
+systemctl start jenkins
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 2 — Generate SSH Key on Master
+   1.ssh-keygen -t rsa -b 4096
+   2.cd ~/.ssh
+   3.id_rsa id_rsa.pub 
+< copy these id_rsa.pub key and paste it on the node-instance >
+         
+----------------------------------------------------------------------------------
+
+🎯 STEP 3 — Prepare the Agent Node (Ubuntu)
+  1.sudo apt update
+  2.sudo apt install openjdk-17-jdk -y
+Add Master’s public key
+  3.cd ~/.ssh
+  4.vim authorized_keys
+     {paste the public_key (id_rsa.pub) in these file after the 1st existed key}
+  5.chmod 700 ~/.ssh
+  6.chmod 600 ~/.ssh/authorized_keys
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 4 — Install SSH Build Agent Plugin (Master)
+    < Manage Jenkins → Plugins → Available -> SSH Build Agents -> install and restart >
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 5 — Add Agent Node in Jenkins
+   manage Jenkins ----> nodes and clouds
+    2.name---------------> node1
+    3.no of execuders----> 1
+    4.root directory-----> /home/ubuntu {add user of node-instance}
+    5.labels ------------> dev
+    6.usage -------------> only build with jobs
+    7.launch method------> launch agent via ssh
+    8.host---------------> private-ip of node1------{private ip of node1 instance}
+    9.user  -------------> ubuntu
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 6 — Add SSH Credentials
+   credentials--------- add
+    1.kind  -----------> SSH Username with private key
+    2.username --------> ubuntu
+    3.private key -----> paste the id_rsa (from master_instance)
+    4.host key---------> non-verifying verification
+    5.availability-----> keep these agent as much as possible
+    6.save
+ 
+----------------------------------------------------------------------------------
+
+🎯 STEP 7 — Launch the Agent
+   Agent successfully connected and online
+
+===========================================================================================================

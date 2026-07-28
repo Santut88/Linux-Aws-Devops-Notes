@@ -1,0 +1,276 @@
+**THREE TIER APPLICATION DEPLOYMENT ON THE KUBERNETES-eks**
+
+====================================================================================================================================================
+
+1.web-tier/presentation tier/frontend
+2.logical tier/business logic/api/backend 
+3.database tier
+
+architecture:-
+
+1.react js---->dockerfile---->container----->push image on ECR------>deploy on the k8s----->use ingress controller for routing the (path base/name base)---->use the alb
+2.node js----->dockerfile---->container----->push image on ECR------>deploy on the k8s----->use ingress controller for routing the (path base/name base)---->use the alb
+3.mongo db---->run container-->container---->directly deploy on the k8s-------------------->use ingress controller for routing the (path base/name base)---->use the alb
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+EXTRAS:-
+git clone github.com/LondheShubham153/TWSThreeTierAppChallenge
+
+run basically use for running the intermediate command
+while the cmd basically used for the starting the container generally we used at the last
+
+echo -n "mayur" | base64
+echo -n "fbbfy" | base64 --decode
+
+ingress basically we can use for routing the traffic internally on the cluster
+while the load balancer use for route the traffic outside of the cluster
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.create a bastion-host server
+  1.name-----three-tier
+  2.image----ubuntu
+  3.type-----t2.micro
+  4.key------id_rsa
+  
+2.get the access of instance
+  1.apt update -y
+  2.apt install git -y
+  3.apt install docker.io -y
+  4.systemctl start docker
+  5.systemctl enable docker
+  6.chmod 666 /var/run/docker.sock
+  7.chown -R $USER /var/run/docker.sock
+  8.git clone https://github.com/mayurpandit25/TWSThreeTierAppChallenge.git
+  
+3.download the aws-cli also u can create the role and attach to the instance
+  1.curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o 
+    "awscliv2.zip"
+  2.sudo apt install unzip
+  3.unzip awscliv2.zip
+  4.sudo ./aws/install -i /usr/local/aws-cli -b /usr/local/bin --update
+  5.aws configure
+  
+--------------------------------------------------------------------------------------------------------------------------------------------------
+**WORKING WITH THE DOCKER**
+----------------------------
+
+**1ST PART==>CREATE THE FRONTEND AND PUSH ON THE ECR**
+
+1.cd TWSThreeTierAppChallenge
+  1.cd Application-Code
+  2.cd frontend/ 
+  3.rm Dockerfile
+  4.vim Dockerfile
+
+FROM node:14
+WORKDIR /usr/src/app
+COPY package*.json ./
+RUN npm install
+COPY . .
+CMD [ "npm", "start" ]
+
+  5.docker build -t three-tier-frontend .
+  6.docker images
+  7.docker run -d -p 3000:3000 --name frontend --rm three-tier-frontend:latest
+  8.docker ps
+  9.add the 3000 port on the security group
+ 10.{public_ip}:3000
+ 
+2.create the ecr repository
+  1.visibility---->public
+  2.name---------->three-tier-frontend
+  3.creat the repository
+  
+  4.click on the push commands
+  5.paste the 1st command on the server to authenticate
+  6.paste the 2nd command to create the image
+  7.paste the 3rd to get the tag for the image
+  8.paste the 4rth command to push the image on the ecr
+
+3.EXTRA if u want to push the image on the dockerhub
+  1.docker login 
+  2.docker tag three-tier-frontend mayurpandit25/student:frontend
+  3.docker push mayurpandit25/student:frontend
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**2ND PART==>CREATE THE BACKEND AND PUSH ON THE ECR**
+
+1.cd TWSThreeTierAppChallenge
+  1.cd Application-Code
+  2.cd backend/ 
+  3.rm Dockerfile
+  4.vim Dockerfile
+
+FROM node:14
+WORKDIR /usr/src/app
+COPY package*.json ./
+RUN npm install
+COPY . .
+CMD ["node", "index.js"]
+
+2.create the ecr repository
+  1.visibility---->public
+  2.name---------->three-tier-backend
+  3.create the repository
+  
+  4.click on the push commands
+  5.paste the 1st command on the server to authenticate
+  6.paste the 2nd command to create the image
+  7.paste the 3rd command to get the tag for the image
+  8.paste the 4rth command to push the image on the ecr
+ 
+2.run the container
+  1.docker run -d -p 8080:8080 --name backend three-tier-backend
+  2.docker ps
+  3.docker logs
+
+ERROR { u have to connect wiht the database }
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**3RD PART===> WE CAN DIRECTLY RUN THE MANGO DB WITH THE KUBERNETES**
+
+==================================================================================================================================================
+WORKING WITH THE K8S**
+------------------------
+
+**SET UP THE EKS CLUSTER**
+
+1.install kubectl via official docs { https://docs.aws.amazon.com/eks/latest/userguide/install-kubectl.html }
+    1.curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.29.0/2024-01-04/bin/linux/amd64/kubectl
+    2.chmod +x ./kubectl
+    3.mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$HOME/bin:$PATH
+    4.echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc
+    5.kubectl version --client
+
+2.install eksctl {https://eksctl.io/installation/}
+    1.vim script  
+     ARCH=amd64
+     PLATFORM=$(uname -s)_$ARCH
+     curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$PLATFORM.tar.gz"   
+     curl -sL "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_checksums.txt" | grep $PLATFORM | sha256sum --check
+     tar -xzf eksctl_$PLATFORM.tar.gz -C /tmp && rm eksctl_$PLATFORM.tar.gz
+     sudo mv /tmp/eksctl /usr/local/bin
+
+3.bash script 
+
+4.eksctl create cluster --name three-tier-cluster --node-type t2.medium --nodes-min 2 --nodes-max 2 --region ap-southeast-1
+
+5.aws eks update-kubeconfig --region ap-southeast-1 --name three-tier-cluster
+6.kubectl get nodes
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**1ST PART===>CREATION OF DATABASE**
+
+**DEPLOYMENT OF MANGO-DB**
+
+1.cd TWSThreeTierAppChallenge
+  1.cd Kubernetes-Manifests-file
+  2.cd database/ 
+  3.ls
+  4.kubectl create namespace three-tier
+  5.kubectl apply -f deployment.yaml
+  7.kubectl apply -f secrets.yaml
+  8.kubectl apply -f service.yaml
+  9.kubectl apply -f pv.yaml
+ 10.kubectl apply -f pvc.yaml
+ 11.kubectl get deployment -n three-tier
+ 12.kubectl get svc -n three-tier
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**2ND PART===>CREATION OF BACKEND
+
+1.cd TWSThreeTierAppChallenge
+  1.cd Kubernetes-Manifests-file
+  2.cd backend/
+  3.ls
+  4.kubectl apply -f deployment.yaml ------------#change the image here
+  5.kubectl apply -f service.yaml
+  6.kubectl get pods -n three-tier
+  7.kubectl get svc -n three-tier
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**3RD PART===>CREATION OF FRONTEND**
+
+1.cd TWSThreeTierAppChallenge
+  1.cd Kubernetes-Manifests-file
+  2.cd frontend/
+  3.kubectl apply -f deployment.yaml------------#change the image here
+  4.kubectl apply -f service.yaml
+  5.kubectl get pods -n three-tier
+  6.kubectl get svc -n three-tier
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**INSTALL THE LOAD BALANCER**
+
+1.curl -O https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/v2.5.4/docs/install/iam_policy.json
+2.aws iam create-policy --policy-name AWSLoadBalancerControllerIAMPolicy --policy-document file://iam_policy.json
+3.eksctl utils associate-iam-oidc-provider --region=ap-southeast-1 --cluster=three-tier-cluster --approve
+4.eksctl create iamserviceaccount --cluster=three-tier-cluster --namespace=kube-system --name=aws-load-balancer-controller --role-name AmazonEKSLoadBalancerControllerRole --attach-policy-arn=arn:aws:iam::626072240565:policy/AWSLoadBalancerControllerIAMPolicy --approve --region=ap-southeast-1 ----------------#change the region and the account number
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**DEPLOY AWS LOAD BALANCER CONTROLLER**
+
+1.sudo snap install helm --classic
+2.helm repo add eks https://aws.github.io/eks-charts
+3.helm repo update eks
+4.helm install aws-load-balancer-controller eks/aws-load-balancer-controller -n kube-system --set clusterName=three-tier-cluster --set serviceAccount.create=false --set serviceAccount.name=aws-load-balancer-controller
+5.kubectl get deployment -n kube-system aws-load-balancer-controller
+6.kubectl apply -f full_stack_lb.yaml
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**note:-
+frontend/deployment.yaml:-
+- name: REACT_APP_BACKEND_URL
+  value: "http://backend.amanpathakdevops.study/api/tasks"
+
+ingress:-
+- host: backend.amanpathakdevops.study
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.cd TWSThreeTierAppChallenge
+  1.cd Kubernetes-Manifests-file
+  2.kubectl apply -f ingress.yaml
+  3.kubectl get ing -n three-tier
+
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+**how to add the subdomain and the address in my godaddy.com**
+
+1.copy the address of ingress
+2.go to godaddy.com
+3.go to our domain name
+4.add records
+  type----->Cname
+  name----->paste the name that give before the domain name {backend.amanpathakdevops.study} so the name is u paste is backend
+  value---->paste the address that u copied
+  ttl------>custom
+  seconds-->600
+  save the records
+   
+--------------------------------------------------------------------------------------------------------------------------------------------------
+
+{ doamin-name }
+
+####################################################################################################################################################
+
+
+
+
+
+
+
+
+
+
+

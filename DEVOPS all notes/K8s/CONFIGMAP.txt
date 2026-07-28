@@ -1,0 +1,152 @@
+**CONFIGMAP**-----(to set the variables)
+
+=======================================================================================================================================================================
+
+1.It provides a way to store key-value pairs, which can be used as configuration data for your pods or containers. 
+2.ConfigMaps are especially useful when you want to change configuration parameters without rebuilding your container images or when you need to share configuration 
+  data across multiple pods.
+3.generally congigmap use for settting up the variables.
+
+
+1.create a configmap.yml in vs-code
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-config
+data:
+  MARIADB_ROOT_PASSWORD: admin123
+  MYSQL_USER: admin
+
+2.git add .
+  git commit -m "configmap.yml"
+  git push origin main
+
+3.vim configss.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  labels:
+    app: myapp
+    env: devops
+spec:
+  clusterIP: None
+  selector:
+    app: myapp
+  ports:
+    - name: mysql
+      protocol: TCP
+      port: 3306
+      targetPort: 3306
+...
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: my-ss
+  labels:
+    app: myapp
+    env: devops
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+        env: devops
+    spec:
+      containers:
+        - name: mysscontainer
+          image: mysql:8.0
+          ports:
+            - name: mysql
+              containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                configMapKeyRef:
+                  name: my-config
+                  key: MYSQL_ROOT_PASSWORD
+
+            - name: MYSQL_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: my-config
+                  key: MYSQL_USER
+
+          volumeMounts:
+            - name: my-vol
+              mountPath: /var/lib/mysql
+
+  volumeClaimTemplates:
+    - metadata:
+        name: my-vol
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi
+
+4.git add .
+  git commit -m "configstateful.yml"
+  git push origin main
+
+5.go to killerkoda
+     1.git clone (paster link of repo)------------------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f configstateful.yml--------------------------to create a replica
+     5.kubectl get all -o wide -------------------------------------to check all  
+     6.kubectl exec -it (podname) -- env ---------------------------to check environment
+     
+=======================================================================================================================================================================
+
+**CONFIGMAP** ----->setting up the variales
+
+1.generally used for setting up the variables
+2.as well as redirect the configuration to the container through config
+
+
+1.vim index.html
+  <h1> hello </h1>
+
+2.kubectl create cm --help
+3.kubectl create cm nginxcm --from-file=index.html --dry-run=client -o yaml > nginxcm.yaml
+4.vim nginxcm.yaml
+
+5.create a podnginx.yml file
+
+---
+apiVersion: v1 
+kind: Pod 
+metadata: 
+  name: nginxcm
+  labels: 
+    app: nginx-cm
+    env: devops
+spec: 
+  containers: 
+  - name: nginxcm
+    image: nginx:latest 
+    volumeMounts:
+    - name: nginxcm
+      mountPath: /usr/share/nginx/html/
+      readOnly: true 
+  volumes: 
+  - name: nginxcm
+    configMap:     
+      name: nginxcm 
+...
+
+6.kubectl apply -f podnginx.yml
+7.kubectl get pods -o wide
+8.kubectl exec -it nginx curl localhost -----------------------------#to run the container
+
+=======================================================================================================================================================================

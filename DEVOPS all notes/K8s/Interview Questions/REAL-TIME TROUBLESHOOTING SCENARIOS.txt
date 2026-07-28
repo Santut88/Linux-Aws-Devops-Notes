@@ -1,0 +1,120 @@
+REAL-TIME TROUBLESHOOTING SCENARIOS
+
+======================================================================================================================================================================
+
+1.pod stuck in pending state
+---->
+1.pod not getting enough resources to create
+2.nodes are tainted
+3.node selector / affinity mismatch
+4.pvc not bound
+
+kubectl describe pod <pod>
+kubectl get nodes
+kubectl get pvc
+
+======================================================================================================================================================================
+
+2.Pod in crashLoopBackOff
+--->
+1.App crash continuously
+2.wrong env variable
+3.port mismatch
+
+kubectl logs <pod>
+kubectl describe pod <pod>
+
+======================================================================================================================================================================
+
+3.service not accessible
+--->
+1.selector mismatch
+2.pod not ready
+3.wrong port
+
+kubectl get svc
+kubectl get pods
+kubectl describe svc <svc>
+
+======================================================================================================================================================================
+
+4.Node not ready
+--->
+1.kubelet down
+2.disk pressure
+3.memory pressure
+
+kubectl describe node <node>
+journalctl -u kubelet
+
+======================================================================================================================================================================
+
+5.advance kubectl commands
+--->
+kubectl get pods -o wide
+kubectl get pods --all-namespaces
+kubectl describe deploy <deploy>
+kubectl logs -f <pod>
+kubectl exec -it <pod> -- bash
+kubectl scale deploy app --replicas=5
+kubectl rollout status deploy app
+kubectl rollout undo deploy app
+kubectl top nodes
+kubectl top pods
+
+======================================================================================================================================================================
+
+6.Pods are running but users can’t access the application
+--->
+1.because of wrong port
+2.app listening on another port
+3.service selector mismatch
+
+kubectl get svc
+kubectl describe svc <service-name>
+kubectl get endpoints <service-name>
+kubectl exec -it <pod> -- netstat -tulnp
+
+======================================================================================================================================================================
+
+7.Application goes down during deployment (Rolling Update failure)
+---->
+1.because deployment update cause downtime
+
+Root Cause
+1.replicas:1
+2.missing readinessProbe
+3.slow application startup
+
+======================================================================================================================================================================
+
+8.Pods stuck in CrashLoopBackOff after deployment
+--->
+1.pods restarts continuously
+2.wrong environment variable
+3.app dependency not available
+4.wrong command
+
+======================================================================================================================================================================
+
+9.Node becomes notReady suddenly
+--->
+1.beacause of disk pressure
+2.memory pressure
+3.kubelet down
+
+======================================================================================================================================================================
+
+10.How do you troubleshoot a Kubernetes production outage?
+---->
+
+“First, I check pod status and logs.
+Then I verify services and endpoints.
+Next, I check node health and kubelet.
+Finally, I look at cluster components like CoreDNS, metrics-server, and etcd.”
+
+pods ----> services ----> nodes ----> cluster
+
+======================================================================================================================================================================
+
+

@@ -1,0 +1,26 @@
+create a docker image of tomcat which should be less than 300MB ===>> multi-stage dockerfile
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.git clone https://github.com/mayurpandit25/student-ui.git
+2.vim Dockerfile
+
+FROM maven AS mayur
+COPY student-ui /student-ui
+WORKDIR /student-ui
+RUN mvn clean package
+
+FROM tomcat:8.5.93-jre11-temurin-focal
+COPY --from=mayur /student-ui/target/*.war webapps/student.war
+
+3.docker build -t student-tomcat .
+4.docker images
+  { student-tomcat          latest        aeea35cbd0c9   2 days ago     279MB }
+
+5.docker run -d -p 8080:8080 --name tomcat1 --rm student-tomcat
+6.docker ps
+7.docker tag student-tomcat mayurpandit25/student:latest
+8.docker login 
+9.docker push mayurpandit25/student:latest
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------

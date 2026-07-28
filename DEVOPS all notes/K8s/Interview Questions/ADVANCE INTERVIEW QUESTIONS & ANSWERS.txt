@@ -1,0 +1,379 @@
+ADVANCE INTERVIEW QUESTIONS AND ANSWERS
+
+======================================================================================================================================================================
+
+1.what is a pod lifecycle
+---> In pod lifecycle there are multiple stages
+
+1.Pending 
+    pod is in the pending state means not scheduled
+
+2.Running
+    pod is schedule and containers are running
+
+3.Succeeded
+    completed successfully
+
+4.failed
+    error occurred
+
+5.crashLoopBackOff
+    app continuously crashing 
+
+======================================================================================================================================================================
+
+2.How scheduling actually works
+---> 
+
+1.node resources (CPU, Memory)
+2.node affinity / anti-affinity
+3.Taints and Tolerations
+4.Pod priority
+5.Node Selectors
+
+======================================================================================================================================================================
+
+3.what is taints and tolerations
+----> 
+
+1.Taints --> taints basically means not schedule pod on a particular node
+2.tolerations ---> that applied on a pod means if a node have tainted it can also create a pod on the node
+
+======================================================================================================================================================================
+
+4.what is requests and limits in k8s
+---->
+
+1.requests:-
+   1.guaranteed minimum 
+   2.used by schedular
+
+2.limits
+   1.maximum allowed
+   2.used by kubelet
+
+if limit exceeded ---> containers are killed (OOMKilled)
+
+======================================================================================================================================================================
+
+5.What is autoscaling in k8s
+----> 
+   if suppose i have a pod and these pod utilizes all the resource of the node then we must create the node and these things happens again and again means creation of node we add limitations on the pod that if the pod utilize 70 to 80 % resources of the node then it must create a new pod as of existing configuration of the pod that have also the 70 to 80% utilization of the node we called as autoscaling 
+
+TYPES OF AUTOSCALING
+1.Horizontal Pod autoscaling 
+    In horizontal pod autoscaling we can scale up and scale down the pod depends on the CPU, Memory and the custom metrics.
+
+2.Vertical Pod autoscaling
+    In vertical pod autoscaling we can add the resources on the existing pod like the CPU, Memory means restarts the pod.
+
+3.Cluster autoscaling
+    In cluster autoscaling we simply scales the nodes means we can add or remove the nodes automatically.
+
+======================================================================================================================================================================
+
+6.Ingress vs the Load balancer
+--->
+
+Ingress
+1.it works on the layer 7 (http/https)
+2.supports the path-based routing
+3.and cost effective
+4.it can routes the http and https traffic from outside of the cluster to the services within the cluster
+
+Load Balancer
+1.it works on the layer 4
+2.No routing
+3.expensive 
+
+======================================================================================================================================================================
+
+7.what are probes
+----> probes are nothing but the health checks
+
+Liveness
+1.Checks whether the container is alive and functioning.
+2.If the probe fails, Kubernetes restarts the container.
+3.Used to recover from application crashes or deadlocks.
+
+Readiness
+1.Checks whether the container is ready to receive traffic.
+2.If it fails, the pod is removed from Service endpoints.
+3.The container is NOT restarted.
+
+Startup
+1.Used for slow-starting containers.
+2.It disables liveness and readiness probes until startup completes.
+3.Once startup probe succeeds, liveness and readiness begin.
+4.Prevents Kubernetes from killing the app before it fully starts.
+
+======================================================================================================================================================================
+
+8.what is configmap and secret
+---> 
+
+Configmap
+1.configmap that stores data in the plain text
+2.non-sensitive data
+
+Secret
+1.secret that stores data in base64 encoded format
+2.sensitive data
+
+======================================================================================================================================================================
+
+9.what is StatefulSet and Deployments
+--->
+
+1.Deployments
+   deployments manages the stateless applications by creating the stateless pods that have random names and uses the ephemeral storage.
+
+2.statefulset:-
+   statefulsets are manage the stateful applications that uses the persistent storage and best suited for the databases like mysql, mongodb
+
+======================================================================================================================================================================
+
+10.what are the volumes in Kubernetes.
+---> 
+  volumes are nothing but the directories that stored the data.
+  
+1.empty Dir
+2.hostpath
+3.persistentvolume
+4.persistenvolumeClaim
+5.CSI volumes
+
+======================================================================================================================================================================
+
+11.What is a rolling update strategy
+----> 
+  rolling update basically means it can deploy the updates in the pods one after the another
+
+strategy:
+  type: RollingUpdate
+  rollingUpdate: 
+    maxSurge: 1
+    maxUnavailable: 1
+
+======================================================================================================================================================================
+
+12.What is RBAC (security)
+--->  
+  RBAC (Role-Based Access Control) in Kubernetes regulates access to the API and resources based on user roles, ensuring users/service accounts can only perform authorized actions on specific objects/namespaces
+
+1.Role / clusterRole
+2.RoleBinding / ClusterRoleBinding
+3.controls access to API server
+
+Type		          Scope		         Use Case
+Role		   |   Single namespace	   |  App-specific access
+ClusterRole	   |   Cluster-wide	   |  Admin/global roles
+RoleBinding	   |   Namespace           |  Bind role to users in NS
+ClusterRoleBinding |   All namespaces	   |  Cross-NS permissions
+​
+======================================================================================================================================================================
+
+COMMON INTERVIEW SCENARIOS
+
+13.Pod not coming up
+---> 
+1.kubectl describe pod <pod>
+2.kubectl logs <pod>
+
+======================================================================================================================================================================
+
+14.service not reachable
+--->
+1.kubectl get svc
+2.kubectl get endpoints
+
+======================================================================================================================================================================
+
+15.node not ready
+---> 
+1.kubectl get nodes
+2.kubectl describe node <node>
+
+======================================================================================================================================================================
+
+16.Production Best Practices
+---> 
+1.Use resource limits
+2.Use probes
+3.Use namespaces
+4.Use Ingress
+5.Enable RBAC
+6.Backup etcd
+
+======================================================================================================================================================================
+
+17.pod deleted automatically why
+---> because of replicaset and deployment recreates it
+
+======================================================================================================================================================================
+
+18.why ingress over loadbalancer
+--->
+1.single entry point 
+2.routing
+3.low cost
+
+======================================================================================================================================================================
+
+19.How does scaling really works
+--->
+1.HPA ---> pods
+2.cluster autoscaler ---> Nodes
+
+======================================================================================================================================================================
+
+20.What happens when a node dies
+---> pods are rescheduled on healthy nodes
+
+======================================================================================================================================================================
+
+21.DAY-TO-DAY DEVOPS K8s ACTIVITIES
+--->
+1.Deploy applications
+2.Monitor pods/nodes
+3.Scale workloads
+4.Debug failures
+5.Apply YAMLs
+6.Manage secrets/configs
+7.Handle upgrades
+8.Cost optimization
+
+======================================================================================================================================================================
+
+22.COMPLETE KUBERNETES ROADMAP (BEGINNER → PRO)
+
+🔹 Beginner
+Pods, Services
+Deployments
+kubectl basics
+
+🔹 Intermediate
+Ingress
+HPA
+Volumes
+ConfigMaps & Secrets
+
+🔹 Advanced
+RBAC
+Taints & Tolerations
+Affinity
+Helm
+CI/CD with Jenkins
+
+🔹 Expert
+Production debugging
+Cluster autoscaling
+Security hardening
+Multi-cluster
+Observability (Prometheus, Grafana)
+
+======================================================================================================================================================================
+
+23.What is Orchestration
+--->
+  clustering any number of containers that are running on the different network
+
+======================================================================================================================================================================
+
+24.why get error of ImagePullBackOff
+--->
+1.wrong image pull
+2.image not push to registry
+3.missing imagePullSecrets
+
+kubectl describe pod <pod_name>
+
+✔ Verify image name
+✔ Login to DockerHub / ECR
+✔ Add imagePullSecrets
+
+======================================================================================================================================================================
+
+25.Node status is notReady
+---> 
+1.because of disk pressure
+2.memory pressure
+3.kubelet stopped
+
+kubectl describe node <node_name>
+kubectl get nodes
+
+======================================================================================================================================================================
+
+26.pods getting evicted.
+--->
+Reason:-
+1.node out of memory
+2.disk pressure
+
+Fix:-
+1.increase node size
+2.set resources requests/limits
+
+======================================================================================================================================================================
+
+27.Cluster API server not responding
+--->
+1.control plane down
+2.etcd issue
+3.network issue
+
+======================================================================================================================================================================
+
+28.pvc stuck in pending.
+--->
+1.No storage class
+2.pv not available
+
+kubectl get pvc
+kubectl describe pvc <pvc-name>
+
+======================================================================================================================================================================
+
+29.Application works in pod but not via service – why?
+--->
+1.because of wrong port
+2.wrong selector
+3.app listening on different port
+
+======================================================================================================================================================================
+
+30.How do you troubleshoot HPA not scaling?
+--->
+1.because of metric server not running
+2.CPU limits not set
+
+kubectl get hpa
+kubectl describe hpa
+kubectl top pods
+
+======================================================================================================================================================================
+
+31.How do you troubleshoot Kubernetes in production?
+---->
+
+“I follow a layered approach:
+First I check pod status and logs, then services and endpoints, then node health, and finally cluster components like kubelet, CoreDNS, and etcd.”
+
+pods ---> services ----> nodes ----> cluster
+
+======================================================================================================================================================================
+
+32.MOST ASKED TROUBLESHOOTING COMMANDS
+---->
+
+kubectl get pods
+kubectl describe pod
+kubectl logs
+kubectl exec
+kubectl get svc
+kubectl get endpoints
+kubectl get nodes
+kubectl describe node
+
+======================================================================================================================================================================

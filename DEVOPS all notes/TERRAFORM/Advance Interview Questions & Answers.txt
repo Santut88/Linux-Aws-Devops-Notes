@@ -1,0 +1,86 @@
+ADVANCE INTERVIEW QUESTIONS AND ANSWERS ON TERRAFORM
+
+====================================================================================================================================================================================
+
+1.What is a remote backend in terraform
+---> Remote backend basically a area where the state file is stored which is outside of the local machine such as the s3 or terraform cloud.
+
+====================================================================================================================================================================================
+
+2.What is local backend in terraform
+---> Local backend means the state file is stored in the local machine instead of the remote backends
+
+====================================================================================================================================================================================
+
+3.Why do we use state locking
+---> because the state locking prevents the multiple users from modifying infrastructure at the same time means avoiding the state corruption
+
+====================================================================================================================================================================================
+
+4.How does state locking works in aws
+---> we can use the s3 bucket and the dynamodb for locking so terraform ensures the only one operation runs at a time these prevents the multiple users from modifying the infrastructure at a same time
+
+====================================================================================================================================================================================
+
+5.What is terraform refresh
+---> it basically updates the state file by comparing real infrastructure with the current state.
+
+====================================================================================================================================================================================
+
+6.What is data source in terraform
+---> date source fetch the existing infrastructure details without creating new resource.
+
+====================================================================================================================================================================================
+
+7.what is resource and data source
+---> resource ------> creates new infrastructure
+     data source ---> reads the existing infrastructure
+
+====================================================================================================================================================================================
+
+8.What is terraform workspace.
+---> terraform workspace basically allows you to manage the multiple environments (dev,qa,prod) using the same configuration
+
+====================================================================================================================================================================================
+
+9.What is lifecycle block in terraform
+---> lifecycle block in a terraform that manages the creation, deletion and replacements.
+
+1.create_before_destroy
+2.prevent_destroy
+3.ignore_changes
+
+====================================================================================================================================================================================
+
+10.What is count in terraform
+---> count in terraform creates the multiple identical resources
+
+====================================================================================================================================================================================
+
+11.Whats the difference between the count and the for_each
+---> count ====> count that creates the multiple identical resource
+     for_each => uses the key value based for creating the multiple resource
+
+====================================================================================================================================================================================
+
+12.What is depends_on in terraform
+---> it use when we want to depend on the another resource it means after the another resource creation our resource created.
+
+====================================================================================================================================================================================
+
+13.What is terraform taint
+---> it marks the resource for recreation during the next apply
+
+====================================================================================================================================================================================
+
+14.What is terraform import
+---> terraform import that imports the existing infrastructure into the state file
+
+====================================================================================================================================================================================
+
+15.How to handle the secrets in terraform
+---> using environment variables, secret managers or encrypted backends.
+
+====================================================================================================================================================================================
+
+

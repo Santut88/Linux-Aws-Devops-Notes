@@ -1,0 +1,50 @@
+IMPLEMENTATION OF WEBHOOK WITH CRON-JOBS
+
+#######################################################################################################################################################################
+
+1.create a jenkins instance
+
+2.To install jenkins in amazon linux
+  run these script
+  #!/bin/bash
+  sudo yum install wget -y
+  sudo yum install git -y 
+  sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  sudo yum install java-11-openjdk -y
+  yum install docker -y 
+  systemctl start docker
+  sudo usermod -aG docker $USER
+  sudo chmod 666 /var/run/docker.sock
+  sudo yum install jenkins -y
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+  sudo systemctl status jenkins
+
+3.create a role of admin and attach to the jenkins-instance
+
+IMPLEMENT THE WEBHOOK ON GITHUB
+
+1.go to the github
+2.create a repository(docker)
+3.go to that repository
+4.click on setting of the created repository
+5.click on webhook----> add webhook
+    1.payload URL-----> http://54.254.51.208:8080/github-webhook/ -------------#add the jenkins url here
+    2.content type----> application/json
+    3.events----------> just push the event
+    4.active----------> click on active
+    5.add webhook
+
+4.go to jenkins
+   1.create a pipeline
+   2.name --------my-pipline
+   3.click on-----GitHub hook trigger for GITScm polling
+   4.pipeline from scm
+   5.script path---pipeline
+   6.apply and save
+
+5.add object on the docker repo it can automatically push the object's from the repository
+
+#######################################################################################################################################################################

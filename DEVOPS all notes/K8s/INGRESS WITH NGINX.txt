@@ -1,0 +1,357 @@
+INGRESS ON MINIKUBE - practical on nginx-ingress controller
+
+Types of ingress controller
+1.kong
+2.istio
+3.nginx
+
+1.it can expose the http and https ports from outside the cluster to the service within the cluster
+2.it works like a load balancer that generally distributes traffic to the evenly pods and their services.
+
+=======================================================================================================================================================================
+
+1.Create a instance
+      1.name-------minikube
+      2.type-------t2.medium
+      3.sg---------ssh,http,https
+      4.storage----20GB
+
+2.Then install docker (refer docker docs)
+      1.sudo yum install -y yum-utils
+      2.sudo yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+      3.sudo yum install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      4.systemctl start docker
+      5.systemctl enable docker
+      6.systemctl status docker
+
+3.Installing minikube
+      1.curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+      2.sudo install minikube-linux-amd64 /bin/minikube
+      
+4.Start your cluster
+      1.minikube start --force
+      2.minikube version
+
+5.Installing kubectl (refer aws docs)
+      1.curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.23.17/2023-08-16/bin/linux/amd64/kubectl
+      2.openssl sha1 -sha256 kubectl
+      3.chmod +x ./kubectl
+      4.mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$HOME/bin:$PATH
+      5.echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc
+      6.kubectl version --short --client
+
+8.To enable nginx-ingress controller
+  1.minikube addons enable ingress
+  2.kubectl get ingress
+  3.kuebctl get ns
+
+9.vim deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cbz-home
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cbz-home
+  template:
+    metadata:
+      labels:
+        app: cbz-home
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cbz-mobile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cbz-mobile
+  template:
+    metadata:
+      labels:
+        app: cbz-mobile
+    spec:
+      containers:
+      - name: httpd
+        image: httpd:latest
+        ports:
+        - containerPort: 80
+
+------------------------------------------------------------------------------
+
+10.vim service.yml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-svc-home
+spec:
+  selector:
+    app: cbz-home
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-svc-mobile
+spec:
+  selector:
+    app: cbz-mobile
+  ports:
+  - port: 80
+    targetPort: 80
+
+-----------------------------------------------------------------------------------
+
+11.vim ingress.yml
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cbz-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: cbz.com
+    http:
+      paths:
+      - path: /()(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: my-svc-home
+            port:
+              number: 80
+      - path: /mobile(/|$)(.*)
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: my-svc-mobile
+            port:
+              number: 80
+   
+
+11..kubectl apply -f deployment.yml 
+12..kubectl apply -f service.yml
+13.kubectl apply -f ingress.yml 
+
+14.kubectl get pods
+15.kubectl get svc
+16.kubectl get ns ingress-nginx
+
+17.minikube ip
+   192.168.49.2
+
+18.assigning Hostname
+   1.vim /etc/hosts
+     192.168.49.2   cbz.com
+
+19.kubectl get ingress
+
+19.Run minikube command in another terminal
+   minikube tunnel
+
+CHECK:-
+curl cbz.com -----------------------------> for home page
+curl cbz.com/mobile ----------------------> for mobile page
+
+=======================================================================================================================================================================
+
+INGRESS ON EKS - practical on ingress-nginx controller
+
+1.create a EKS cluster
+
+2.access on terminal
+  1.aws eks update-kubeconfig --name eks --region ap-southeast-1
+  2.kubectl get nodes
+
+3.Install Helm
+  1.curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+  2.helm version
+
+4.Install nginx-ingress
+  1.helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+  2.helm repo update
+  3.kubectl create namespace ingress-nginx
+  4.helm install ingress-nginx ingress-nginx/ingress-nginx \
+     --namespace ingress-nginx \
+     --set controller.service.type=LoadBalancer \
+     --set controller.service.annotations."service\.beta\.kubernetes\.io/aws-load-balancer-type"="nlb" \
+     --set controller.replicaCount=2
+
+5.Verify ingress
+  1.kubectl get pods -n ingress-nginx
+  2.kubectl get svc -n ingress-nginx
+
+---------------------------------------------------------
+
+6.vim deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-home
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-home
+  template:
+    metadata:
+      labels:
+        app: nginx-home
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: httpd-mobile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: httpd-mobile
+  template:
+    metadata:
+      labels:
+        app: httpd-mobile
+    spec:
+      containers:
+      - name: httpd
+        image: httpd:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: tomcat-laptop
+spec: 
+  replicas: 1
+  selector: 
+    matchLabels: 
+      app: tomcat-laptop
+  template: 
+    metadata: 
+      labels: 
+        app: tomcat-laptop
+    spec: 
+      containers: 
+      - name: tomcat
+        image: tomcat:latest 
+        ports: 
+        - containerPort: 8080
+
+---------------------------------------------------------
+
+4.vim service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-svc-home
+spec:
+  selector:
+    app: nginx-home
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-svc-mobile
+spec:
+  selector:
+    app: httpd-mobile
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata: 
+  name: my-svc-laptop
+spec: 
+  selector: 
+    app: tomcat-laptop
+  ports: 
+  - port: 8080
+    targetPort: 8080
+
+---------------------------------------------------------
+
+5.vim ingress.yml
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: a42a79564f9b24090a15335a891c39f1-2015223809.ap-southeast-1.elb.amazonaws.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: my-svc-home
+            port:
+              number: 80
+      - path: /mobile
+        pathType: Prefix
+        backend:
+          service:
+            name: my-svc-mobile
+            port:
+              number: 80
+      - path: /laptop
+        pathType: Prefix
+        backend: 
+          service: 
+            name: my-svc-laptop
+            port: 
+              number: 8080
+
+---------------------------------------------------------
+
+6.kubectl apply -f deployment.yml
+7.kubectl apply -f service.yml
+8.kubectl apply -f ingress.yml
+
+9.kubectl get pods
+10.kubectl get svc
+11.kubectl get ingress
+
+URLS:-
+
+<load_balancer_dns_name>     -------------> nginx-home page
+<load_balancer_dns_name>/mobile ----------> httpd-mobile page
+<load_balancer_dns_name>/laptop ----------> tomcat-laptop page
+
+=======================================================================================================================================================================
+

@@ -1,0 +1,7 @@
+what is the role of devops engineer on sonaquabe
+1.installation of sonarquabe
+2.manage database of sonaquabe
+3.read the bugs
+4.define which source should be test
+5.create a cluster of server
+6.managed the dashboard

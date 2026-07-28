@@ -1,0 +1,16 @@
+IMPLEMENT JENKINS BACKUP FOR ALL THE PIPELINE (THIN-BACK)
+
+1.go to manage jenkins-----> plugins-----> available-plugins-------> backup---------> install and restart
+
+2.click on the manage jenkins
+    1.thin-backup at last
+         1.Backup directory----->/opt/
+         2.Backup schedule for full backups------->0 0 * * * 
+         3.max no of backup sets------------------>-1 -----------------------#-1 means unlimited
+         4.Wait until Jenkins is idle to perform a backup------->120
+         5.you can select mulitple backup options here
+         6.create
+
+3.backup now
+4.chmod -R 777 /opt/
+5.check the file on the /opt/ on the jenkins-server

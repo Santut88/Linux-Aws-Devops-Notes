@@ -1,0 +1,586 @@
+                                                                       DEPLOYMENT OF STUDENTAPP
+
+• Developed and deployed a two-tier StudentApp using Docker and Docker Compose, deployed on Kubernetes, packaged with Helm for versioned releases and rollbacks, and automated the CI/CD pipeline using Jenkins.
+
+=======================================================================================================================================================================
+
+DEPLOY STUDENTAPP WITH DOCKER
+
+studentapp
+├── app
+│   ├── Dockerfile
+│   └── context.xml
+├── db
+│   ├── Dockerfile
+│   └── init.sql
+
+1.docker network create student-net
+
+2.mkdir db && cd db
+
+3.vim Dockerfile
+
+FROM mysql:5.7
+ENV MYSQL_ROOT_PASSWORD=admin
+ENV MYSQL_DATABASE=studentapp
+ENV MYSQL_USER=admin
+ENV MYSQL_PASSWORD=admin
+COPY init.sql /docker-entrypoint-initdb.d/
+EXPOSE 3306
+
+4.vim init.sql
+USE studentapp;
+CREATE TABLE IF NOT EXISTS students (
+  student_id INT NOT NULL AUTO_INCREMENT,
+  student_name VARCHAR(100),
+  student_addr VARCHAR(100),
+  student_age VARCHAR(3),
+  student_qual VARCHAR(20),
+  student_percent VARCHAR(10),
+  student_year_passed VARCHAR(10),
+  PRIMARY KEY (student_id)
+);
+
+4.docker build -t student-mysql .
+5.docker run -d -p 3306:3306 --name mysql --network student-net student-mysql
+6.docker exec -it mysql mysql -u admin -p
+
+Docker push:-
+docker tag student-mysql mayurpandit25/student-mysql:latest
+docker push mayurpandit25/student-mysql:latest
+
+-------------------------------------------------------------------------------------
+
+8.mkdir app && cd app
+
+9.vim Dockerfile
+  
+FROM ubuntu:22.04
+RUN apt update -y && \
+    apt install -y curl tar openjdk-11-jdk
+ADD https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.113/bin/apache-tomcat-9.0.113.tar.gz /opt/
+WORKDIR /opt/
+RUN tar -xzf /opt/apache-tomcat-9.0.113.tar.gz && \
+    rm /opt/apache-tomcat-9.0.113.tar.gz
+COPY context.xml /opt/apache-tomcat-9.0.113/conf/
+ADD https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war /opt/apache-tomcat-9.0.113/webapps/student.war
+ADD https://s3-us-west-2.amazonaws.com/studentapi-cit/mysql-connector.jar /opt/apache-tomcat-9.0.113/lib/mysql-connector.jar
+EXPOSE 8080
+RUN chmod +x /opt/apache-tomcat-9.0.113/bin/catalina.sh
+CMD ["/opt/apache-tomcat-9.0.113/bin/catalina.sh","run"]
+
+10.vim context.xml
+
+<Context>
+  <Resource
+    name="jdbc/TestDB"
+    auth="Container"
+    type="javax.sql.DataSource"
+    maxTotal="100"
+    maxIdle="30"
+    maxWaitMillis="10000"
+    username="admin"
+    password="admin"
+    driverClassName="com.mysql.jdbc.Driver"
+    url="jdbc:mysql://mysql:3306/studentapp?useSSL=false"
+  />
+</Context>
+
+11.docker build -t student-app .
+12.docker run -d -p 8080:8080 --name studentapp --network student-net student-app
+13.docker ps
+
+< http://localhost:8080/student/ >
+
+Docker push:-
+docker tag student-app mayurpandit25/student-app:latest
+docker push mayurpandit25/student-app:latest
+
+=======================================================================================================================================================================
+
+DEPLOY STUDENTAPP WITH DOCKER-COMPOSE
+
+studentapp
+├── app
+│   ├── Dockerfile
+│   └── context.xml
+├── db
+│   ├── Dockerfile
+│   └── init.sql
+└── docker-compose.yml
+
+1.vim docker-compose.yml
+
+version: "3.8"
+services: 
+  mysql:
+    build: ./db
+    image: student-mysql
+    container_name: mysql
+    ports: 
+      - "3306:3306"
+    networks: 
+      - student-net
+
+  studentapp:
+    build: ./app
+    image: student-app
+    container_name: studentapp
+    ports: 
+      - "8080:8080"
+    networks: 
+      - student-net
+
+networks: 
+  student-net:
+    driver: bridge
+
+2.docker-compose down -v
+3.docker-compose up -d --build
+4.docker-compose ps
+
+{ <public_ip>:8080/student }
+
+=======================================================================================================================================================================
+
+DEPLOY STUDENTAPP WITH KUBERNETES ---> MINIKUBE
+
+├── k8s/
+│   ├── mysql-deployment.yml
+│   ├── mysql-pv.yml
+│   ├── mysql-pvc.yml
+│   ├── mysql-service.yml
+│   ├── student-deployment.yml
+│   └── student-service.yml
+
+1.kubectl create ns student
+
+2.vim student-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: student-deploy
+  labels:
+    app: student
+    env: devops
+  namespace: student
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: student
+  template:
+    metadata:
+      name: student-deploy
+      labels:
+        app: student
+        env: devops
+    spec:
+      containers:
+      - name: student-container
+        image: mayurpandit25/student-app:latest
+        ports:
+        - name: student-port
+          containerPort: 8080
+
+3.vim student-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: student-service
+  labels:
+    app: student
+    env: devops
+  namespace: student
+spec:
+  type: NodePort
+  selector:
+    app: student
+  ports:
+  - name: student-port
+    protocol: TCP
+    port: 8080
+    targetPort: 8080
+
+4.kubectl apply -f student-deployment.yml
+5.kubectl apply -f student-service.yml
+6.kubectl get pods -o wide -n student
+7.kubectl get svc -o wide -n student
+
+kubectl port-forward svc/student-service 8080:8080 -n student --address=0.0.0.0 &
+
+----------------------------------------------------------------------------------
+
+8.vim mysql-pv.yml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mysql-pv
+  namespace: student
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 5Gi
+  hostPath:
+    path: /data
+
+
+9.vim mysql-pvc.yml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  namespace: student
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+
+10.vim mysql-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-deployment
+  namespace: student
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      name: mysql-pod
+      namespace: student
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: student-mysql
+        image: mayurpandit25/student-mysql:latest
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: admin
+        - name: MYSQL_USER
+          value: admin
+        - name: MYSQL_DATABASE
+          value: studentapp
+        - name: MYSQL_PASSWORD
+          value: admin
+      volumes:
+      - name: mysql-data
+        persistentVolumeClaim:
+          claimName: mysql-pvc
+
+
+11.vim mysql-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  namespace: student
+spec:
+  selector:
+    app: mysql
+  ports:
+  - port: 3306
+    targetPort: 3306
+
+
+12.kubectl apply -f mysql-pv.yml
+13.kubectl apply -f mysql-pvc.yml
+14.kubectl apply -f mysql-deployment.yml
+15.kubectl apply -f mysql-service.yml
+
+16.kubectl get pods -o wide -n student
+17.kubectl get svc -o wide -n student
+
+=======================================================================================================================================================================
+
+DEPLOY STUDENTAPP WITH HELM ---> MINIKUBE
+
+studentapp-helm/
+├── Chart.yaml
+├── values.yaml
+├── templates/
+│   ├── mysql-deployment.yaml
+│   ├── mysql-service.yaml
+│   ├── mysql-pvc.yaml
+│   ├── student-deployment.yaml
+│   ├── student-service.yaml
+
+
+1.helm create studentapp-helm
+2.cd studentapp-helm
+3.rm -rf templates/*
+
+4.vim Chart.yaml
+apiVersion: v2
+name: studentapp
+description: Student Application with MySQL
+type: application
+version: 0.1.0
+appVersion: "1.16.0"
+
+5.vim values.yaml
+studentapp:
+  image: mayurpandit25/student-app
+  tag: latest
+  replicas: 1
+  port: 8080
+
+mysql:
+  image: mayurpandit25/student-mysql
+  tag: latest
+  port: 3306
+  database: studentapp
+  user: admin
+  password: admin
+  rootPassword: admin
+  pvcSize: 5Gi
+
+6.cd templates
+
+7.vim mysql-pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.mysql.pvcSize }}
+
+8.vim mysql-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: mysql
+        image: "{{ .Values.mysql.image }}:{{ .Values.mysql.tag }}"
+        ports:
+        - containerPort: {{ .Values.mysql.port }}
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: {{ .Values.mysql.rootPassword }}
+        - name: MYSQL_DATABASE
+          value: {{ .Values.mysql.database }}
+        - name: MYSQL_USER
+          value: {{ .Values.mysql.user }}
+        - name: MYSQL_PASSWORD
+          value: {{ .Values.mysql.password }}
+        volumeMounts:
+        - mountPath: /var/lib/mysql
+          name: mysql-data
+      volumes:
+      - name: mysql-data
+        persistentVolumeClaim:
+          claimName: mysql-pvc
+
+9.vim mysql-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+spec:
+  selector:
+    app: mysql
+  ports:
+  - port: {{ .Values.mysql.port }}
+    targetPort: {{ .Values.mysql.port }}
+
+10.vim student-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: studentapp
+spec:
+  replicas: {{ .Values.studentapp.replicas }}
+  selector:
+    matchLabels:
+      app: studentapp
+  template:
+    metadata:
+      labels:
+        app: studentapp
+    spec:
+      containers:
+      - name: studentapp
+        image: "{{ .Values.studentapp.image }}:{{ .Values.studentapp.tag }}"
+        ports:
+        - containerPort: {{ .Values.studentapp.port }}
+
+11.vim student-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: studentapp
+spec:
+  type: NodePort
+  selector:
+    app: studentapp
+  ports:
+  - port: {{ .Values.studentapp.port }}
+    targetPort: {{ .Values.studentapp.port }}
+
+
+12.cd ..
+13.helm package studentapp-helm
+14.helm install studentapp studentapp-helm -n student --create-namespace
+
+15.kubectl get pods -n student
+16.kubectl get svc -n student
+
+17.kubectl port-forward svc/studentapp 8080:8080 -n student &
+   { http://localhost:8080/student/}
+
+TO UPGRADE (SCALING):-
+helm upgrade studentapp studentapp-helm -n student --set studentapp.replicas=3
+
+ROLLBACK:-
+1.helm history studentapp -n student
+2.helm rollback studentapp 1 -n student
+
+=======================================================================================================================================================================
+
+DEPLOY STUDENTAPP WITH JENKINS
+
+repo_project structure:- https://github.com/mayurpandit25/practice.git
+
+practice/
+├── k8s/
+│   ├── mysql-deployment.yml
+│   ├── mysql-pv.yml
+│   ├── mysql-pvc.yml
+│   ├── mysql-service.yml
+│   ├── student-deployment.yml
+│   └── student-service.yml
+│
+└── studentapp/
+    ├── app/
+    │   └── Dockerfile
+    |    └── init.sql
+    ├── db/
+    │   ├── Dockerfile
+    │   └── init.sql
+    └── docker-compose.yml
+
+
+1.sudo usermod -aG docker jenkins
+2.sudo usermod -aG jenkins $USER
+3.chmod 777 /var/run/docker.sock
+
+ADD THE DOCKER-HUB_CREDENTIALS
+1.manage jenkins ---> credentials ---> global_credentials ----> add
+  1.kind -----> secret text
+  2.secret ---> docker_hub PAT
+  3.id -------> dockerhub-credentials-id
+  4.save
+
+CERATE THE K8S_CREDENTIALS
+1.run the command on terminal
+  kubectl config view --raw --flatten
+2.create a text file on notepad
+  paste all the output and save it as kubeconfig-embedded
+3.manage jenkins ---> credentials ---> global_credentials ----> add
+  1.kind ------> secret file
+  2.file ------> kubeconfig-embedded
+  3.id --------> kubeconfig
+  4.save
+
+GO TO JENKINS
+  1.name ----> studentapp-pipeline
+  2.item ----> pipeline
+  3.paste these jenkins_file
+
+CREATE A JENKINS FILE
+
+pipeline {
+    agent any 
+
+    environment {
+        DOCKERHUB_USER = "mayurpandit25"
+        APP_NAME = "student-app"
+        DB_NAME = "student-mysql"
+        KUBE_NAMESPACE = "student"
+        DOCKER_CRED_ID  = "dockerhub-credentials-id"
+        KUBECONFIG_ID   = "kubeconfig"
+    }
+
+    stages {
+
+        stage ('checkout code') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/mayurpandit25/practice.git'
+            }
+        }
+
+        stage ('docker build') {
+            steps {
+                sh '''
+                docker build -t $DOCKERHUB_USER/$APP_NAME:latest studentapp/app
+                docker build -t $DOCKERHUB_USER/$DB_NAME:latest studentapp/db
+                '''
+            }
+        }
+
+        stage ('push images to dockerhub') {
+            steps {
+                withCredentials([string(
+                    credentialsId: "${DOCKER_CRED_ID}",
+                    variable: 'DOCKER_TOKEN'
+                )]) {
+                    sh '''
+                    echo $DOCKER_TOKEN | docker login -u $DOCKERHUB_USER --password-stdin
+                    docker push $DOCKERHUB_USER/$APP_NAME:latest 
+                    docker push $DOCKERHUB_USER/$DB_NAME:latest
+                    '''
+                }
+            }
+        }
+
+        stage ('Deploy to kubernetes') {
+            steps {
+                withCredentials([file(
+                    credentialsId: "${KUBECONFIG_ID}",
+                    variable: 'KUBECONFIG'
+                )]) {
+                    sh '''
+                    export KUBECONFIG=$KUBECONFIG
+                    kubectl create namespace $KUBE_NAMESPACE | true 
+                    kubectl apply -f k8s/.
+                    '''
+                }
+            }
+        }
+    }
+}
+
+4.check on the ubuntu
+5.kubectl get pods -n student
+6.kubectl get svc -n student
+7.kubectl port-forward svc/student-service 8081:8080 --address=0.0.0.0 -n student &
+
+=======================================================================================================================================================================
+
+
+

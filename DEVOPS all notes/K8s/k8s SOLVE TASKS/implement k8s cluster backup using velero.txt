@@ -1,0 +1,204 @@
+IMPLEMENT K8S CLUSTER BACKUP USING VELERO
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+What is Velero?
+Velero is a tool that can be used to backup and restore an entire Kubernetes cluster, including its persistent volumes, cluster resources, and application metadata. The tool can also be used to migrate applications between clusters.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is velero:-
+1.velero is an open source tool to safely back up, recover, and migrate kubernetes clusters and peristent volumes.
+2.it works both on premises and public clouds.
+3.build with focus on kubernetes
+
+componentes:
+1.command line interface
+2.kubernetes server application
+
+velero use cases benefits:-
+1.disaster recovery--->reduces time of recovery in case of infrastruce loss,data corruption and service outages
+2.data migration------>enables cluster portability by easily migrating k8s resources from one cluster ot another
+3.ephemeral clusters--->provides a reliable tool to unlock new approches to cluster lifecycle management trating clusters as "cattle"
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+STEPS:- {refer these documentation--->https://sujitpatel.in/article/backup-and-restore-kubernetes-with-velero/} 
+        {refer the video also--------> {https://www.youtube.com/watch?v=llWlXyXhYoA&t=815s}
+
+Step 1: Create S3 Bucket {mayur-s3-bucket}
+
+---------------------------------------------------------------
+
+Step 2: Create IAM policy 
+
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "ec2:DescribeVolumes",
+                "ec2:DescribeSnapshots",
+                "ec2:CreateTags",
+                "ec2:CreateVolume",
+                "ec2:CreateSnapshot",
+                "ec2:DeleteSnapshot"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetObject",
+                "s3:DeleteObject",
+                "s3:PutObject",
+                "s3:AbortMultipartUpload",
+                "s3:ListMultipartUploadParts"
+            ],
+            "Resource": [
+                "arn:aws:s3:::nf-prod-velero/*"
+            ]
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "s3:ListBucket"
+            ],
+            "Resource": [
+                "arn:aws:s3:::nf-prod-velero"
+            ]
+        }
+    ]
+}
+
+---------------------------------------------------------------
+
+Step 3: Create AWS IAM user with access and secret key
+
+---------------------------------------------------------------
+
+Step 4: Install velero CLI 
+   1.wget https://github.com/vmware-tanzu/velero/releases/download/v1.13.1/velero-v1.13.1-linux-amd64.tar.gz
+   2.tar -xf velero-v1.13.1-linux-amd64.tar.gz
+   3.mv velero-v1.13.1-linux-amd64/velero /usr/local/bin/
+   4.velero --version
+
+---------------------------------------------------------------
+
+Step 5: Install Velero in K8s Cluster
+1.vim cred
+[default]
+aws_access_key_id = <access-key>
+aws_secret_access_key = <secret-key>
+region=<region>
+
+2.install
+velero install \
+    --provider aws \
+    --plugins velero/velero-plugin-for-aws:v1.6.0 \
+    --bucket <your-s3-bucket-name> \
+    --backup-location-config region=<region> \
+    --snapshot-location-config region=<region> \
+    --secret-file ./credentials \
+
+---------------------------------------------------------------
+
+Step 6: Backing up a Cluster
+
+*To take full backup ----------------->velero backup create my-full-backup
+    The velero backup create command creates a backup.
+    my-full-backup is the name of the backup.
+
+*Backup specific namespace------------>velero backup create backup-all-specific-namespace --include-namespaces my-namespace
+    The velero backup create command creates a backup.
+    The backup-all-specific-namespace is the name of the backup.
+    The --include-namespaces flag specifies the namespace(s) to include in the backup. In this case, it’s the my-namespace namespace
+
+*Backup a specific resource in some namespace------>velero backup create backup-specific-resource-namespace --include-resources deployment.apps/nginx --include-namespaces some-namespace
+
+The velero backup create command creates a backup.
+The backup-specific-resource-namespace is the name of the backup.
+The --include-resources flag specifies the resource(s) to include in the backup. In this case, it’s the deployment.apps/nginx deployment.
+The --include-namespaces flag specifies the namespace(s) to include in the backup. In this case, it’s the some-namespace namespace.
+
+---------------------------------------------------------------
+
+STEP 7: RESTORING A CLUSTER
+
+*velero restore create --from-backup my-full-backup--------------#To Restore from backup
+    The velero restore create command creates a restore operation.
+    The --from-backup flag specifies the backup to restore from. In this case, it’s the my-full-backup backup.
+
+*velero restore create --from-backup my-full-backup --restore-volume-snapshots=false--------------#Restore without persistent volume
+    The --restore-volume-snapshots flag controls whether to restore Persistent Volumes and their snapshots. In this case, it’s set to false, meaning that Persistent         
+    Volumes and snapshots will not be restored.
+
+---------------------------------------------------------------
+
+STEP 8: SCHEDULE A BACKUP
+
+Here’s an example of how to create a CronJob that runs a Velero backup every day at midnight:
+
+*vim cronjob.yaml
+
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: daily-backup
+spec:
+  schedule: "0 0 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: backup
+            image: velero/velero:v1.10.0
+            command:
+            - /velero
+            args:
+            - backup
+            - create
+            - daily-backup
+            - --include-namespaces
+            - default
+          restartPolicy: OnFailure
+
+The apiVersion and kind specify that this is a CronJob resource.
+The metadata section contains the name of the CronJob, in this case daily-backup.
+The spec section contains the schedule for the CronJob defined in the schedule field. In this case, it’s 0 0 * * *, which means run every day at midnight.
+The jobTemplate section specifies the Job resource that the CronJob will run.
+The template section specifies the Pod that will run the Velero command.
+The containers section specifies the container that will run the Velero command. It uses the velero/velero image, and runs the velero backup create command with the daily-backup backup name and includes resources in the default namespace.
+The restartPolicy is set to OnFailure, which means the Pod will not be restarted if it fails.
+
+*kubectl apply -f cronjob.yaml
+
+---------------------------------------------------------------
+
+STEP 9: DELETING BACKUPS
+
+velero backup delete <backup-name>
+
+---------------------------------------------------------------
+
+BONUS
+1. List backups
+velero backup get
+
+2.Check backup status
+velero backup describe <backup-name>
+
+3.Check the status of restore
+velero restore describe <restore-name>
+
+In Progress
+Completed
+Failed
+
+3. Check the status of restore
+velero restore describe <restore-name>
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+

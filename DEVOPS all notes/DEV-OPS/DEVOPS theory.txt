@@ -1,0 +1,105 @@
+                              	                                      **DEVOPS(DEVELOPMENT AND OPERATION)**
+  
+=======================================================================================================================================================================
+
+**what is water fall method:-
+     it is a method of following the step by step integration and deployment by manually.
+  
+   1.The waterfall model is a sequential software development methodology.
+   2.It is a linear approach that follows a specific order of phases, starting from requirements gathering to maintenance.
+   3.Each phase must be completed before the next phase can begin.
+   4.The requirements and design phases are typically very detailed and time-consuming.
+   5.The testing phase comes after implementation, and any errors found during testing may require going back to previous phases to fix them.
+   6.Once a phase is completed, it is difficult and costly to make changes.
+   7.The final product is delivered after all phases are completed.
+   8.The waterfall model is less flexible compared to Agile or DevOps methodologies.
+   9.It is typically used for projects with well-defined requirements and a clear understanding of what the final product should look like.
+  10.The waterfall model is still used in some industries, such as construction or manufacturing.
+
+**Drawbacks:-
+   1.its a time consuming
+   2.difficult to change the code after it has been created. 
+   3.without completing 1st step we can not go for 2nd step.
+   4.less feedback from the client.
+   5.high risk.
+   6.long development cycle.
+   7.difficult to manage complex projects.
+   8.lack of flexibility.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Agile method:-it is successor of water fall method.
+
+     it is a build short and build often process.
+
+   1.Agile projects are completed in small increments or iterations, typically lasting a few weeks to a few months.
+   2.Teams work in close collaboration with each other and with stakeholders, such as customers and product owners.
+   3.Agile emphasizes frequent communication and feedback, with a focus on adapting to change rather than following a strict plan.
+   4.Agile relies on self-organizing teams that are empowered to make decisions and take ownership of their work.
+   5.Agile values working software over comprehensive documentation, although documentation is still important.
+   6.Agile methodologies include Scrum, Kanban, and Extreme Programming (XP), among others.
+   7.Agile can be used in a wide variety of industries and projects, from software development to marketing to construction.
+   8.Overall, Agile is an interative and flexible approach to project management that prioritizes collaboration, communication, and 
+     customer satisfaction.
+
+**Drawbacks:-
+   1.limited documentation.
+   2.lack of predictability.
+   3.time consuming.
+   4.difficult for scaling,automation.
+   5.Dependency on Client Involvement.
+   6.Need for Skilled Team Members.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**DEVOPS:-it is successor of agile method.
+
+     it is a methedology of implementing the automation on each and every step.
+   
+   1.it is a combination of two methods i.e. development and operaton.
+   2.devops is a methedology that allows a single team to manage the entire application development life cycle,that is development,
+     testing,deploying and operation.
+   3.the objective of devops is to shorten the systems development life cycle.
+   4.devops is a software development approch through which superior quality software can be developed quickly and with more reliability.
+  
+
+ **devops stages:- 
+  a).version control:-
+      1.maintain different version of code.
+      2.it enables developers to manage changes to source code and other project files.
+      3.Version control systems help to reduce errors and facilitate better teamwork, improving productivity and enabling faster 
+        and more frequent releases.
+      4.Common version control systems used in DevOps include Git, SVN, and Mercurial.
+
+  b).continous integration:-
+      1.Continuous Integration helps to improve code quality and reduce the risk of errors, resulting in faster and more reliable 
+        software development.
+      2.Popular CI tools used in DevOps include Jenkins, Travis CI, and CircleCI, among others.
+   
+  c).continous delivery:-
+      1.CD helps to reduce the time and effort required for manual testing and deployment, enabling faster feedback and reducing the
+        risk of errors.
+      2.CD is an essential part of DevOps, as it enables teams to deliver software more quickly and reliably, improving customer 
+        satisfaction and reducing time-to-market.
+      3.Popular CD tools used in DevOps include Jenkins, Travis CI, and CircleCI, among others.
+   
+  d).continous deployment:-
+      1.The goal of CD is to automate the process of deploying code changes, enabling faster and more frequent releases with a higher
+        degree of confidence.
+      2.CD helps to reduce the time and effort required for manual testing and deployment, enabling faster feedback and reducing the
+        risk of errors.
+      3.CD is an advanced DevOps practice, as it requires a high degree of automation and testing to ensure that code changes are stable 
+        and do not cause problems in production environments.
+      4.Popular CD tools used in DevOps include Jenkins, Travis CI, and CircleCI, among others.   
+
+**Benefits:-
+  1.productivity
+  2.less load
+  3.collaboration
+  4.speed
+  5.quality of product
+  6.increased efficiency
+  7.faster time to market
+  8.continous improvement
+
+=======================================================================================================================================================================

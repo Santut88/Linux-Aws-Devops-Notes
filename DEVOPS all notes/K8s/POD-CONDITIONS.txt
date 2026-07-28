@@ -1,0 +1,24 @@
+*** POD-CONDITIONS ***
+
+1. PodScheduled
+     The Pod has been scheduled to a node by the scheduler.
+
+2. Initialized
+     All init containers have completed successfully.
+
+3. ContainersReady
+     All main containers in the Pod are ready (i.e., passed their readiness probe).
+
+4. Ready
+     The Pod as a whole is ready to serve requests and networking is active.
+
+5. Unschedulable
+     The Pod could not be scheduled on any node (for example, due to insufficient resources).
+
+✅ In Short:
+1.PodScheduled: Pod assigned to a node.
+2.Initialized: Init containers done.
+3.ContainersReady: All containers are ready.
+4.Ready: Pod is healthy and serving traffic.
+
+=========================================================================================================================================================================

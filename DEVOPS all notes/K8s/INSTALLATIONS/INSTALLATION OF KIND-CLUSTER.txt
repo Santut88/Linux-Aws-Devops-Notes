@@ -1,0 +1,85 @@
+INSTALLING THE KIND-CLUSTER
+
+**********************************************************************************************************************************************************************
+
+#Installation of Docker
+
+1.apt update -y
+2.vim script.sh
+
+# Add Docker's official GPG key:
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+# Add the repository to Apt sources:
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt update
+
+4../script.sh
+
+5.sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+6.docker --version
+
+----------------------------------------------------------------------------------------------------
+
+#Installation of kind_cluster
+
+1.vim install_kind.sh
+
+[ $(uname -m) = x86_64 ] && curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.20.0/kind-linux-amd64
+chmod +x ./kind
+sudo cp ./kind /usr/local/bin/kind
+rm -rf kind
+
+2.chmod +x install_kind.sh
+3../install_kind.sh
+
+4.vim config.yml
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+
+nodes:
+- role: control-plane
+  image: kindest/node:v1.30.0
+- role: worker
+  image: kindest/node:v1.30.0
+- role: worker
+  image: kindest/node:v1.30.0
+
+5.kind create cluster --config config.yml --name my-cluster
+
+----------------------------------------------------------------------------------------------------
+
+#Installation of kubectl
+
+1.vim install_kubectl.sh
+
+#!/bin/bash
+# Variables
+VERSION="v1.30.0"
+URL="https://dl.k8s.io/release/${VERSION}/bin/linux/amd64/kubectl"
+INSTALL_DIR="/usr/local/bin"
+# Download and install kubectl
+curl -LO "$URL"
+chmod +x kubectl
+sudo mv kubectl $INSTALL_DIR/
+kubectl version --client
+# Clean up
+rm -f kubectl
+echo "kubectl installation complete."
+
+2.chmod +x install_kubectl.sh
+3../install_kubectl.sh
+
+4.kubectl get nodes
+
+**********************************************************************************************************************************************************************

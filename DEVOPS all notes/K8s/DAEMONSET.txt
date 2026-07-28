@@ -1,0 +1,49 @@
+**DAEMONSET**
+
+=======================================================================================================================================================================
+
+1.In Kubernetes (often abbreviated as K8s), a DaemonSet is a type of workload controller that ensures that a specific pod runs on every node within a cluster.
+2.Unlike Deployments or ReplicaSets, which aim to maintain a specified number of replicas across the cluster, DaemonSets are used when you need to run a particular pod 
+  on every node, such as for logging, monitoring, or network services.
+3.if suppose i have two nodes then it also creates two daemon pods.
+4.main use case is that it can monitor mean the pod in controlplane can monitor the pods like creating pods,managing pods and deleting the pods.
+
+
+1.create a daemonset.yml file in vs-code
+
+apiVersion: apps/v1 
+kind: DaemonSet 
+metadata: 
+  name: my-daemon
+  labels: 
+    app: myapp 
+spec: 
+  selector: 
+    matchLabels: 
+      app: myapp
+  template: 
+    metadata: 
+      name: mypod 
+      labels: 
+        app: myapp
+        env: devops 
+    spec: 
+      containers: 
+        - name: nginx 
+          image: nginx 
+          ports: 
+          - name: http 
+            containerPort: 80
+
+2.git add .
+  git commit -m "deploy.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)----------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f daemonset.yml--------------------------to create a replica
+     5.kubectl get all -------------------------------------to check all  
+
+=======================================================================================================================================================================

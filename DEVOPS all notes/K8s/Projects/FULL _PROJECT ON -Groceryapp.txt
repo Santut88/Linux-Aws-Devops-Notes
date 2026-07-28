@@ -1,0 +1,562 @@
+GROCERY_APP_DEPLOYMENT -> MERN stack application on aws
+
+( Backend + Frontend + MongoDB )
+
+======================================================================================================================================================================
+
+📂 CREATE PROJECT FOLDER
+1.mkdir GroceryApp
+2.cd GroceryApp
+
+#BUILD_BACKEND
+
+1.git clone https://github.com/mayurpandit25/GroceryAppBE-.git
+2.cd GroceryAppBE-
+
+1️⃣ Install MongoDB
+sudo apt update
+sudo apt install -y gnupg curl
+
+curl -fsSL https://pgp.mongodb.com/server-7.0.asc | \
+sudo gpg -o /usr/share/keyrings/mongodb-server-7.0.gpg --dearmor
+
+echo "deb [ arch=amd64 signed-by=/usr/share/keyrings/mongodb-server-7.0.gpg ] \
+https://repo.mongodb.org/apt/ubuntu jammy/mongodb-org/7.0 multiverse" | \
+sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
+
+sudo apt update
+sudo apt install -y mongodb-org
+sudo systemctl start mongod
+sudo systemctl enable mongod
+
+2️⃣ Allow Backend to Access MongoDB
+1.vim /etc/mongod.conf
+  change:- bindIp: 127.0.0.1 ---> bindIp: 0.0.0.0
+2.systemctl restart mongod
+
+3️⃣ Install NodeJS LTS
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt install -y nodejs
+node -v
+npm -v
+
+4️⃣ Setup Backend Environment
+1.npm install
+2.npm install dotenv
+3.vim .env 
+ MONGO_URI=mongodb://127.0.0.1:27017/grocerydb
+ PORT=5000
+
+5️⃣ Test backend
+1.node server.js
+  you get:-
+    Server is running on port 5000
+    Connected to MongoDB
+{ note:- you terminal get stuck so u can ctrl+c and run another commands }
+
+6️⃣ Run Backend in Production using PM2
+npm install -g pm2
+pm2 start server.js --name grocery-backend
+pm2 save
+pm2 startup
+
+< http://localhost:5000 > ---------#backend runs on the 5000
+
+--------------------------------------------------------------------------------
+
+#BUILD_FRONTEND
+
+1.git clone https://github.com/mayurpandit25/GroceryAppFE.git
+2.cd ~/GroceryApp/GroceryAppFE
+
+2️⃣ Install dependencies
+1.npm install
+2.npm install dotenv
+
+3️⃣ Setup Frontend Environment
+1.vim .env
+  REACT_APP_API_URL=http://localhost:5000
+
+4️⃣ Run Frontend
+1.npm start
+
+< http://localhost:3000 >
+
+5️⃣ Build Frontend for Production
+1.npm run build
+
+6️⃣ Run frontend using PM2
+1.pm2 serve build/ 3000 --name grocery-frontend --spa
+2.pm2 save
+3.pm2 list
+
+< http://localhost:3000 > ----------#frontend runs on the 3000
+
+======================================================================================================================================================================
+
+DOCKERIZE THESE PROJECT:-
+
+GroceryApp/
+│
+├── GroceryAppBE-/
+│   ├── server.js
+│   ├── package.json
+│   ├── Dockerfile
+│   ├── .env
+│
+├── GroceryAppFE/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   ├── Dockerfile
+│
+└── docker-compose.yml
+
+1.mkdir GroceryApp
+2.cd GroceryApp
+
+BACKEND
+
+1.git clone https://github.com/mayurpandit25/GroceryAppBE-.git
+2.cd GroceryAppBE-
+3.vim Dockerfile
+
+FROM node:18-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 5000
+CMD ["node", "server.js"]
+
+4.vim .env
+MONGO_URI=mongodb://mongo:27017/grocerydb
+PORT=5000
+
+5.npm install dotenv --save
+
+-----------------------------------------------------------------------------
+
+FRONTEND
+
+1.git clone https://github.com/mayurpandit25/GroceryAppFE.git
+2.cd GroceryAppFE
+3.vim Dockerfile
+
+FROM node:18-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+ENV REACT_APP_API_URL=http://localhost:5000
+RUN npm run build
+FROM nginx:alpine
+COPY --from=build /app/build /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+-----------------------------------------------------------------------------
+
+1.vim docker-compose.yml
+
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: grocery-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build: ./GroceryAppBE-
+    container_name: grocery-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./GroceryAppBE-/.env
+    depends_on:
+      - mongo
+
+  frontend:
+    build: ./GroceryAppFE
+    container_name: grocery-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
+
+
+2.docker-compose up -d --build
+3.docker ps
+
+http://localhost:3000 ---------> frontend
+http://localhost:5000 ---------> backend
+localhost:27017 ---------------> mongodb
+
+
+PUSH THE IMAGES ON THE DOCKERHUB	
+1.docker tag grocery_backend:latest mayurpandit25/grocery_backend:latest
+2.docker push mayurpandit25/grocery_backend:latest
+
+3.docker tag grocery_frontend:latest mayurpandit25/grocery_frontend:latest
+4.docker push mayurpandit25/grocery_frontend:latest
+
+======================================================================================================================================================================
+
+DEPLOYMENT WITH K8S - MINIKUBE
+
+k8s/
+│
+├── backend-deployment.yml
+├── backend-service.yml
+│
+├── frontend-deployment.yml
+├── frontend-service.yml
+│
+├── mongo-pv.yml
+├── mongo-pvc.yml
+├── mongo-deployment.yml
+├── mongo-service.yml
+
+1.vim mongo-pv.yml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mongo-pv
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: /mnt/mongo-data
+
+2.vim mongo-pvc.yml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongo-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+3.vim mongo-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo
+  template:
+    metadata:
+      labels:
+        app: mongo
+    spec:
+      containers:
+      - name: mongo
+        image: mongo:7
+        ports:
+        - containerPort: 27017
+        volumeMounts:
+        - name: mongo-storage
+          mountPath: /data/db
+      volumes:
+      - name: mongo-storage
+        persistentVolumeClaim:
+          claimName: mongo-pvc
+
+4.vim mongo-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo
+spec:
+  type: ClusterIP
+  selector:
+    app: mongo
+  ports:
+  - port: 27017
+    targetPort: 27017
+
+5.kubectl apply -f mongo-pv.yml
+6.kubectl apply -f mongo-pvc.yml
+7.kubectl apply -f mongo-deployment.yml
+8.kubectl apply -f mongo-service.yml
+
+-------------------------------------------------------------------
+
+9.vim backend-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grocery-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grocery-backend
+  template:
+    metadata:
+      labels:
+        app: grocery-backend
+    spec:
+      containers:
+      - name: backend
+        image: mayurpandit25/grocery_backend:latest
+        ports:
+        - containerPort: 5000
+        env:
+        - name: MONGO_URI
+          value: mongodb://mongo:27017/grocerydb
+        - name: PORT
+          value: "5000"
+
+
+10.vim backend-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: grocery-backend
+spec:
+  type: NodePort
+  selector:
+    app: grocery-backend
+  ports:
+  - port: 5000
+    targetPort: 5000
+    nodePort: 30005
+
+11.kubectl apply -f backend-deployment.yml
+12.kubectl apply -f backend-service.yml
+
+-----------------------------------------------------------------
+
+13.vim frontend-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grocery-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grocery-frontend
+  template:
+    metadata:
+      labels:
+        app: grocery-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: mayurpandit25/grocery_frontend:latest
+        ports:
+        - containerPort: 80
+
+
+14.vim frontend-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: grocery-frontend
+spec:
+  type: NodePort
+  selector:
+    app: grocery-frontend
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30007
+
+15.kubectl apply -f frontend-deployment
+16.kubectl apply -f frontend-service.yml
+
+17.kubectl get pods -o wide
+18.kubectl get svc -o wide
+
+19.kubectl port-forward svc/grocery-backend 5000:5000 --address=0.0.0.0 & --------> backend
+20.kubectl port-forward svc/grocery-frontend 3000:80 --address=0.0.0.0 & ---------> frontend
+
+======================================================================================================================================================================
+
+DEPLOYMENT WITH JENKINS
+
+repo_project:- https://github.com/mayurpandit25/grocery.git
+
+grocery/
+├── GroceryAppBE/
+│   ├── server.js
+│   ├── package.json
+│   ├── Dockerfile
+│   └── .env
+├── GroceryAppFE/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── Dockerfile
+├── docker-compose.yml
+└── k8s/
+    ├── mongo-pv.yml
+    ├── mongo-pvc.yml
+    ├── mongo-deployment.yml
+    ├── mongo-service.yml
+    ├── backend-deployment.yml
+    ├── backend-service.yml
+    ├── frontend-deployment.yml
+    └── frontend-service.yml
+
+1.sudo usermod -aG docker jenkins
+2.sudo usermod -aG docker $USER
+
+ADD THE DOCKER-HUB_CREDENTIALS
+1.manage jenkins ---> credentials ---> global_credentials ----> add
+  1.kind -----> secret text
+  2.secret ---> docker_hub PAT
+  3.id -------> dockerhub-credentials-id
+  4.save
+
+CERATE THE K8S_CREDENTIALS
+1.run the command on terminal
+  kubectl config view --raw --flatten
+2.create a text file on notepad
+  paste all the output and save it as ---> kubeconfig-embedded
+3.manage jenkins ---> credentials ---> global_credentials ----> add
+  1.kind ------> secret file
+  2.file ------> kubeconfig-embedded
+  3.id --------> kubeconfig
+  4.save
+
+GO TO JENKINS
+  1.name ----> grocery-pipeline
+  2.item ----> pipeline
+  3.paste these jenkins_file
+
+CREATE A JENKINS FILE
+
+pipeline {
+    agent any
+
+    environment {
+        // DockerHub (Secret Text)
+        DOCKERHUB_TOKEN    = credentials('dockerhub-credentials-id')
+        DOCKERHUB_USERNAME = 'mayurpandit25'
+
+        // Docker Images
+        BACKEND_IMAGE  = 'mayurpandit25/grocery_backend:latest'
+        FRONTEND_IMAGE = 'mayurpandit25/grocery_frontend:latest'
+
+        // Kubernetes Namespace
+        K8S_NAMESPACE = 'cloudblitz'
+    }
+
+    stages {
+
+        stage('Clone Repository') {
+            steps {
+                git branch: 'master',
+                    url: 'https://github.com/mayurpandit25/grocery.git'
+            }
+        }
+
+        stage('Build Backend Docker Image') {
+            steps {
+                dir('GroceryAppBE-') {
+                    sh '''
+                    docker build -t $BACKEND_IMAGE .
+                    '''
+                }
+            }
+        }
+
+        stage('Build Frontend Docker Image') {
+            steps {
+                dir('GroceryAppFE') {
+                    sh '''
+                    docker build -t $FRONTEND_IMAGE .
+                    '''
+                }
+            }
+        }
+
+        stage('Login to DockerHub') {
+            steps {
+                sh '''
+                echo "$DOCKERHUB_TOKEN" | docker login \
+                -u "$DOCKERHUB_USERNAME" --password-stdin
+                '''
+            }
+        }
+
+        stage('Push Images to DockerHub') {
+            steps {
+                sh '''
+                docker push $BACKEND_IMAGE
+                docker push $FRONTEND_IMAGE
+                '''
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                withCredentials([
+                    file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG_FILE')
+                ]) {
+                    sh '''
+                    export KUBECONFIG=$KUBECONFIG_FILE
+
+                    echo "===== START MINIKUBE IF NOT RUNNING ====="
+                    minikube status || minikube start --driver=docker
+
+                    echo "===== CURRENT KUBERNETES CONTEXT ====="
+                    kubectl config current-context
+
+                    echo "===== ENSURE NAMESPACE EXISTS ====="
+                    kubectl get namespace $K8S_NAMESPACE || \
+                    kubectl create namespace $K8S_NAMESPACE
+
+                    echo "===== DEPLOYING MONGODB ====="
+                    kubectl apply -n $K8S_NAMESPACE -f k8s/mongo-pv.yml
+                    kubectl apply -n $K8S_NAMESPACE -f k8s/mongo-pvc.yml
+                    kubectl apply -n $K8S_NAMESPACE -f k8s/mongo-deployment.yml
+                    kubectl apply -n $K8S_NAMESPACE -f k8s/mongo-service.yml
+
+                    echo "===== DEPLOYING BACKEND ====="
+                    kubectl apply -n $K8S_NAMESPACE -f k8s/backend-deployment.yml
+                    kubectl apply -n $K8S_NAMESPACE -f k8s/backend-service.yml
+
+                    echo "===== DEPLOYING FRONTEND ====="
+                    kubectl apply -n $K8S_NAMESPACE -f k8s/frontend-deployment.yml
+                    kubectl apply -n $K8S_NAMESPACE -f k8s/frontend-service.yml
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '✅ Grocery MERN App deployed successfully using Jenkins CI/CD'
+        }
+        failure {
+            echo '❌ Pipeline failed – check logs'
+        }
+    }
+}
+
+4.check on the ubuntu
+5.kubectl get pods -n cloudblitz
+6.kubectl get svc -n cloudblitz
+
+=======================================================================================================================================================================
+

@@ -1,0 +1,105 @@
+create a deployment of tomcat using helm chart
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.dowload the helm on minikube
+   1.curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+   2.chmod 700 get_helm.sh
+   3../get_helm.sh
+   4.helm version
+
+2.create our own helm chart
+   1.mkdir mycharts
+   2.cd mycharts
+   3.helm create my-chart
+   4.ll
+   5.cd templates
+   6.rm -rf ingress.yaml service.yaml serviceaccount.yaml  deployment.yaml hpa.yaml tests/ NOTES.txt
+   7.ll
+   
+3.create our own files like deployment and service in the template 
+
+4.cd template
+  1.create a tomcat-deploy.yaml file
+ 
+---
+apiVersion: apps/v1
+kind: Deployment 
+metadata: 
+  name: tomcat-deployment
+  labels: 
+    app: dev
+    env: devops
+spec: 
+  replicas: 2
+  selector: 
+    matchLabels: 
+      app: dev
+  template: 
+    metadata: 
+      name: tomcat-deployment 
+      labels: 
+        app: dev
+        env: devops
+    spec: 
+      containers:
+      - name: tomcat
+        image: mayurpandit25/student:multi-stage
+        ports:
+        - name: tomcat-port
+          containerPort: 8080
+...
+
+2.create a tomcat-service.yaml file for tomcat
+
+---
+apiVersion: v1
+kind: Service
+metadata: 
+  name: tomcat-service
+  labels: 
+    app: dev
+    env: devops
+spec: 
+  type: NodePort
+  selector: 
+    app: dev
+  ports:
+  - name: tomcatport
+    protocol: TCP 
+    port: 8080
+    targetPort: 8080
+...
+
+
+5.cd 
+6.cd mycharts
+7.helm install tomcat ./my-chart/
+
+8.kubectl get pods -o wide
+root@localhost:~/mycharts# kubectl get pods -o wide
+NAME                                READY   STATUS    RESTARTS      AGE   IP             NODE       NOMINATED NODE   READINESS GATES
+tomcat-deployment-89987d554-49ggc   1/1     Running   0             39s   10.244.0.104   minikube   <none>           <none>
+tomcat-deployment-89987d554-gdfgc   1/1     Running   0             39s   10.244.0.105   minikube   <none>           <none>
+
+9.kubectl get svc -o wide
+root@LAPTOP-G3JEQ2BT:~/mycharts# kubectl get svc -o wide
+NAME             TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE     SELECTOR
+kubernetes       ClusterIP   10.96.0.1        <none>        443/TCP          27h     <none>
+tomcat-service   NodePort    10.110.190.189   <none>        8080:31630/TCP   2m19s   app=dev
+
+10.kubectl get nodes -o wide
+root@LAPTOP-G3JEQ2BT:~/mycharts# kubectl get nodes -o wide
+NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION                       CONTAINER-RUNTIME
+minikube   Ready    control-plane   27h   v1.28.3   192.168.49.2   <none>        Ubuntu 22.04.3 LTS   5.15.133.1-microsoft-standard-WSL2   docker://24.0.7
+
+11.curl 192.168.49.2:31630/student/ --------------------------#to get the tomcat on port and /student to get the student application
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+

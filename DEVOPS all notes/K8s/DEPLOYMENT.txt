@@ -1,0 +1,96 @@
+**DEPLOYMENT**---(updates)
+
+=======================================================================================================================================================================
+
+Kubernetes deployments help you automate, scale, and manage your software applications efficiently, ensuring they run smoothly, are easy to update, and can handle changing workloads.
+
+**example:-
+Imagine you have a bunch of different software programs (like apps on your phone) that you want to run on a computer. Instead of manually installing and managing each program, Kubernetes helps you do it automatically and efficiently.
+
+
+**deployment strategies default:-
+
+1.recrete----->terminate old version and recreate new one
+2.rolling----->release new version on a rolling update one after other
+3.blue/green-->release new version alongside old version then switch traffic
+4.canary------>release new version to a subset of user then proceed to full rollout
+5.a/b testing->release new version to a subset of users in a precise way
+
+
+**BY DEFAULT:-
+1.recreate
+2.rolling
+
+
+1.vim deployment.yml
+
+apiVersion: apps/v1 
+kind: Deployment 
+metadata: 
+  name: my-deploy
+  labels: 
+    app: my-app 
+spec:   
+  strategy: 
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 3 
+      maxUnavailable: 1  
+  replicas: 3 
+  selector:  
+    matchLabels: 
+      app: my-app
+    matchExpressions: 
+      - {key: app, operator: In, values: [my-app]}
+  template:
+    metadata: 
+      name: mydeploy-pod
+      labels: 
+        app: my-app
+        env: devops 
+    spec: 
+      containers: 
+        - name: nginx 
+          image: nginx:latest
+          ports:
+          - name: http 
+            containerPort: 80
+
+2.git add .
+  git commit -m "deploy.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)----------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f deployment.yml--------------------------to create a replica
+     5.kubectl get all -------------------------------------to check all  
+     6.kubectl edit deployment.apps/my-deploy --------------to edit  
+
+=======================================================================================================================================================================
+
+DECLARATIVE WAY TO CREATE DEPLOYMENT
+
+1.create directly
+  kubectl create deployment mydeploy --image=nginx --replicas=3 --port=80
+
+2.create deployment.yaml
+  kubectl create deployment mydeploy --image=nginx --port=80 --replicas=3 --dry-run=client -o yaml > deployment.yaml
+
+3.to edit the deployment
+  kubectl edit deployment mydeploy
+
+4.to set the image / rollout the update
+  kubectl set image deployment mydeploy mydeploy-container=mayurpandi25/nginx:v1
+
+5.to rollback
+  kubectl rollout undo deployment mydeploy
+
+6.Rollback to a specific revision
+  kubectl rollout undo deployment mydeploy --to-revision=2
+
+7.How to scale the deployment
+  kubectl scale deployment mydeploy --replicas=5
+
+=======================================================================================================================================================================

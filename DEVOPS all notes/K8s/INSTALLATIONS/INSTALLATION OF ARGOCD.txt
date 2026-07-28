@@ -1,0 +1,19 @@
+INSTALLATION OF ARGOCD on kind
+
+1.kubectl create namespace argocd
+2.kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+3.kubectl get pods -n argocd
+4.kubectl get svc -n argocd
+5.kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "NodePort"}}'
+6.kubectl get svc -n argocd
+7.kubectl port-forward -n argocd service/argocd-server 8443:443 &
+
+{ public_ip:8443 }
+
+TO GET THE PASSOWRD:-
+kubectl get secret -n argocd argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d && echo
+
+1.username:-admin
+2.password:-paste_password
+
+-------------------------------------------------------------------------------------

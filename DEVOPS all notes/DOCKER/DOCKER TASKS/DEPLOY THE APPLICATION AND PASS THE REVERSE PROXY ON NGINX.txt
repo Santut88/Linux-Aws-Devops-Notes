@@ -1,0 +1,43 @@
+DEPLOY THE APPLICATION AND PASS THE REVERSE PROXY ON NGINX
+
+=======================================================================================================================================================================
+
+1.create a instance (ubuntu)
+
+2.access the instance
+   1.apt update -y
+   2.apt install git -y
+   3.apt install docker.io -y
+   4.systemctl start docker
+   5.systemctl enable docker
+
+3.deploy the application
+   1.git clone https://github.com/mayurpandit25/django-notes-app.git
+   2.cd django-notes-app
+   3.docker build -t notes-app .
+   4.docker run -d -p 8000:8000 notes-app:latest
+   5.docker ps
+   6.curl -L http://localhost:8000
+
+4.pass reverse proxy on the nginx
+   1.vim /etc/nginx/sites-enabled/default
+   2.edit the server block 
+   3.go to the 48 line and create a line below the location / and write the line 
+      proxy_pass http://localhost:8000;
+   4.systemctl restart nginx
+   5.{ public_ip}---------------->but the data should not be save
+
+   
+5.because we cant pass the api as proxy in nginx where our backend works
+   1.vim /etc/nginx/sites-enabled/default
+   2.edit the server block 
+   3.after the location / block create the new block like these 
+     location /api {
+                 proxy_pass http://localhost:8000/api;
+ 
+     }
+
+   4.systemctl restart nginx
+   5.{public_ip} -------------->you can save your data
+
+=======================================================================================================================================================================

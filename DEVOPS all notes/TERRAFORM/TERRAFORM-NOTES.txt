@@ -1,0 +1,1968 @@
+TERRAFORM:-
+
+   terraform basically a infrastructure as a code service that helps us to manage and provision the infrastructure through code instead of manual process.
+
+Step of terraform:-
+1.terraform init
+    terraform init can initialize the directory or a file for planning
+  
+2.terraform plan
+    terraform plan can create a blueprint of the project means show how many changes are in the file while applying
+
+3.terraform validate
+    terraform validate can validate the file correct or not
+
+4.terraform apply
+    terraform apply can create the task/resourse that are in the file. 
+
+5.terraform destroy
+    terraform destroy can destroy the hole task/resource that we created.
+
+=======================================================================================================================================================================
+
+HOW TO USE TERRAFORM IN THE WINDOWS ====>>>
+
+1.download the terraform in the windows and add the location in the env variables.
+2.download aws cli for windows as well as u can use git bash as well.
+3.create a user and give the administrator access
+4.create the access key and secret key.
+5.aws configure
+  region:-
+  access_key:-
+  secret_key:-
+
+OR IF YOU ARE USING THE EC2-SERVER ====>>>
+
+1.simply download the terraform.
+  sudo yum install terraform -y
+2.and assign role to the instance of administrative access.
+3.as well as you can download the aws cli and create the access key and secret key.
+  
+SIMPLY ====>>>
+On Windows → install Terraform + AWS CLI → create IAM user → use access key & secret key → aws configure
+
+On EC2 servers → install Terraform → attach an IAM Role → no access keys needed.
+
+=======================================================================================================================================================================
+
+NOTE:-
+
+When you apply tf init two files are created...
+
+1..terraform (folder)
+     Terraform stores downloaded providers and modules here so it can run your code.
+
+2..terraform.lock.hcl (file)
+     these file basically lock the infrastructure for the user who wants to access the resource first means the state lock id is generated to avoid multiple entries at  a time
+    
+======================================================================================================================================================================
+
+NOTE:-
+
+   Don't share these terraform.tfstate file to GitHub instead u can add these file into the .gitignore folder now u can push the terraform code into the github.
+
+=====================================================================================================================================================================
+
+BACKEND FILE:-
+
+terraform.tfstate file: -
+
+     Terraform stores the real information of the resources it created (like IDs, IPs, names) so it knows what already exists.
+
+=====================================================================================================================================================================
+
+1.interpolation:- 
+   extracting the values of existing terraform resource.
+
+2.terraform destroy --target <resource_name>
+   it is used to destroy ONLY specific resources, not the entire infrastructure.
+
+=====================================================================================================================================================================
+
+PROVIDER:-
+
+1.vim provider.tf
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+2.tf init
+3.tf plan
+4.tf apply
+
+=====================================================================================================================================================================
+
+CREATION OF KEY-PAIRS:-
+
+1.ssh-keygen
+  ls 
+  id_rsa id_rsa.pub
+
+
+2.vim key-pair.tf
+
+resource "aws_key_pair" "mykey" {
+  key_name   = "my-key"
+  public_key = file("~/.ssh/id_rsa.pub")
+}
+
+3.tf init
+4.tf plan
+5.tf apply
+6.tf destroy
+
+=====================================================================================================================================================================
+
+CREATION OF EC2-INSTANCE:-
+
+1.vim ec2.tf
+
+resource "aws_instance" "server" {
+  ami           = "ami-08d59269edddde222"
+  instance_type = "t3.micro"
+  count         = 2
+
+  root_block_device {
+    volume_size = 20
+    volume_type = "gp3"
+  }
+
+  tags   = {
+    Name = "server"
+  }
+}
+
+2.tf init 
+3.tf plan
+4.tf validate
+5.tf apply -auto-approve
+6.tf destroy
+
+=====================================================================================================================================================================
+
+CREATION OF SECURITY GROUP:-
+
+
+1.vim sg.tf
+
+resource "aws_security_group" "my_security_group" {
+  name        = "automate-sg"
+  description = "this will add a tf generated security group"
+  vpc_id      = aws_default_vpc.default.id
+
+  ingress {
+    from       = 22
+    to         = 22
+    protocol   = "tcp"
+    cidr_block = ["0.0.0.0/0"]
+  }
+  
+  ingress {
+    from 	= 80
+    to 		= 80
+    protocol 	= "tcp"
+    cidr_block  = ["0.0.0.0/0"]
+  }
+  
+  ingress {
+    from	= 443
+    to 	 	= 443
+    protocol    = "tcp"
+    cidr_block  = ["0.0.0.0/0"]
+  }
+   
+  egress {
+    from	= 0
+    to 		= 0
+    protocol    = -1
+    cidr_block  = ["0.0.0.0/0"]
+  }
+
+  tags   = { Name = "automate-sg" }
+}
+
+
+2.tf init 
+3.tf plan
+4.tf validate
+5.tf apply -auto-approve
+6.tf destroy
+
+=====================================================================================================================================================================
+
+META ARGUMENTS:- COUNT
+
+1.vim ec2.tf
+
+provider "aws" {
+  region = var.region
+}
+
+
+resource "aws_instance" "server" {
+  ami           = "ami-0ad21ae1d0696ad58"
+  instance_type = "t3.micro"
+  key_name      = "ubuntu"
+  user_data 	= file("install_nginx.sh")
+  count 	= 2
+
+  root_block_device {
+    volume_size = var.volume_size
+    volume_type = var.volume_type
+  }
+
+  tags = {
+   Name = "server"
+  }
+
+}
+
+
+3.vim install_nginx.sh
+
+#!/bin/bash
+sudo apt update -y
+sudo apt install nginx -y
+sudo systemctl enable nginx
+sudo systemctl start nginx
+sudo echo "<h1> Welcome to Terraform </h1>" > /var/www/html/index.html
+
+
+4.output.tf
+
+output "aws_instance_public_ip {
+  value = aws_instance.server[*].public_ip
+}
+
+output "aws_instance_public_dns" {
+  value = aws_instance.server[*].public_dns
+}
+
+output "aws_instance_private_ip" {
+  value = aws_instance.server[*].private_ip
+}
+
+3.tf validate
+5.tf plan
+6.tf apply -auto-approve
+7.tf destroy
+
+=======================================================================================================================================================================
+
+META ARGUMNETS:-FOR-EACH INSTANCE
+   
+     To create a multiple instances with different names instead of writing multiple blocks use for-each instance
+
+1.main.tf
+
+resource "aws_instance" "my_instance" {
+  for_each = tomap({
+    myserver-1 = "t3.micro",
+    myserver-2 = "t3.medium"
+  }) 
+
+  ami           = var.ami_id
+  instance_type = each.value
+  key_name      = aws_key_pair.mykey.key_name
+  user_data 	= file("install_nginx.sh")
+  
+  root_block_device {
+    volume_size = var.volume_size
+    volume_type = var.volume_type
+  }
+  
+  tags = {
+    Name = each.key
+  }
+}
+
+
+2.vim var.tf
+
+variable "volume_size" {
+  type 	      = number
+  default     = 15
+}
+
+variable "volume_type" {
+  type        = string
+  default     = "gp3"
+}
+
+variable "ami_id" {
+  type        = string
+  default     = "ami-0ad21ae1d0696ad58"
+}
+
+
+3.output.tf
+
+output "aws_instance_public_ip" {
+  value = [for instance in aws_instance.my_instance : instance.public_ip]
+}
+
+output "aws_instance_private_ip" {
+  value = [for instance in aws_instance.my_instance : instance.private_ip]
+}
+
+output "aws_instance_public_dns" {
+  value = [for instance in aws_instance.my_instance : instance.public_dns]
+}
+
+
+4.tf plan
+5.tf apply
+6.tf destroy
+
+=======================================================================================================================================================================
+
+META ARGUMNETS:-Implicit Dependency and Explicit Dependency
+
+Implicit Dependency
+  implicit basically means terraform should decide which resources are created first while
+
+
+resource "aws_security_group" "sg" {
+  name   = "my-security-group"
+  vpc_id = aws_vpc.my_vpc.id   # 👈 implicit dependency on VPC
+
+  ingress {
+    from_port = 80
+    to_port   = 80
+    protocol  = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+}
+
+resource "aws_instance" "my_instance" {
+  ami           = "abc-123456789"
+  instance_type = "t3.micro"
+  vpc_security_group_ids = [aws_security_group.sg.id]  # 👈 implicit dependency
+}
+
+----------------------------------------------------------------------------------------------
+
+Explicit Dependency
+  it depends totally on the user. User decides which resources are created first...
+
+
+resource "aws_instance" "my_instance" {
+  ami           = "abc-123456789"
+  instance_type = "t3.micro"
+  depends_on    = [aws_security_group.sg]
+  tags   = {
+    Name = "my-instance"
+  }
+}
+
+resource "aws_security_group" "sg" {
+  name        = "my-security-group"
+  description = "my-security-group"
+  vpc_id      = aws_vpc.my_vpc.id
+}
+
+=======================================================================================================================================================================
+
+CONDITIONAL EXPRESSIONS:-
+
+  A conditional expression in Terraform is a statement that checks a condition and returns one of two values based on whether the condition is true or false.
+
+syntax:- condition ? true_value : false_value
+
+
+1.vim main.tf
+
+resource "aws_instance" "my_instance" {
+  ami           = "ami-0ad21ae1d0696ad58"
+  instance_type = "t3.micro"
+  key_name      = "ubuntu"
+  user_data     = file("install_nginx.sh")
+
+  root_block_device {
+    volume_size = var.env == "prd" ? 20 : var.volume_size
+    volume_type = var.env == "dev" ? "gp2" : var.volume_type
+  }
+
+  tags = {
+    Name = "my-instance"
+  }
+}
+
+
+2.vim var.tf
+
+variable "volume_size" {
+  type 	      = number
+  default     = 15
+}
+
+variable "env" {
+  type    = string
+  default = "prd"
+}
+
+variable "volume_type" {
+  type        = string
+  default     = "gp3"
+}
+
+
+3.tf plan
+4.tf apply
+5.tf destroy
+
+=======================================================================================================================================================================
+#######################################################################################################################################################################
+=======================================================================================================================================================================
+
+TERRAFORM STATE-MANAGEMENT AND BACKENDS:-(terraform.tfstate)
+
+terraform state:-
+    A file that stores the current infrastructure information, used to track resources and calculate changes.
+
+terraform backend:-
+    Defines where Terraform state is stored (local, S3, Terraform Cloud, etc.) and how it is managed (locking, encryption, sharing).
+
+********************************************************************************************
+
+SECURE STATE-MANAGEMENT:-(remote backend)
+
+Terraform stores all resource information in a file called terraform.tfstate file
+
+This file contains sensitive data like:-
+1.Passwords
+2.Access keys
+3.Private IPs
+4.Security group details
+
+{ Note:- don't share these terraform.tfstate file to GitHub }
+
+------------------------------------------------------------------------------------
+
+SETUP THE TERRAFORM BACKEND ON S3:-
+
+1.create s3 bucket and dynamodb table
+
+2.vim ec2.tf 
+
+resource "aws_instance" "ec2" {
+    ami           = "ami-08d59269edddde222"
+    instance_type = "t3.micro"
+    key_name      = "ubuntu"
+
+    root_block_device {
+      volume_size = 20
+      volume_type = "gp3"
+    }
+
+    lifecycle {
+      create_before_destroy = true 
+    }
+
+    tags     = {
+        Name = "ec2-instance"
+    }
+}
+
+
+3.vim provider.tf
+
+provider "aws" {
+    region = "ap-southeast-1"
+    profile = "configs"
+}
+
+terraform {
+  backend "s3" {
+    bucket = "myamazon-s3-bucket-7576969694"
+    key    = "terraform.tfstate"
+    region = "ap-southeast-1"
+    dynamodb_table = "cbz"
+    profile = "configs"
+    shared_credentials_files = [ "/root/.aws/credentials" ]
+  }
+
+}
+
+4.tf init
+5.tf apply --auto-approve
+
+AFTER STORING THE TERRAFORM.TFSTATE FILE ON S3 WE DELETE THE TERRAFORM.TFSTATE FROM LOCAL AND TRY TO ACCESS RESOURCE
+
+5.rm -rf terraform.tfstate terraform.tfstate.backup
+
+6.terraform state list
+  aws_instance.ec2
+
+NOTE:-
+1.we can delete the terraform.tfstate file as well as the backup file anytime from the local because...
+2.we add the file into the s3-bucket as a backend.
+3.so we can retrive these file anytime as a backup whenever our file is deleted.
+4.after also delete the terraform state file from local we can also access the terraform resources
+
+-------------------------------------------------------------------------------------
+
+NOTE:-
+
+1.so whenever the user create the resource the state lock should be apply and only user can create the resource until the resource should be complete.
+2.if you try to create resource from another terminal u get error because the user have to complete the task first.
+3.and its a state lock error if the users work complete u can create the resource and if not u can not create the resource.
+
+CONCEPT:-
+
+1.so basically concept is your state lock id should be generated in the dyanamodb table so if the id is present only the user can create the resource if the id is deleted another user can create the resource.
+2.means if try from the another terminal u can create the resource because the lock is deleted for the user.
+3.if u access from another terminal the state lock once again create in the dynamodb for that user that want to create the resource.
+
+=======================================================================================================================================================================
+#######################################################################################################################################################################
+=======================================================================================================================================================================
+
+TERRAFORM WORKSPACES:- 
+
+   A workspace is an isolated environment with a separate state file within the same Terraform configuration.
+
+ENVIRONMENTS LIKE:-
+1.default → production
+2.dev → development
+3.qa → testing
+
+Each workspace keeps its own state file, so resources don’t clash.
+
+COMMANDS:-
+terraform workspace new dev --------> To create a dev workspace
+terraform workspace list -----------> to list the workspace
+terraform workspace show -----------> to show the workspace
+terraform workspace select dev -----> to select the dev workspace
+terraform workspace delete dev -----> to delete the workspace
+
+
+WORKING:-
+
+tfstate               tfstate                tfstate
+  |                     |                      |
+  |                     |                      |
+workspace-dev       workspace-test        workspace-prod
+  |                                             |
+   -----------------{tf_config} ----------------
+
+
+PRACTICAL:-
+
+ON DEFAULT_WORKSPACE:-
+
+1.vim main.tf
+
+provider "aws" {
+  region  = "ap-south-1"
+  profile = "configs"
+}
+
+resource "random_id" "rand_id" {
+  byte_length = 8
+}
+
+resource "aws_s3_bucket" "demo-bucket" {
+  bucket = "demo-bucket-${terraform.workspace}-${random_id.rand_id.hex}"
+}
+
+
+2.tf init
+3.tf apply --auto-approve
+
+{ check on the s3, bucket is created by default workspace ----> demo-bucket-default-a1b2c3d4e5f6g7h8 }
+
+--------------------------------------------------------------------------
+
+ON WORKSPACE_DEV:-
+
+1.terraform workspace new dev
+2.terraform workspace show
+
+3.tf init
+4.tf apply --auto-approve
+
+5.check it on the s3
+  1.demo-bucket-dev-98ff12ca4433aabb
+  2.demo-bucket-default-a1b2c3d4e5f6g7h8
+
+=======================================================================================================================================================================
+#######################################################################################################################################################################
+=======================================================================================================================================================================
+
+TERRAFORM MODULES:-
+
+Terraform modules are reusable components that package multiple Terraform resources together. They help maintain clean code, avoid repetition, and standardize infrastructure. A module contains main.tf, variables.tf, and outputs.tf. The root module calls child modules using the module block.
+
+1.A Terraform module is like a reusable folder of Terraform code.
+2.Instead of writing the same resources again and again, you create a module and reuse it anywhere
+
+⭐ WHY MODULES ARE USED:-
+
+✔ 1. Reusability
+	Create once → use multiple times
+	Example: same VPC structure for dev, qa, prod.
+
+✔ 2. Organization
+	Keeps your code clean and modular.
+
+✔ 3. Avoid Repetition
+       No copy-paste. Just call the module.
+
+✔ 4. Better collaboration
+	Teams maintain separate modules (VPC, EC2, RDS, Security Groups).
+
+
+STRUCTURE:-
+
+project-folder/
+│
+├── main.tf
+│
+└── modules/
+    └── ec2/
+        ├── main.tf
+        ├── variables.tf
+        └── outputs.tf
+
+------------------------------------------------------------
+
+EXAMPLE:- BASIC-CREATION OF EC2-MODULE
+
+
+mkdir -p modules/ec2
+
+1. vim modules/ec2/main.tf
+
+resource "aws_instance" "server" {
+  ami           = var.ami
+  instance_type = var.instance_type
+}
+
+2.vim modules/ec2/variables.tf
+
+variable "ami" {}
+variable "instance_type" {}
+
+3.vim modules/ec2/outputs.tf
+
+output "instance_id" {
+  value = aws_instance.server.id
+}
+
+4.vim main.tf
+
+module "my_ec2" {
+  source         = "./modules/ec2"
+  ami            = "ami-123456"
+  instance_type  = "t2.micro"
+}
+
+5.vim outputs.tf
+
+output "my_ec2_id" {
+  value = module.my_ec2.instance_id
+}
+
+5.tf init
+6.tf plan
+7.tf apply
+8.tf destroy
+
+------------------------------------------------------------------------------------------------------
+
+MODULE-CREATION:- (VPC & EC-2)
+	
+  A Terraform module is a reusable block of configuration that groups related resources together.
+It helps keep your code clean, organized, and easy to reuse across multiple environment.
+
+STRUCTURE:-
+
+project-folder/
+│
+├── main.tf
+│
+└── modules/
+    ├── vpc/
+    │   ├── main.tf
+    │   ├── variables.tf
+    │   └── outputs.tf
+    │
+    └── ec2/
+        ├── main.tf
+        ├── variables.tf
+        ├── outputs.tf
+        ├── bastion.sh
+        └── private.sh
+
+
+1.vim /modules/vpc/main.tf
+
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "5.54.1"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.region
+}
+
+resource "aws_vpc" "my_vpc" {
+  cidr_block = var.vpc_cidr
+  tags = { Name = "my-vpc" }
+}
+
+resource "aws_subnet" "public_subnet" {
+  vpc_id                  = aws_vpc.my_vpc.id
+  cidr_block              = var.public_subnet_cidr
+  map_public_ip_on_launch = true
+  availability_zone       = var.public_az
+  tags = { Name = "public-subnet" }
+}
+
+resource "aws_subnet" "private_subnet" {
+  vpc_id            = aws_vpc.my_vpc.id
+  cidr_block        = var.private_subnet_cidr
+  availability_zone = var.private_az
+  tags = { Name = "private-subnet" } 
+}
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.my_vpc.id
+  tags   = { Name = "internet-gateway" }
+}
+
+resource "aws_eip" "nat_eip" {
+  domain = "vpc"
+}
+
+resource "aws_nat_gateway" "nat_gw" {
+  allocation_id = aws_eip.nat_eip.id
+  subnet_id     = aws_subnet.public_subnet.id
+  tags = { Name = "nat-gateway" }
+}
+
+resource "aws_route_table" "public_rt" {
+  vpc_id = aws_vpc.my_vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = { Name = "public-rt" }
+}
+
+resource "aws_route_table_association" "public_rt_assoc" {
+  subnet_id      = aws_subnet.public_subnet.id
+  route_table_id = aws_route_table.public_rt.id
+}
+
+resource "aws_route_table" "private_rt" {
+  vpc_id = aws_vpc.my_vpc.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.nat_gw.id
+  }
+
+  tags = { Name = "private-rt" }
+}
+
+resource "aws_route_table_association" "private_rt_assoc" {
+  subnet_id      = aws_subnet.private_subnet.id
+  route_table_id = aws_route_table.private_rt.id
+}
+
+
+2. vim modules/vpc/variables.tf
+
+variable "region" {}
+variable "vpc_cidr" {}
+variable "public_subnet_cidr" {}
+variable "private_subnet_cidr" {}
+variable "public_az" {}
+variable "private_az" {}
+
+
+3. vim modules/vpc/outputs.tf
+
+output "vpc_id" {
+  value = aws_vpc.my_vpc.id
+}
+output "public_subnet_id" {
+  value = aws_subnet.public_subnet.id
+}
+output "private_subnet_id" {
+  value = aws_subnet.private_subnet.id
+}
+
+
+4.vim modules/ec2/bastion.sh
+
+#!/bin/bash
+sudo yum install httpd -y
+sudo systemctl start httpd
+sudo systemctl enable httpd
+echo "Welcome to Bastion Host" | sudo tee /var/www/html/index.html
+
+5.vim modules/ec2/private.sh
+
+#!/bin/bash
+sudo yum install nginx -y
+sudo systemctl start nginx
+sudo systemctl enable nginx
+echo "Welcome to Private Server (Nginx)" | sudo tee /usr/share/nginx/html/index.html
+
+
+4. vim modules/ec2/main.tf
+
+resource "aws_security_group" "bastion_sg" {
+  name        = "bastion-sg"
+  description = "Allow SSH, HTTP, HTTPS"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = { Name = "bastion-sg" }
+}
+
+resource "aws_instance" "bastion" {
+  ami                         = var.ami
+  instance_type               = var.instance_type
+  subnet_id                   = var.public_subnet_id
+  vpc_security_group_ids      = [aws_security_group.bastion_sg.id]
+  associate_public_ip_address = true
+  user_data                   = file("${path.module}/bastion.sh")
+
+  tags = { Name = "bastion" }
+}
+
+resource "aws_instance" "private_server" {
+  ami                    = var.ami
+  instance_type          = var.instance_type
+  subnet_id              = var.private_subnet_id
+  vpc_security_group_ids = [aws_security_group.bastion_sg.id]
+  user_data              = file("${path.module}/private.sh")
+
+  tags = { Name = "private-server" }
+}
+
+output "bastion_public_ip" {
+  value = aws_instance.bastion.public_ip
+}
+output "private_server_id" {
+  value = aws_instance.private_server.id
+}
+
+
+5.vim modules/ec2/variables.tf
+
+variable "ami" {}
+variable "instance_type" {}
+variable "vpc_id" {}
+variable "public_subnet_id" {}
+variable "private_subnet_id" {}
+
+
+6.vim modules/ec2/outputs.tf
+
+output "bastion_public_ip" {
+  value = aws_instance.bastion.public_ip
+}
+output "private_server_id" {
+  value = aws_instance.private_server.id
+}
+
+
+7.vim main.tf
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+module "vpc" {
+  source              = "./modules/vpc"
+  region              = "ap-south-1"
+  vpc_cidr            = "10.0.0.0/16"
+  public_subnet_cidr  = "10.0.1.0/24"
+  private_subnet_cidr = "10.0.2.0/24"
+  public_az           = "ap-south-1a"
+  private_az          = "ap-south-1b"
+}
+
+module "ec2" {
+  source            = "./modules/ec2"
+  ami               = "ami-0f58b397bc5c1f2e8"
+  instance_type     = "t2.micro"
+  vpc_id            = module.vpc.vpc_id
+  public_subnet_id  = module.vpc.public_subnet_id
+  private_subnet_id = module.vpc.private_subnet_id
+}
+
+output "bastion_public_ip" {
+  value = module.ec2.bastion_public_ip
+}
+
+
+8.terraform init
+9.terraform plan
+10.terraform apply --auto-approve
+11.terraform destroy
+
+=======================================================================================================================================================================
+
+TERRAFORM LIFECYCLE BLOCK:-
+
+"The lifecycle block in Terraform controls how resources are created, updated, or destroyed. It can prevent accidental deletion, ensure zero downtime by creating before destroying, or ignore specific changes so Terraform doesn’t try to fix them."
+
+1.create_before_destroy
+2.prevent_destroy
+3.ignore_changes
+
+
+CREATE_BEFORE_DESTROY:-
+  
+1.Terraform will first create the new resource, then destroy the old one.
+2.Used to avoid downtime.
+3.Useful when changing something that causes resource replacement.
+
+1.vim main.tf
+
+resource "aws_instance" "web" {
+  ami           = "ami-08d59269edddde222"
+  instance_type = "t3.micro"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+
+2.tf init
+3.tf apply
+
+--------------------------------------------------------------------------------------
+
+2.PREVENT_DESTROY:-
+
+1.Stops Terraform from destroying the resource even if configuration says to remove it.
+2.Use when resource is critical.(ex: production DB, IAM roles, S3 buckets)
+3.Terraform will throw an error if destroy is attempted.
+
+1.vim main.tf
+
+resource "aws_s3_bucket" "my_bucket" {
+  bucket = "important-prod-bucket"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+
+2.tf init
+3.tf apply
+
+--------------------------------------------------------------------------------------
+
+3.IGNORE_CHANGES:-
+
+1.Tells Terraform to ignore changes in some attributes.
+2.Used when values change automatically or outside Terraform.
+3.Terraform will not try to fix / update these fields even if they drift.
+
+1.vim main.tf
+
+resource "aws_autoscaling_group" "asg" {
+
+  desired_capacity = 2
+
+  lifecycle {
+    ignore_changes = [
+      desired_capacity,
+      tags
+    ]
+  }
+}
+
+
+2.tf init
+3.tf apply
+
+=======================================================================================================================================================================
+
+TERRAFORM PRE & POST CONDITIONS VALIDATIONS:-
+
+    Terraform conditions allow you to validate values before creation (precondition) and after creation (postcondition).
+
+They work inside:-
+1.resources
+2.variables
+3.outputs
+4.modules
+
+1.vim main.tf
+
+resource "aws_ebs_volume" "disk" {
+  size = var.disk_size
+
+  lifecycle {
+    precondition {
+      condition     = var.disk_size >= 20
+      error_message = "Disk size must be at least 20 GB."
+    }
+
+    postcondition {
+      condition     = self.size > 0
+      error_message = "Volume was not created properly!"
+    }
+  }
+}
+
+
+2.tf init
+3.tf apply
+
+
+✅ Precondition:
+It checks the input before creating the resource.
+In this example, Terraform will only create the EBS disk if var.disk_size >= 20; otherwise it stops with an error.
+
+✅ Postcondition:
+It checks the resource after creation.
+Here, Terraform verifies the final EBS volume size is valid (self.size > 0), ensuring AWS created the disk properly.
+
+
+“Preconditions validate user input before Terraform creates a resource.
+Postconditions validate the resource’s final state after creation.
+In the EBS example, Terraform ensures the disk size is at least 20 GB before creation, and ensures the final AWS-created disk has a valid size after creation."
+
+=======================================================================================================================================================================
+
+TERRAFORM STATE MODIFICATION:-
+
+"Terraform state modification means manually fixing or updating the Terraform state file so it matches real resources. We use commands like state rm, state mv, and import to rename, remove, or import resources in state without changing actual cloud resources."
+
+
+COMMANDS:-
+
+1.terraform state list  -----------------> Shows all resources tracked in state.
+2.terraform state show <resource> -------> Displays attributes of a resource stored in state.
+3.terraform state rm <resource> ---------> Removes a resource from state only (does NOT delete from AWS).
+4.terraform state mv <old> <new> --------> changing the old resource with the new resource.
+5.terraform import aws_s3_bucket.mybucket bucket-name -----> only imports it into the state.
+6.terraform state pull ------------------> pull the current state
+7.terraform state push <state_file> -----> push local state file to remote backend.
+
+
+1.vim main.tf
+
+resource "aws_instance" "old" {
+  ami           = "ami-67487577668jfh"
+  instance_type = "t2.micro"
+  tags   = {
+    Name = "old" 
+  }
+}
+
+2.terraform init
+3.terraform apply
+4.terraform state list
+  aws_instance.old
+
+
+IF WE WANT TO CHANGE ONLY THE NAME FROM "OLD" TO "NEW" OF A RESOURCE ====>>>
+
+5.terraform state mv aws_instance.old aws_instance.new
+6.terraform state list
+  aws_instance.new
+
+
+TO CHECK THE INFO OF A SPECIFIC RESOURCE ===>>>
+
+7.terraform state show aws_instance.new
+
+=======================================================================================================================================================================
+
+TERRAFORM IMPORT:-
+   
+    terraform import is a command in terraform that allows you to import existing infrastructure resources into your terraform state.
+
+USE-CASE:-
+1.assuming you have already created an ec2 instance.
+2.create a resource block in tf config (initially you can keep it empty)
+3.use terraform import command -----------> terraform import aws_instance.main ec2_id 
+4.terraform show to inspect the imported resource.
+5.update the resource block accordingly.
+
+
+PRACTICAL:-
+
+1.create a manually bucket in the s3-bucket ------> my-s3-bucket
+
+2.vim main.tf
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_s3_bucket" "main" {}
+
+
+3.tf init
+
+4.terraform import aws_s3_bucket.main my-s3-bucket ----------> add existing bucket name(my-s3-bucket)
+
+5.terraform state list
+  aws_s3_bucket.main
+6.terraform state show aws_s3_bucket.main
+
+Note:-
+1.terraform import does NOT update main.tf
+2.It only updates terraform.tfstate
+3.To manage fully, you must manually add attributes to main.tf
+4.terraform plan may show changes until config matches state
+
+=======================================================================================================================================================================
+
+TERRAFORM CLOUD:- (AWS & GITHUB)
+
+   terraform cloud is a managed service provided by hashicorp that facillates collaboration on terraform configurations.
+
+provides features like:-
+1.remote state management
+2.version control system interation
+3.automated run, and 
+4.secure variable management
+
+CREATE AND SETUP TERRAFORM REPOSITORY:-
+
+1.create account on "app.terraform.io"
+2.create a organization and workspace (version-control)
+2.link account to GitHub/GitLab/bitbucket
+3.create a repository in github
+4.link these repo into the terraform repo ----> click on version-control ---> GitHub ----> (GitHub.com) -----> authorize -----> choose a repo (created in GitHub)
+5.git clone {repo_url}
+6.create a main.tf file
+7.push it into the GitHub it automatically runs in the terraform repository.
+8.but... u have to create the access & secret key in aws and add in the variables section in terraform repo -------> add-variable -------> select environmental-variable -------> key -- value ----> select sensitive -------> add variable.
+9.then u can push on GitHub it automatically run in terraform repo & create resource in aws.
+
+
+=======================================================================================================================================================================
+
+CREATION OF S3-BUCKET AND UPLOAD DATA:-
+
+1.echo "Hello S3" > file.txt
+
+2.s3bucket.tf
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_s3_bucket" "my_bucket" {
+  bucket = "my-s3-bucket" 
+}
+
+## UPLOAD FILE TO S3-BUCKET ##
+
+resource "aws_s3_object" "file_upload" {
+  bucket = aws_s3_bucket.my_bucket.bucket
+  source = "./file.txt"
+  key    = "file.txt"
+  acl    = "private"
+}
+
+
+3.tf init
+4.tf plan
+5.tf apply -auto-approve
+
+Note:- key:- file name inside the s3 bucket
+       source:- local file path
+       acl:- access control list (permission)
+
+=======================================================================================================================================================================
+
+RANDOM PROVIDER:-
+
+1.echo "hello_cloudblitz" > file.txt
+
+1.vim random.tf
+
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "5.54.1"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "3.6.2"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "random_id" "rand_id" {
+  byte_length = 8
+}
+
+resource "aws_s3_bucket" "my_bucket" {
+  bucket = "my-s3-bucket-${random_id.rand_id.hex}"
+}
+
+resource "aws_s3_object" "file_upload" {
+  bucket = aws_s3_bucket.my_bucket.bucket
+  key    = "file.txt"
+  source = "./file.txt"
+  acl    = "private"
+}
+
+output "randomid" {
+  value = random_id.rand_id.hex
+}
+ 
+
+
+2.tf init
+3.tf plan
+4.tf apply --auto-approve
+
+======================================================================================================================================================================
+
+REMOTE STATE MANAGEMENT:-
+
+1.tf-backend.tf
+
+terraform {
+  backend "s3" {
+    bucket = "my-s3-bucket"
+    key    = "backend.tfstate"
+    region = "ap-south-1"
+  }
+}
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_instance" "myserver" {
+  ami           = ""
+  instance_type = "t2.micro"
+  tags   = {
+    Name = "myserver"
+  }
+}
+
+
+2.tf init
+3.tf plan
+4.tf apply --auto-approve
+5.tf destroy
+
+note:- key:- a file name for tfstatefile that should store in s3 bucket
+
+======================================================================================================================================================================
+
+STATIC WEBSITE PROJECT USING S3:-
+
+1.echo "hello" > index.html
+2.create styles.css file 
+
+3.vim project.tf
+
+provider "aws" {
+  region  = "ap-south-1"
+  profile = "configs"
+}
+
+# -----------------------
+# S3 BUCKET CREATION
+# -----------------------
+
+resource "aws_s3_bucket" "mywebapp_bucket" {
+  bucket = "mywebapp-bucket-123-mayur"   # must be unique globally
+}
+
+# -----------------------
+# UPLOAD OBJECTS TO S3 BUCKET
+# -----------------------
+
+resource "aws_s3_object" "index_html" {
+  bucket       = aws_s3_bucket.mywebapp_bucket.bucket
+  source       = "./index.html"
+  key          = "index.html"
+  content_type = "text/html"
+}
+
+resource "aws_s3_object" "styles_css" {
+  bucket       = aws_s3_bucket.mywebapp_bucket.bucket
+  source       = "./styles.css"
+  key          = "styles.css"
+  content_type = "text/css"
+}
+
+# -----------------------
+# ALLOW PUBLIC ACCESS SETTINGS
+# -----------------------
+
+resource "aws_s3_bucket_public_access_block" "public_access" {
+  bucket = aws_s3_bucket.mywebapp_bucket.id
+
+  block_public_acls       = false
+  block_public_policy     = false
+  restrict_public_buckets = false
+  ignore_public_acls      = false
+}
+
+# -----------------------
+# POLICY TO ALLOW PUBLIC READ
+# -----------------------
+
+resource "aws_s3_bucket_policy" "public_policy" {
+  bucket = aws_s3_bucket.mywebapp_bucket.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "PublicReadGetObject"
+      Effect    = "Allow"
+      Principal = "*"
+      Action    = "s3:GetObject"
+      Resource  = "${aws_s3_bucket.mywebapp_bucket.arn}/*"
+    }]
+  })
+}
+
+# -----------------------
+# ENABLE STATIC WEBSITE HOSTING
+# -----------------------
+
+resource "aws_s3_bucket_website_configuration" "website" {
+  bucket = aws_s3_bucket.mywebapp_bucket.id
+
+  index_document {
+    suffix = "index.html"
+  }
+
+  error_document {
+    key = "error.html"
+  }
+}
+
+output "static_web_url" {
+  value = aws_s3_bucket_website_configuration.website.website_endpoint
+}
+
+
+4.tf init
+5.tf plan
+6.tf apply --auto-approve
+   { copy the url -----> paste it on the web }
+7.tf destroy
+
+SUMMARY ====>>>
+1.create a s3 bucket
+2.upload objects into the bucket (index.html)
+3.allow public access on
+4.policy to allow public read
+5.enable static website hosting
+
+=======================================================================================================================================================================
+
+CREATION OF FULL VPC:-
+
+1.vim vpc.tf
+
+provider "aws" {
+  region  = "ap-south-1"
+  profile = "configs"
+}
+
+# -------------------------------
+# 1. VPC
+# -------------------------------
+
+resource "aws_vpc" "my_vpc" {
+  cidr_block = "10.0.0.0/16"
+  tags = { Name = "my-vpc" }
+}
+
+# -------------------------------
+# 2. PUBLIC SUBNET (Bastion)
+# -------------------------------
+
+resource "aws_subnet" "public_subnet" {
+  vpc_id                  = aws_vpc.my_vpc.id
+  cidr_block              = "10.0.1.0/24"
+  map_public_ip_on_launch = true
+  availability_zone       = "ap-south-1a"
+
+  tags = { Name = "public-subnet" }
+}
+
+# -------------------------------
+# 3. PRIVATE SUBNET (Webserver)
+# -------------------------------
+
+resource "aws_subnet" "private_subnet" {
+  vpc_id            = aws_vpc.my_vpc.id
+  cidr_block        = "10.0.2.0/24"
+  availability_zone = "ap-south-1b"
+
+  tags = { Name = "private-subnet" }
+}
+
+# -------------------------------
+# 4. INTERNET GATEWAY
+# -------------------------------
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.my_vpc.id
+  tags   = { Name = "internet-gateway" }
+}
+
+# -------------------------------
+# 5. NAT GATEWAY (MUST BE IN PUBLIC SUBNET)
+# -------------------------------
+
+resource "aws_eip" "nat_eip" {
+  domain = "vpc"
+}
+
+resource "aws_nat_gateway" "nat_gw" {
+  allocation_id = aws_eip.nat_eip.id
+  subnet_id     = aws_subnet.public_subnet.id
+  tags = { Name = "nat-gateway" }
+}
+
+# -------------------------------
+# 6. ROUTE TABLES
+# -------------------------------
+
+resource "aws_route_table" "public_rt" {
+  vpc_id = aws_vpc.my_vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = { Name = "public-rt" }
+}
+
+resource "aws_route_table_association" "public_rt_assoc" {
+  subnet_id      = aws_subnet.public_subnet.id
+  route_table_id = aws_route_table.public_rt.id
+}
+
+resource "aws_route_table" "private_rt" {
+  vpc_id = aws_vpc.my_vpc.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.nat_gw.id
+  }
+
+  tags = { Name = "private-rt" }
+}
+
+resource "aws_route_table_association" "private_rt_assoc" {
+  subnet_id      = aws_subnet.private_subnet.id
+  route_table_id = aws_route_table.private_rt.id
+}
+
+# -------------------------------
+# 7. SECURITY GROUP FOR BASTION
+# -------------------------------
+
+resource "aws_security_group" "bastion_sg" {
+  name        = "bastion-sg"
+  description = "Allow SSH, HTTP, HTTPS"
+  vpc_id      = aws_vpc.my_vpc.id
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = { Name = "bastion-sg" }
+}
+
+# -------------------------------
+# 8. SECURITY GROUP FOR PRIVATE SERVER
+# -------------------------------
+
+resource "aws_security_group" "private_sg" {
+  name        = "private-server-sg"
+  description = "Allow traffic only from Bastion inside VPC"
+  vpc_id      = aws_vpc.my_vpc.id
+
+  ingress {
+    description      = "SSH from Bastion"
+    from_port        = 22
+    to_port          = 22
+    protocol         = "tcp"
+    security_groups  = [aws_security_group.bastion_sg.id]
+  }
+
+  ingress {
+    description = "HTTP inside VPC"
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = { Name = "private-sg" }
+}
+
+# -------------------------------
+# 9. BASTION HOST (PUBLIC-EC2)
+# -------------------------------
+
+resource "aws_instance" "bastion" {
+  ami                    = "ami-0f58b397bc5c1f2e8"  # Amazon Linux 2023
+  instance_type          = "t2.micro"
+  subnet_id              = aws_subnet.public_subnet.id
+  vpc_security_group_ids = [aws_security_group.bastion_sg.id]
+  associate_public_ip_address = true
+
+  user_data = <<EOF
+#!/bin/bash
+sudo yum install httpd -y
+sudo systemctl start httpd
+sudo systemctl enable httpd
+sudo echo "welcome to bastion-host" > /var/www/html/index.html
+EOF
+
+  tags = { Name = "bastion" }
+}
+
+# -------------------------------
+# 10. PRIVATE SERVER (NGINX)
+# -------------------------------
+
+resource "aws_instance" "private_server" {
+  ami                    = "ami-0f58b397bc5c1f2e8"
+  instance_type          = "t2.micro"
+  subnet_id              = aws_subnet.private_subnet.id
+  vpc_security_group_ids = [aws_security_group.private_sg.id]
+
+  user_data = <<EOF
+#!/bin/bash
+sudo yum install nginx -y
+sudo systemctl start nginx
+sudo systemctl enable nginx
+sudo echo "welcome to nginx private server" > /usr/share/nginx/html/index.html
+EOF
+
+  tags = { Name = "private-server" }
+}
+
+# -------------------------------
+# 11. OUTPUT
+# -------------------------------
+
+output "bastion_public_ip" {
+  value = aws_instance.bastion.public_ip
+}
+
+
+ 
+2.tf init
+3.tf plan
+4.tf apply --auto-approve
+5.tf destroy
+
+=======================================================================================================================================================================
+
+DATA SOURCE BLOCK IN TERRAFORM:-
+
+It allows you to fetch and use information from...
+ 1.external sources or 
+ 2.existing resources within your cloud infrastructure.
+
+useful for obtaining dynamic data that you need for your configurations.
+
+
+1.vim data-source.tf
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+  owners      = ["099720109477"] # Canonical
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+}
+
+resource "aws_instance" "myserver" {
+  ami           = data.aws_ami.name.id
+  instance_type = "t3.micro"
+  tags   = { 
+    Name = "myserver" 
+  }
+}
+
+2.vim output.tf
+
+output "aws_ami" {
+  value = data.aws_ami.name.id
+}
+
+2.tf init
+3.tf plan
+4.tf apply --auto-approve
+5.tf destroy
+
+=======================================================================================================================================================================
+
+ALL DATA SOURCES IN A SINGLE FILE:-
+
+1.vim main.tf
+
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "5.54.1"
+    }
+  }
+}
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+########################################
+# 1️⃣ ACCOUNT DETAILS (aws_caller_identity)
+########################################
+
+data "aws_caller_identity" "current" {}
+
+output "account_id" {
+  value = data.aws_caller_identity.current.account_id
+}
+
+output "caller_arn" {
+  value = data.aws_caller_identity.current.arn
+}
+
+output "caller_user_id" {
+  value = data.aws_caller_identity.current.user_id
+}
+
+########################################
+# 2️⃣ CURRENT REGION (aws_region)
+########################################
+
+data "aws_region" "current" {}
+
+output "current_region" {
+  value = data.aws_region.current.name
+}
+
+########################################
+# 3️⃣ AVAILABILITY ZONES (aws_availability_zones)
+########################################
+
+data "aws_availability_zones" "available" {}
+
+output "availability_zones" {
+  value = data.aws_availability_zones.available.names
+}
+
+########################################
+# 4️⃣ LATEST AMAZON LINUX 2023 AMI (aws_ami)
+########################################
+
+data "aws_ami" "amazon_linux" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*-x86_64"]
+  }
+}
+
+output "latest_amazon_linux_ami" {
+  value = data.aws_ami.amazon_linux.id
+}
+
+########################################
+# 5️⃣ DEFAULT VPC (aws_vpc)
+########################################
+
+data "aws_vpc" "default" {
+  default = true
+}
+
+output "default_vpc_id" {
+  value = data.aws_vpc.default.id
+}
+
+########################################
+# 6️⃣ ALL SUBNETS IN DEFAULT VPC (aws_subnets)
+########################################
+
+data "aws_subnets" "default_subnets" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
+}
+
+output "default_vpc_subnet_ids" {
+  value = data.aws_subnets.default_subnets.ids
+}
+
+########################################
+# 7️⃣ FIRST SUBNET DETAILS (aws_subnet)
+########################################
+
+data "aws_subnet" "first_subnet" {
+  id = data.aws_subnets.default_subnets.ids[0]
+}
+
+output "first_subnet_az" {
+  value = data.aws_subnet.first_subnet.availability_zone
+}
+
+########################################
+# 8️⃣ SECURITY GROUP BY NAME (aws_security_group)
+########################################
+
+data "aws_security_group" "default_sg" {
+  filter {
+    name   = "group-name"
+    values = ["default"]
+  }
+}
+
+output "default_security_group_id" {
+  value = data.aws_security_group.default_sg.id
+}
+
+########################################
+# 9️⃣ ALL SECURITY GROUPS IN VPC (aws_security_groups)
+########################################
+
+data "aws_security_groups" "all_sg" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
+}
+
+output "all_sg_ids" {
+  value = data.aws_security_groups.all_sg.ids
+}
+
+########################################
+# 🔟 IAM USER (aws_iam_user)
+########################################
+
+data "aws_iam_user" "my_user" {
+  user_name = "mayur"
+}
+
+output "iam_user_arn" {
+  value = data.aws_iam_user.my_user.arn
+}
+
+########################################
+# 1️⃣1️⃣ IAM ROLE (aws_iam_role)
+########################################
+
+data "aws_iam_role" "my_role" {
+  name = "EC2AccessRole"
+}
+
+output "iam_role_arn" {
+  value = data.aws_iam_role.my_role.arn
+}
+
+########################################
+# 1️⃣2️⃣ DEFAULT ROUTE TABLE (aws_route_table)
+########################################
+
+data "aws_route_table" "default_rt" {
+  route_table_id = data.aws_vpc.default.main_route_table_id
+}
+
+output "default_route_table_id" {
+  value = data.aws_route_table.default_rt.id
+}
+
+########################################
+# 1️⃣3️⃣ S3 BUCKET (aws_s3_bucket)
+########################################
+
+data "aws_s3_bucket" "example_bucket" {
+  bucket = "my-example-bucket"
+}
+
+output "s3_bucket_arn" {
+  value = data.aws_s3_bucket.example_bucket.arn
+}
+
+########################################
+# 1️⃣4️⃣ DYNAMODB TABLE (aws_dynamodb_table)
+########################################
+
+data "aws_dynamodb_table" "example_table" {
+  name = "my-example-table"
+}
+
+output "dynamodb_hash_key" {
+  value = data.aws_dynamodb_table.example_table.hash_key
+}
+
+########################################
+# 1️⃣5️⃣ EXISTING EIP (aws_eip)
+########################################
+
+data "aws_eip" "existing" {
+  public_ip = "13.233.123.90"
+}
+
+output "eip_id" {
+  value = data.aws_eip.existing.id
+}
+
+=======================================================================================================================================================================
+
+TERRAFORM VARIABLES:-
+
+1.vim main.tf
+
+provider "aws" {
+  region = "ap-south-1"
+}
+
+resource "aws_instance" "myserver" {
+  ami 		= "ami-0f5f5aeb5e1cd5c5a"
+  instance_type = var.instance_type
+  
+  root_block_device { 
+    delete_on_termination = true
+    volume_size		  = var.ec2_config.v_size
+    volume_type		  = var.ec2_config.v_type
+  }
+
+  tags   = {
+    Name = "myserver" 
+  }
+}
+
+
+
+2.vim variable.tf
+
+variable "instance_type" {
+  description = "what type of instance you want to create"
+  type 	      = string
+  default     = "t2.micro"
+  validation {
+    condition = var.instance_type =="t2.micro" || var.instance_type =="t3.micro"
+    error_message = "only the t2.micro and t3.micro allow"
+  }
+}
+
+variable "ec2_config" {
+  type = object({
+    v_size = number
+    v_type = string
+  })
+  default  = {
+    v_size = 20
+    v_type = "gp2"
+  }
+}
+
+
+3.tf init
+4.tf plan
+5.tf apply
+
+=======================================================================================================================================================================
+
+

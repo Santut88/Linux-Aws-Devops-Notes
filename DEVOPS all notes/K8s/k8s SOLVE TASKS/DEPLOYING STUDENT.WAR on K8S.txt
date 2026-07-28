@@ -1,0 +1,82 @@
+**DEPLOYING STUDENT.WAR ON K8S ON KILLERKODA / MINIKUBE**
+
+=======================================================================================================================================================================
+
+1.On killerkoda
+2.create a Dockerfile
+
+FROM centos:7 
+RUN yum install java-openjdk -y 
+ADD https://dlcdn.apache.org/tomcat/tomcat-8/v8.5.98/bin/apache-tomcat-8.5.98.tar.gz . 
+RUN tar -xvf /apache-tomcat-8.5.98.tar.gz -C /opt 
+WORKDIR /opt/apache-tomcat-8.5.98/
+COPY student.war webapps 
+CMD ["/opt/apache-tomcat-8.5.98/bin/catalina.sh","run"]
+ENTRYPOINT ["/opt/apache-tomcat-8.5.98/bin/catalina.sh","run"]
+
+
+3.wget https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war -------------------#install the student.war page
+4.docker build -t student . ------------------------------------------------------------#build the images
+5.docker images
+6.docker run -d -p 8080:8080 (image ID) ------------------------------------------------#to run the container
+7.docker tag student mayurpandit25/student:latest --------------------------------------#change the tag
+8.docker login 
+9.docker push mayurpandit25/student:latest ---------------------------------------------#push the image on dockerhub
+
+
+10.create a deploy.yml file in killekoda
+ 
+apiVersion: apps/v1
+kind: Deployment 
+metadata: 
+  name: studentapp 
+  labels:
+    app: studentapp
+    env: devops
+spec: 
+  selector: 
+    matchLabels:
+      app: studentapp
+  template: 
+    metadata: 
+      labels: 
+        app: studentapp
+    spec: 
+      containers: 
+      - name: studentapp 
+        image: mayurpandit25/student:latest
+        ports: 
+        - name: tomcat 
+          containerPort: 8080
+
+
+11.create a service.yml file in killerkoda
+
+apiVersion: v1 
+kind: Service
+metadata: 
+  name: student-svc
+  labels: 
+    app: student-svc
+    env: devops
+spec: 
+  type: NodePort
+  selector: 
+    app: studentapp
+  ports:
+  - name: tomcat
+    protocol: TCP 
+    port: 8080
+    targetPort: 8080
+
+
+12.kubectl apply -f deploy.yml -----------------#deploy the file
+13.kubectl apply -f service.yml ----------------#deploy the service
+
+14.kubectl get all -o wide ---------------------#to get all 
+   curl (IP of POD):8080
+
+15.kubectl get nodes -o wide
+   curl (IP of node):port no
+
+====================================================================================================================

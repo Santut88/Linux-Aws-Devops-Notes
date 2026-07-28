@@ -1,0 +1,36 @@
+**MULTI STAGE DOCKERFILE**
+
+1.git clone {https://github.com/Pritam-Khergade/student-ui.git}
+2.sudo yum update -y && sudo yum install openjdk-11-jdk -y.........if u use ubuntu machine{sudo apt-get update -y && sudo apt-get install openjdk-11-jdk -y}
+3.create a dockerfile 
+
+   FROM maven as bobthebuilder
+   COPY student-ui /student-ui
+   WORKDIR /student-ui
+   RUN mvn clean package
+
+   FROM tomcat:8.5.93-jre11-temurin-focal
+   COPY --from=bobthebuilder /student-ui/target/*.war webapps/student.war
+
+1.docker build -t student .
+2.docker images
+3.docker run -d -p 8080:8080 --rm --name tomcat1 {student}
+4.{public_ip}:(port_no)/student/
+  
+**PUSH TO DOCKERHUB:-
+   5.docker tag student mayurpandit25/student:latest 
+   6.docker login 
+   7.docker push mayurpandit25/student:latest 
+
+**PULL FROM DOCKERHUB and CREATE A CONTAINER:-
+   8.docker pull mayurpandit25/student:latest 
+   9.docker images
+  10.docker run -d -p 8080:8080 --rm --name tomcat1 mayurpandit25/student:latest 
+  11.docker ps
+  12.curl localhost:8080/student/
+  13.{publi_IP}:{8080}/student/
+
+**NOTE:-
+   1.docker stop $(docker ps -q) && docker rm $(docker ps -aq) -------------------------to remove all the containers including running containers
+   2.alpine image--------------->its a light weight image
+   3./usr/local/tomcat---------->present working directory of tomcat

@@ -1,0 +1,103 @@
+**STATEFULSET** ---(generally use for databases)
+
+=======================================================================================================================================================================
+
+1.In Kubernetes (K8s), a StatefulSet is a resource used to manage stateful applications. 
+2.A StatefulSet is a Kubernetes resource used for deploying and managing stateful applications in a Kubernetes cluster. StatefulSets are similar to Deployments but are 
+  specifically designed for applications that require stable network identities, stable storage, and ordered deployment and scaling.
+3.They help manage these applications more effectively in a Kubernetes environment.
+
+
+1.vim ss.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  labels:
+    app: myapp
+    env: devops
+spec:
+  clusterIP: None
+  selector:
+    app: myapp
+  ports:
+    - name: mysql
+      protocol: TCP
+      port: 3306
+      targetPort: 3306
+...
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: my-ss
+  labels:
+    app: myapp
+    env: devops
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+        env: devops
+    spec:
+      containers:
+        - name: mysscontainer
+          image: mysql:8.0
+          ports:
+            - name: mysql
+              containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: my-secrets
+                  key: mysql_root_password
+
+            - name: MYSQL_USER
+              valueFrom:
+                secretKeyRef:
+                  name: my-secrets
+                  key: mysql_user
+
+          volumeMounts:
+            - name: my-vol
+              mountPath: /var/lib/mysql
+
+  volumeClaimTemplates:
+    - metadata:
+        name: my-vol
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi
+
+2.git add .
+  git commit -m "ss.yaml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)----------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f ss.yaml-----------------------------to create a replica
+     5.kubectl get all -------------------------------------to check all  
+     
+
+4.To scale up the pods
+    1.kubectl scale sts (pod-name) --replicas 5
+    1.kubectl get all -o wide
+ 
+5.to enter into the pod
+    1.kubectl exec -it my-ss-0 -- bash
+      mysql -u admin -padmin
+
+=======================================================================================================================================================================

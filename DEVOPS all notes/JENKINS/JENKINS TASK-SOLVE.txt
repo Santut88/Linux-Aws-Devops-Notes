@@ -1,0 +1,1922 @@
+#######################################################################################################################################################################
+
+USE JENKINS INSIDE A CONTAINER
+
+stages
+-- git checkout
+-- docker build
+-- docker push
+
+STEP-1:==>
+
+RUN JENKINS ON THE CONTAINER:-
+
+create a container of jenkins
+
+socket file path:---> { ls -al /var/run/docker.sock }
+
+1.yum install docker -y
+2.systemctl start docker
+3.systemctl enable docker
+
+1.chown -R ec2-user:docker /var/run/docker.sock ---------------------------#change the permission of docker.sock
+2.docker run -d -P -v jenkins_home:/var/jenkins_home -v /var/run/docker.sock:/var/run/docker.sock jenkins/jenkins --------#run the jenkins container
+3.docker ps
+4.{public_ip}:32768
+5.docker exec -it {cont_id} cat /var/jenkins_home/secrets/initialAdminpPassword --------------#to check the password
+6.docker exec -it -u root {cont_id} bash 
+    1.apt update -y
+    2.apt install docker.io -y --------------#to install the docker
+    3.installing the aws cli
+       apt-get install awscli
+    4.awsconfigure 
+        access key:-
+        secret key:-
+        region name:-
+
+----------------------------------------------------------------------------------------------
+
+STEP-2==>
+
+ADDING CREDENTIALS:-
+
+pass aws credentials to docker container
+
+1.add plugins------->aws credentials----->restart
+2.create a aws access key and secret key
+3.create a user----->give the admin permissions--->create a user
+4.manage jenkins---->global credentils---add----aws credentilas----ID--(dockerjenkins)-----access_id----(add)---secret key(add)----create cred
+
+
+------------------------------------------------------------------------------------------------
+
+STEP-3==>
+
+STORE ARTIFACT ON S3
+
+1.create a pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git'
+				sh 'cp -r ~/aws .'
+            }
+        }
+
+		stage('docker create') {
+            steps {
+                sh ''' 
+				cat << EOF > dockerfile
+				FROM maven:3-eclipse-temurin-11-alpine as builder
+				COPY * /
+				RUN mvn clean install
+				
+				FROM amazon/aws-cli
+				COPY aws /root/.aws
+				COPY --from=builder target/studentapp-2.2-SNAPSHOT.war .
+				RUN aws s3 cp studentapp-2.2-SNAPSHOT.war s3://student-artifact-cdec
+				'''
+            }
+        }
+
+		stage('docker build') {
+            steps {
+                sh ''' 
+				ls -al 
+				docker build -t mayurpandit25/demopipline:latest .
+				'''
+            }
+        }
+
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+}
+
+#######################################################################################################################################################################
+
+BUILD A JENKINS PIPELINE WHICH SHOULD ASK FOR THE APPROVAL BEFORE DOCKER PUSH:-
+
+------------------------------------------------------------------
+
+STEP-1:-Create the credentials for the dockerhub
+
+go to dockerhub -> setting -> access-token -> create a token
+
+STEP-2:- Go to Jenkins
+
+1.go to Jenkins -> manage Jenkins -> global credentials -> add credentials -> 
+2.choose secret text -> {paste the copy token}
+3.ID - > dockerhub-credentials-id
+
+------------------------------------------------------------------
+
+1.create a instance 
+
+2.To install jenkins in amazon linux
+  run these script
+  #!/bin/bash
+  sudo yum install wget -y
+  sudo yum install git -y 
+  sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  sudo yum install java-11-openjdk -y
+  yum install docker -y 
+  systemctl start docker
+  sudo usermod -aG docker $USER
+  sudo chmod 666 /var/run/docker.sock
+  sudo yum install jenkins -y
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+
+
+3.create a role of admin and attach to the instance
+
+4.create a pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/demopipline:latest .
+                '''
+            }
+        }
+
+        stage('Approval') {
+            steps {
+                script {
+                    // Ask for approval before proceeding with Docker push
+                    input message: 'Do you want to proceed with Docker push?', submitter: 'admin'
+                }
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+}
+
+5.build the pipeline
+  you get the message----> wheather proceed or denied
+
+#######################################################################################################################################################################
+
+COMPLETE CI/CD
+
+1.create a jenkins/master instance
+      1.name ---------jenkins-master
+      2.type ---------t2.micro
+      3.key ----------id_rsa
+      4.machine-------amazon-linux
+      5.user-data
+        #!/bin/bash
+        sudo yum install wget -y 
+        sudo yum install git -y
+        sudo wget -O /etc/yum.repos.d/jenkins.repo \
+          https://pkg.jenkins.io/redhat-stable/jenkins.repo
+        sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+        sudo yum install java* -y 
+        sudo yum install jenkins -y
+        sudo systemctl start jenkins
+        sudo systemctl enable jenkins
+        sudo systemctl status jenkins
+
+2.then access the jenkins/master instance
+   1.username-----
+   2.password----
+ 
+------------------------------------------------------------------------------------------------------
+
+**PULL**
+
+1.create a pipeline1.groovy
+
+pipeline {
+    agent any
+    stages {
+        stage ('checkout') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git'  ------------#url of studentapp.ui
+                echo 'pull successful'
+            }
+        }
+        stage ('Build') {
+            steps {
+                echo 'build successful'
+            }
+        }
+        stage ('test') {
+            steps {
+                echo 'test successful'
+            }
+        }
+        stage ('deploy') {
+            steps {
+                echo 'deploy successful'
+            }
+        }
+    }
+}
+
+
+4.create a job/project
+     1.name----------------pipeline1
+     2.pipeline------------ok
+     3.description---------this is my 1st pipeline
+     4.pipeline------------pipeline script from scm
+           1.scm-----------git
+           2.url-----------{gitlab jenkins repo url}
+           3.branch--------*/main
+           4.scriptpath----pipeline1.groovy
+
+     5.build now
+     6.check the console output
+     7.you can also check on instance {ls /var/lib/jenkins/workspace/pipeline1/}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**BUILD**---{create a artifact}
+
+1.generally maven used for building the artifact.
+2.but its a tool for java based applications.
+3.if the files have pom.xml file means the developer used maven tool.
+
+
+**MAVEN LIFECYCLE**
+1.default
+      1.validate - validate the project is correct and all necessary information is available
+      2compile - compile the source code of the project
+      3.test - test the compiled source code using a suitable unit testing framework. These tests should not require the code be packaged or deployed
+      4.package - take the compiled code and package it in its distributable format, such as a JAR.
+      5.verify - run any checks on results of integration tests to ensure quality criteria are met
+      6.install - install the package into the local repository, for use as a dependency in other projects locally
+      7.deploy - done in the build environment, copies the final package to the remote repository for sharing with other developers and projects.
+
+2.clean--cleans all artifacts created by prior builds
+
+3.site---generate site documentation for these project
+
+
+5.INSTALLATION OF MAVEN ON SERVER
+     1.curl -O https://dlcdn.apache.org/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+     2.tar -xzf apache-maven-3.9.6-bin.tar.gz -C /opt/ -------------------#extract in /opt/
+     3.cd /opt/
+     4.cd apache-maven-3.9.6
+     5.cd bin/
+     6.ll {mvn command} --------------------------------------------------#these command we can use
+     7.cd 
+     8.vim ~/.bashrc
+        alias mvn='/opt/apache-maven-3.9.6/bin/mvn' ----------------------#make the alias of the path
+     9.source ~/.bashrc
+    10.mvn --version
+
+6.configure maven in jenkins
+     1.manage jenkins------>tools---------->maven installation-------->add maven----->name(mvn)------>maven home----->{/opt/apache-maven-3.9.6}
+
+Creat syntax :
+-> Go to pipeline -> pipeline syntax -> sample steps : sh. shell script -> mvn clean package -> generate -> copy and use in code -> in code replace mvn with cmd path
+-> Build
+
+7.modify the existing  pipeline
+
+pipeline {
+    agent any
+    stages {
+        stage ('checkout') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git' ---------------------#clone the repo
+                echo 'clone successful'
+            }
+        }
+        stage ('Build') {
+            steps {
+                sh '/opt/apache-maven-3.9.6/bin/mvn clean package' ---------------------------#building the artifact
+                echo 'build successful'
+            }
+        }
+        stage ('test') {
+            steps {
+                echo 'test successful'
+            }
+        }
+        stage ('deploy') {
+            steps {
+                echo 'deploy successful'
+            }
+        }
+    }
+}
+
+8.execute the pipeline
+
+----------------------------------------------------------------------------------------------------------
+    
+**SONARQUBE**
+   sonarqube is a free and open source tool developed by sonar source for continous insepction of code quality to perform automatic reviews with static analysis of  
+   code to detect bugs and code smell on the 29 programming languages.
+
+
+ **TESTING** ---------{sonarqube}
+
+1. For test (Sonarqube) :
+     -> Launch instance for sonarqube (t2.large)
+     -> Go to server and access the sonarqube instance
+ 
+a. Install database
+     -> rpm -ivh http://repo.mysql.com/mysql57-community-release-el7.rpm
+     -> rpm --import http://repo.mysql.com/RPM-GPG-KEY-mysql-2022
+     -> yum install mysql-server -y 
+     -> mysql --version
+     -> systemctl start mysqld 
+     -> systemctl status mysqld 
+     -> systemctl enable mysqld
+     -> grep 'temporary password' /var/log/mysqld.log -----------------------------------------#to get temp password for database
+     -> mysql -u root -p'h3W;aIput(,C' --------------------------------------------------------#access to database
+     -> exit
+     -> mysql_secure_installation 
+          -> give temporary pass
+          -> then add new pass 
+          -> enter all
+
+b. Install JAVA
+      -> yum install wget epel-release -y
+      -> wget https://download.bell-sw.com/java/11.0.4/bellsoft-jdk11.0.4-linux-amd64.rpm
+      -> yum install java -y
+      -> rpm -ivh bellsoft-jdk11.0.4-linux-amd64.rpm
+      -> java -version
+
+c. Configure linux system for sonarqube
+     -> echo 'vm.max_map_count=262144' >/etc/sysctl.conf
+     -> sysctl -p
+     -> echo '* - nofile 80000' >>/etc/security/limits.conf
+     -> sed -i -e '/query_cache_size/ d' -e '$ a query_cache_size = 15M' /etc/my.cnf
+     -> systemctl restart mysqld
+
+d. Configure database for sonarqube
+     -> mysql -u root -p'Admin@123'
+     -> create database sonarqube;
+     -> create user 'sonarqube'@'localhost' identified by 'Admin@123';
+     -> grant all privileges on sonarqube.* to 'sonarqube'@'localhost';
+     -> flush privileges;
+     -> exit
+
+e. Install Sonarqube
+     -> wget https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-7.9.1.zip
+     -> yum install unzip -y
+     -> cd /opt
+     -> unzip ~/sonarqube-7.9.1.zip 
+     -> ls 
+     -> cd sonarqube-7.9.1 
+     -> ls 
+     -> cd bin/ 
+     -> cd linux-x86-64 -> you got sonar.sh ----------------------------------#get sonar.sh file for start or stop 
+     -> cd 
+     -> cd /opt/ 
+     -> mv sonarqube-7.9.1 sonar ---------------------------------------------#change name to sonar
+
+f. Configure Sonarqube
+     -> sed -i -e '/^sonar.jdbc.username/ d' -e '/^sonar.jdbc.password/ d' -e '/^sonar.jdbc.url/ d' -e '/^sonar.web.host/ d' -e '/^sonar.web.port/ d'          
+        /opt/sonar/conf/sonar.properties
+     -> sed -i -e '/#sonar.jdbc.username/ a sonar.jdbc.username=sonarqube' -e '/#sonar.jdbc.password/ a sonar.jdbc.password=Admin@123' -e '/InnoDB/ a 
+        sonar.jdbc.url=jdbc.mysql://localhost:3306/sonarqube?useUnicode=true&characterEncoding=utf&rewriteBatchedStatements=true&useConfigs=maxPerformance' -e '/
+        #sonar.web.host / a sonar.web.host=0.0.0.0 /opt/sonar/conf/sonar.properties ---------------------#change ur password in password field 
+     -> useradd sonar 
+     -> ll
+     -> chown sonar:sonar /opt/sonar/ -R
+     -> sed -i -e '/^#RUN_AS_USER/ c RUN_AS_USER=sonar' /opt/sonar/bin/linux-x86-64/sonar.sh
+
+g. Start Sonarqube
+     -> cd /opt/sonar/bin 
+     -> cd linux-x86-64 
+     -> ./sonar.sh start 
+     -> ./sonar.sh status
+     -> public IP:9000
+            username----admin 
+            password----admin
+
+MANUALLY TEST THE CODE 1ST:-
+
+2.access the dashboard/sonarqube
+   1.click on projects
+   2.name-------studentapp
+   3.generate---sonar_token-----generate----copy these token for later use
+   4.run analysis------java-----maven
+   5.copy these lines { start from mvn sonar:sonar }
+
+3.access the master-instance(jenkins)
+   1.git clone https://github.com/Pritam-Khergade/student-ui.git
+   2.cd student-ui
+   3.mvn clean package ------------------------------------#to delete the old builds and package the new build means to build the package
+   4.run these four lines { mvn sonar:sonar } -------------#installing dependencies
+
+4.access the dashboard/sonarqube
+   1.click on the project studentapp
+   2.check the overview
+   3.you get the 
+      > bugs---------------#to get the errors
+      > code smell---------#checks the length of package
+      > duplications-------#check the duplicate lines on the project
+      > vulnerabilities----#security and threds
+
+5.we can also create the quality gates
+   1.go to dashboard 
+   2.create quality gatest------>mytest----->add condition----->duplications------>1
+   3.set as a defualt 
+
+6.build the package one more time to get the overview of projects
+
+TEST THE PROJECT WITH A PIPELINE:-
+
+7.go to jenkins and install the plugins for sonarqube
+    1.manage jenkins---->plugins------>available plugins---->sonarqube scanner/sonarqube quality gatest/pipeline stage view------>install
+
+8.set the token as a secret text on the credentils
+    1.manage jenkins---->credentials--->click on global---->add credentils---->kind-->{secret text}---->{add token of sonarqube}----->id------>sonar-token--create
+
+9.configure sonarqube url in jenkins
+    1.manage jenkins---->system------>sonarqube server----->add sonarqube----->Name---->sonar-server---->add url---->http://{public_ip}:9000/----->server token 
+      auth--->sonar-token------apply and save
+
+10.create a pipeline syntax
+    1.click on the created pipeline and click on the syntax
+    2.step----->with sonarqubeenv:prepare
+    3.server auth toke---->sonar-token
+    4.generate syntax
+
+11.modify the existing pipeline
+   
+pipeline {
+    agent any
+    stages {
+         stage ('checkout') {
+            steps {
+               git 'https://github.com/Pritam-Khergade/student-ui.git' 
+               echo 'pull sucessful'
+            }
+         }  
+         stage ('build') {
+            steps { 
+               sh '/opt/apache-maven-3.9.6/bin/mvn clean package'
+               echo 'build sucessful'
+            }
+         }   
+         stage ('build-test') {
+            steps {
+               withSonarQubeEnv(installationName: 'sonar-server', credentialsId: 'sonar-token') {
+                   sh '/opt/apache-maven-3.9.6/bin/mvn sonar:sonar   -Dsonar.projectKey=studentapp'
+                  }
+               echo 'build-test sucessful'
+            }
+         }
+         stage ('deploy') {
+            steps {
+                echo 'deploy successful'
+            }
+        }
+    }
+}
+
+12.build now
+
+in jenkins it is passed but in sonarqube is failed (becoz the info of failure is not get by jenkins) -> for this we use WEBHOOK
+-> in sonarqube -> go to Administartion -> congiguration -> webhooks
+-> create -> give name -> add url of jenkins (ip:8080/sonarqube-webhook/) -> create
+-> in pipeline -> declare quality gate 
+stage("Quality Gate") {
+            steps {
+               waitForQualityGate abortPipeline: true
+               echo 'Quality gate sucessful'
+            }
+         }
+
+8. Automate Build now as soon as git commit to gitlab
+-> stop autogit if use VS
+-> now who is informing jenkins that code is commit or not -> github/gitlab but how ? -> with help of webhook
+-> go to gitlab -> open pipeline file -> go to setting & open webhook -> add new webhook -> add jenkins url -> trigger (tick push event) -> untick ssl certificate -> Add
+-> Add plugin gitlab  
+-> go to pipeline -> configure -> build trigger -> 3rd option (copy that url and paste it into gitlab) -> save -> test
+integrate gitlab to jenkins :
+-> go to gitlab -> go inside pipeline file -> settings -> integration -> look for jenkins -> tick Enable integration -> untick ssl certificate
+-> add jenkins url (3rd option:copy that url and paste it into gitlab) -> proj name (MyPipeline) -> add jenkins id&password -> save changes -> test settings (you will get connection successful)
+integrate jenkins to gitlab :
+-> go to pipeline -> configure -> build trigger -> untick 3rd option -> all rest is ok -> Apply & save
+we can merge build and test stage as maven cmd is repeating :
+stage ('build-test') {
+            steps {
+               withSonarQubeEnv(installationName: 'sonar', credentialsId: 'sonar-token') {
+                   sh '/opt/apache-maven-3.9.5/bin/mvn clean package sonar:sonar   -Dsonar.projectKey=MyPipeline'
+                  }
+               echo 'build - test sucessful'
+            }
+         }
+-> delete our quality date for now -> Build 
+-> check in sonarqube -> project : it's passed
+
+9. For Deploy (used tomcat server to deploy)
+-> Launch one instance -> access that and install tomcat -> ip:8080
+-> go to jenkins -> install plugin : deploy to container
+-> deploy syntax : go to pipeline -> pipeline syntax -> sample:deploy war/ear to an container -> war file (where you saved your application) : **/*.war(whereever your file is it will pick) -> Context path : / 
+-> add container : tomcat 8 -> credentials ? (we required user to access tomcat)
+-> go to tomcat website -> Manage app (there you get all configuration what we have to do)
+-> go to server -> cd apache-tomcat-8.5.95 -> cd conf -> vi tomcat-users.xml 
+  <role rolename="manager-gui"/>
+  <role rolename="manager-script"/>
+  <role rolename="manager-jmx"/>
+  <role rolename="manager-status"/>
+  <role rolename="admin-gui"/>
+  <user username="admin" password="admin@123" roles="manager-gui,manager-script,manager-jmx,manager-status,admin-gui"/>
+-> by default all permission of roles are private , we have to give public
+-> cd webapps -> cd manager -> cd META-INF -> vi context.xml (comment 2 lines)
+<!--
+  <Valve className="org.apache.catalina.valves.RemoteAddrValve"
+         allow="127\.\d+\.\d+\.\d+|::1|0:0:0:0:0:0:0:1" />
+-->
+-> cd webapps -> cd host-manager -> cd META-INF -> vi context.xml (comment 2 lines)
+<!--
+  <Valve className="org.apache.catalina.valves.RemoteAddrValve"
+         allow="127\.\d+\.\d+\.\d+|::1|0:0:0:0:0:0:0:1" />
+-->
+-> restart the tomcat -> refresh the url -> maage app -> add credentials -> you'll login into tomcat server
+-> go to jenkins -> deploy syntax : go to pipeline -> pipeline syntax -> sample:deploy war/ear to an container -> war file (where you saved your application) : **/*.war(whereever your file is it will pick) -> Context path : /
+-> add container : tomcat 8 -> credentials : Add id&password -> tomcat url -> generate syntax -> add syntax to pipeline code -> Build
+
+-> refresh tomcat server : you'll get Student Application
+
+code:
+pipeline {
+    agent any
+    stages {
+         stage ('pull') {
+            steps {
+               git 'https://github.com/ayushidharkar/studentapp.ui.git' 
+               echo 'pull sucessful'
+            }
+         }
+         /*  
+         stage ('build') {
+            steps { 
+               sh '/opt/apache-maven-3.9.5/bin/mvn clean package'
+               echo 'build sucessful'
+            }
+         }   
+         stage ('test') {
+            steps { 
+               mvn sonar:sonar   -Dsonar.projectKey=MyPipeline   -Dsonar.host.url=http://52.87.219.148:9000   -Dsonar.login=071211d2b4b68b7d1eca1c65767ba93198d9fd20
+               echo 'test sucessful'
+            }
+         }
+         */
+         stage ('build-test') {
+            steps {
+               withSonarQubeEnv(installationName: 'sonar', credentialsId: 'sonar-token') {
+                   sh '/opt/apache-maven-3.9.5/bin/mvn clean package sonar:sonar   -Dsonar.projectKey=MyPipeline'
+                  }
+               echo 'build - test sucessful'
+            }
+         }
+         stage("Quality Gate") {
+            steps {
+               waitForQualityGate abortPipeline: true
+               echo 'Quality Gate sucessfully passed'
+            }
+         }
+         stage ('deploy') {
+            steps {
+               deploy adapters: [tomcat8(credentialsId: 'tomcat', path: '', url: 'http://54.90.118.134:8080/')], contextPath: '/', war: '**/*.war' 
+               echo 'deploy sucessful'
+            }
+         }
+    }
+}
+
+#######################################################################################################################################################################
+
+CREATE A K8S CLUSTER USING PIPELINE:-
+
+STEP 1 — Install Jenkins on EC2 
+
+1.vim script.sh
+#!/bin/bash
+sudo yum update -y
+sudo yum install wget git -y
+# Jenkins Repo
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+  https://pkg.jenkins.io/redhat-stable/jenkins.repo
+sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+# Install Java + Docker + Jenkins
+sudo yum install java-11-openjdk docker jenkins -y
+sudo systemctl start docker
+sudo systemctl enable docker
+sudo systemctl start jenkins
+sudo systemctl enable jenkins
+sudo usermod -aG docker ec2-user
+sudo chmod 666 /var/run/docker.sock
+
+STEP 2 — Create IAM Role and Attach to EC2
+add these permissions:-
+  1.AmazonEKSClusterPolicy
+  2.AmazonEKSWorkerNodePolicy
+  3.AmazonEC2ContainerRegistryFullAccess
+  4.IAMFullAccess
+  5.AmazonEC2FullAccess
+
+STEP 3 — Configure AWS CLI on Jenkins Node
+aws configure
+  access_key:-
+  secret_key:-
+
+4.create a pipeline
+
+pipeline {
+    agent any
+
+    environment {
+        PATH = "$HOME/bin:/usr/local/bin:/usr/bin:/bin"
+    }
+
+    stages {
+
+        stage('Install kubectl') {
+            steps {
+                sh '''
+                curl -o kubectl https://amazon-eks.s3.amazonaws.com/1.27.0/2023-05-11/bin/linux/amd64/kubectl
+                chmod +x kubectl
+                mkdir -p $HOME/bin
+                mv kubectl $HOME/bin/kubectl
+                echo "export PATH=$HOME/bin:$PATH" >> ~/.bashrc
+                '''
+            }
+        }
+
+        stage('Install eksctl') {
+            steps {
+                sh '''
+                curl -sLO "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_Linux_amd64.tar.gz"
+                tar -xzf eksctl_Linux_amd64.tar.gz
+                sudo mv eksctl /usr/local/bin
+                eksctl version
+                '''
+            }
+        }
+
+        stage('Verify kubectl') {
+            steps {
+                sh '''
+                kubectl version --client
+                '''
+            }
+        }
+
+        stage('Create EKS Cluster') {
+            steps {
+                sh '''
+                eksctl create cluster --name demoeks --region ap-southeast-1 --nodegroup-name mayurnode --nodes 2 --managed
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "EKS Cluster creation successful!"
+        }
+        failure {
+            echo "EKS Cluster creation failed!"
+        }
+    }
+}
+
+
+2.build the pipeline
+
+#######################################################################################################################################################################
+
+SNIPPET - GENERATOR:-
+
+<public_ip:8080/pipeline-syntax/>
+
+A.ECHO 
+
+1.sample step
+  echo: print message
+
+2.message
+   hello from Jenkins
+
+3.generate pipeline script
+   echo "hello from Jenkins"
+
+4.use in pipeline:-
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Print Message') {
+            steps {
+                echo 'Hello from Jenkins Pipeline!'
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+B.SH-RUN SHELL COMMAND:-
+
+1.sample step
+  sh: Shell Script
+
+2.command
+  ls -l
+
+3.generate pipeline script
+  sh 'ls -l'
+
+4.use in pipeline:-
+
+pipeline {
+    agent any
+
+    stages {
+        stage('List Files') {
+            steps {
+                sh 'ls -l'
+            }
+        }
+    }
+}
+ 
+
+------------------------------------------------------------------------------------------------------
+
+C. GIT-checkout Git Repo
+
+1.sample step
+  git: Git
+
+2.Repository URL:
+  https://github.com/mayurpandit25/docker-.git
+
+3.branch
+  main
+
+4.Generate pipeline Script
+  git branch: 'main', url: 'https://github.com/user/repo.git'
+
+5.use in pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/user/repo.git'
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+D. with Credentials – Use Credentials
+
+1.sample step
+  withCredentials: Bind credentials to variables
+
+2.credentials
+  Credential Type: Secret Text
+  Credentials ID: My Token
+  variable:	  TOKEN
+    
+3.Generate Pipeline Script
+withCredentials([string(credentialsId: 'MyToken', variable: 'TOKEN')]) {
+    sh 'echo $TOKEN'
+}
+
+4. Use in Pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Use Credentials') {
+            steps {
+                withCredentials([string(credentialsId: 'MyToken', variable: 'TOKEN')]) {
+                    sh 'echo $TOKEN'
+                }
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+E. GIT – Clone Repository
+
+1.sample step
+  git: Git
+
+2.fields:
+  url:	  https://github.com/mayurpandit25/docker-.git
+  branch: main
+
+3.Generate Pipeline Script
+  git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+
+4. Use in Pipeline
+
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+E. input – Wait for Approval
+
+1.sample step
+  input: Input step
+
+2.message
+  Approve Deployment?
+
+3.Generate Pipeline Script
+  input message: 'Approve Deployment?', ok: 'Proceed'
+
+4. Use in Pipeline
+
+pipeline {
+    agent any
+    stages {
+        stage('Approval') {
+            steps {
+                input message: 'Approve Deployment?', ok: 'Proceed'
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+F. timeout – Stop Stage After Time
+
+1.sample step
+  timeout: Enforce time limit
+
+2.timeout
+  timeout:- 5
+  unit: MINUTES
+
+3.Generate Pipeline Script
+  timeout(time: 5, unit: 'MINUTES') {
+    sh 'sleep 600'
+}
+
+4.Use in Pipeline 
+
+pipeline {
+    agent any
+    stages {
+        stage('Timeout Example') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    sh 'sleep 600'
+                }
+            }
+        }
+    }
+}
+
+#######################################################################################################################################################################
+
+CREATE A JENKINS PIPELINE WHICH SHOULD SEND ALRETS ON EMAIL ONCE THE DOCKER PUSH STAGE COMPLETED
+
+1.go to plugin------->available plugin------>email extension template---->install
+
+2.go to your gamil--->manage your google account----->enable the two-step-verification------->and set the app passwords------->name(jenkins)----->generate----->copy these and save to notepad
+
+3.go to manage jenkins------>configure system
+     *E-mail notificaton
+        1.smtp server----->smtp.gmail.com
+        2.advanced-------->Use SMTP Authentication---->username--->(panditmayur888@gmail.com)
+                                                       password--->(generated pasword)
+        3.use ssl
+        4.smtp port-------------->465
+        5.reply to address------->(panditmayur888@gmail.com)
+        6.test configuration----->(panditmayur888@gmail.com) ------>test configuration
+        
+     *extended E-mail notification (additional stage)
+        1.smtp server--------->smtp.gmail.com
+        2.smtp port----------->465
+        3.add credentials----->username------>panditmayur888@gmail.com
+                               password------>(generated passord paste)
+                               id------------>gmailcredentials
+                               description--->gmailcredentials
+        4.click on the created credentials
+        5.use ssl
+        6.default triggers----->choose---->always
+                                           failure---any
+                                           success
+        7.apply and save
+
+4.create a pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/demopipline:latest .
+                '''
+            }
+        }
+        
+        stage('Approval') {
+            steps {
+                script {
+                    // Ask for approval before proceeding with Docker push
+                    input message: 'Do you want to proceed with Docker push?', submitter: 'admin'
+                }
+            }
+        }
+
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            emailext body: 'Docker push succeeded.',
+                     subject: 'Jenkins Notification: Docker Push Successful',
+                     to: 'mayur@gmail.com'
+        }
+        failure {
+            emailext body: 'Docker push failed.',
+                     subject: 'Jenkins Notification: Docker Push Failed',
+                     to: 'mayur@gamil.com'
+        }
+    }
+}
+
+5.build the pipeline
+
+6.check the mail you get the msg like these 
+
+    { jenkins Notification: Docker Push Successful
+      Inbox
+      Docker push succeeded }
+
+#######################################################################################################################################################################
+
+CREATE A PIPELINE WHERE BUILD THE IMAGE / APPROVAL BEFORE PUSH / DOCKER PUSH / EMAIL NOTIFY :-
+
+1.create a pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/demopipline:latest .
+                '''
+            }
+        }
+        
+        stage('Approval') {
+            steps {
+                script {
+                    mail(
+                        to: 'panditmayur888@gmail.com',
+                        subject: 'Approval Needed: Docker Push',
+                        body: 'Please approve the Docker push.'
+                    )
+                }
+                input message: 'Waiting for approval...', submitter: 'admin'
+            }
+        }
+
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            emailext body: 'Docker push succeeded.',
+                     subject: 'Jenkins Notification: Docker Push Successful',
+                     to: 'panditmayur888@gmail.com'
+        }
+        failure {
+            emailext body: 'Docker push failed.',
+                     subject: 'Jenkins Notification: Docker Push Failed',
+                     to: 'panditmayur888@gmail.com'
+        }
+    }
+}
+
+2.build now
+
+3.Approval Needed: Docker Push
+ { Please approve the Docker push }
+
+4.Jenkins Notification: Docker Push Successful
+
+#######################################################################################################################################################################
+
+CREATE A PIPELINE AND RUN A STANDARD PIPELINE USING THE AGENT ON EC2 VIA SSH METHOD:-
+
+
+1.create a node instance 
+     1.name -----------Node1
+     2.machine---------amazon-linux
+     3.type------------t2.micro
+     4.key-------------id_rsa
+ 
+2.then access the jenkins/master instance
+   1.username-----
+   2.password----
+   
+   3.go to manage jenkins
+   4.then download the {ssh build agent} plugins
+          1.click on plugins
+                  1.available plugins
+                        1.search {ssh build agent}
+                              2.download now and restart after download
+ 
+   5.then add these node that we create {node-instance}
+          1.manage jenkins
+                  1.click on nodes
+                        1.new node
+                        2.name----------------node1
+                        3.no of execuders-----1
+                        4.root directory------/home/ec2-user {add user of node instance}
+                        5.labels -------------node
+                        6.usage --------------only build with jobs
+                        7.launch method-------launch agent via ssh
+                        8.host----------------private ip of node1------{private ip of node1 instance}
+                        9.credentials---------add
+                              1.domain--------global credentials
+                              2.kind----------ssh username with private
+                              3.id -----------nodessh-cred-------------{get name that you want}
+                              4.username------ec2-user-----------------{machine name of node1 instance}
+                              5.private key
+                                      1.enter directory------add
+                                              1.{private-key of master instance}
+                                              2.add
+                      10.credentials----------ec2-user
+                      11.host key-------------non-verifying verification
+                      12.availability---------keep these agent as much as possible
+                      13.save
+
+
+3.click on the node1 instance
+     1.yum list | grep java17
+     2.yum install java-17-amazon-corretto-devel.x86_64
+
+3.go to jenkins
+    1.click on created node {slave}
+    2.relaunch agent
+
+4.create a pipeline
+
+pipeline {
+    agent {
+        label "node"
+    }
+
+    stages {
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/demopipline:latest .
+                '''
+            }
+        }
+
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            emailext body: 'Docker push succeeded.',
+                     subject: 'Jenkins Notification: Docker Push Successful',
+                     to: 'panditmayur888@gmail.com'
+        }
+        failure {
+            emailext body: 'Docker push failed.',
+                     subject: 'Jenkins Notification: Docker Push Failed',
+                     to: 'panditmayur888@gamil.com'
+        }
+    }
+}
+
+
+5.build now
+6.check the mail
+
+#######################################################################################################################################################################
+
+create a jenkins pipeline and run a standard pipeline using the agent docker 
+
+#######################################################################################################################################################################
+
+create a jenkins pipeline and run a standard pipeline using athe agent ecs
+
+#######################################################################################################################################################################
+
+host a jenkins inside a k8s cluster and run a standard pipeline and jenkins  should  have  persistent volume
+
+#######################################################################################################################################################################
+
+MAVEN WITH JENKINS:-
+
+     maven is a build automation tool used primarily for java projects.   
+
+TASK:- create a Jenkins pipeline to create the artifact and push it on s3 bucket:-
+
+1.create a instance 
+2.To install jenkins in amazon linux
+  run these script
+  #!/bin/bash
+  sudo yum install wget -y
+  sudo yum install git -y 
+  sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  sudo yum install java-11-openjdk -y
+  yum install docker -y 
+  systemctl start docker
+  sudo usermod -aG docker $USER
+  sudo chmod 666 /var/run/docker.sock
+  sudo yum install jenkins -y
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+  sudo systemctl status jenkins
+
+3.create a role of admin and attach to the instance
+
+4.create a s3 bucket---->{mayur-s3-bucket}
+
+--------------------------------------------------------------------------------------
+5.Installation of maven on server
+     1.wget https://dlcdn.apache.org/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+     2.tar -xzf apache-maven-3.9.6-bin.tar.gz -C /opt/  
+     3.vim ~/.bashrc
+        alias mvn='/opt/apache-maven-3.9.6/bin/mvn'
+     4.source ~/.bashrc
+     5.mvn --version
+
+6.configure maven on system
+     1.manage Jenkins -> tools -> maven installation -> add maven -> name(mvn) -> maven home -> /opt/apache-maven-3.9.6
+
+                                                               OR
+DIRECTLY INSTALLING FROM THE JENKINS
+
+1.manage Jenkins -> tools -> maven installations -> add maven -> 
+  Name: mvn
+  ☑ Install automatically
+  Version: 3.9.6
+
+2.save
+
+---------------------------------------------------------------------------------------
+
+7.create a pipeline
+
+pipeline {
+    agent any
+
+    stages {
+     t'   stage('checkou) {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git'
+            }
+        }
+        
+        stage('build') {
+            steps {
+                sh '/opt/apache-maven-3.9.6/bin/mvn clean package'
+            }
+        }
+
+        stage('artifact push') {
+            steps {
+                sh 'aws s3 cp target/studentapp-2.2-SNAPSHOT.war s3://mayur-s3-bucket' 
+            }
+        }
+    }
+}
+
+8.build now
+
+#######################################################################################################################################################################
+
+**CREATE A JENKINS PIPELINE TO DEPLOY A DOCKER IMAGE ON EC2-INSTANCE(NODE) -tomcat image**
+
+🎯 STEP 1 — Launch Jenkins Master (Amazon Linux)
+  #!/bin/bash
+  yum install wget -y 
+  wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  yum install java-17* -y
+  yum install jenkins -y
+  systemctl enable jenkins
+  systemctl start jenkins
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 2 — Generate SSH Key on Master
+   1.ssh-keygen -t rsa -b 4096
+   2.cd ~/.ssh
+   3.id_rsa id_rsa.pub 
+
+< copy these id_rsa.pub key and paste it on the node-instance >
+         
+----------------------------------------------------------------------------------
+
+🎯 STEP 3 — Prepare the Agent Node (Ubuntu)
+  1.sudo apt update
+  2.sudo apt install openjdk-17-jdk -y
+  3.apt install docker -y
+  4.systemctl start docker
+  5.chmod 666 /var/run/docker.sock
+
+Add Master’s public key
+  1.cd ~/.ssh
+  2.vim authorized_keys
+     {paste the public_key (id_rsa.pub) in these file after the 1st existed key}
+  3.chmod 700 ~/.ssh
+  4.chmod 600 ~/.ssh/authorized_keys
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 4 — Install SSH Build Agent Plugin (Master)
+
+    < Manage Jenkins → Plugins → Available -> SSH Build Agents -> install and restart >
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 5 — Add Agent Node in Jenkins
+   manage Jenkins ----> nodes and clouds
+    2.name---------------> node1
+    3.no of execuders----> 1
+    4.root directory-----> /home/ubuntu {add user of node-instance}
+    5.labels ------------> dev
+    6.usage -------------> only build with jobs
+    7.launch method------> launch agent via ssh
+    8.host---------------> private-ip of node1------{private ip of node1 instance}
+    9.user  -------------> ubuntu
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 6 — Add SSH Credentials
+   credentials--------- add
+    1.kind  -----------> SSH Username with private key
+    2.username --------> ubuntu
+    3.private key -----> paste the id_rsa (from master_instance)
+    4.host key---------> non-verifying verification
+    5.availability-----> keep these agent as much as possible
+    6.save
+ 
+----------------------------------------------------------------------------------
+
+🎯 STEP 7 — Launch the Agent
+   Agent successfully connected and online
+
+----------------------------------------------------------------------------------
+
+3.create a role of admin and attach to the jenkins-instance
+
+4.create a pipeline to deploy tomcat on the ec2-instance
+
+pipeline {
+    agent { label 'dev' }
+
+    environment {
+        IMAGE = "mayurpandit25/demopipeline:latest"
+    }
+
+    stages {
+
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t $IMAGE .
+                '''
+            }
+        }
+
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push $IMAGE"
+                    }
+                }
+            }
+        }
+
+        stage('deploy on ec2 node') {
+            steps {
+                sh '''
+                docker pull $IMAGE
+
+                # Stop old container if running
+                docker rm -f tomcatapp || true
+
+                # Run new Tomcat container
+                docker run -d --name tomcatapp -p 8080:8080 $IMAGE
+
+                docker ps
+                '''
+            }
+        }
+    }
+}
+
+
+6.build the pipeline
+
+7.check on the web
+  { http://<PUBLIC-IP-OF-EC2-NODE>:8080 }
+
+#######################################################################################################################################################################
+
+**create a jenkins pipeline to deploy tomcat image in k8s cluster**
+
+EC2 Setup → Jenkins Setup → Docker Build → Push → Kubernetes Deploy.
+
+
+1️⃣ Create Jenkins EC2 Instance
+ 1.launch amazon Linux 2
+ 2.install Jenkins
+ 3.install docker
+ 4.add Jenkins user to docker group 
+
+2️⃣ Install Required Tools on Jenkins EC2
+install kubectl:-
+curl -o kubectl https://amazon-eks.s3.us-west-2.amazonaws.com/1.27.0/2023-05-11/bin/linux/amd64/kubectl
+chmod +x kubectl
+sudo mv kubectl /usr/local/bin/
+
+install aws-cli:-
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip awscliv2.zip
+sudo ./aws/install
+
+3️⃣ Create Kubernetes Cluster
+create eks-cluster:-
+eksctl create cluster --name tomcat-cluster --region ap-south-1 --nodes 2 --managed
+
+4️⃣ Configure kubeconfig on Jenkins
+Jenkins must communicate with cluster:-
+aws eks update-kubeconfig --region ap-south-1 --name tomcat-cluster
+
+copy the config to Jenkins user:-
+sudo mkdir -p /var/lib/jenkins/.kube
+sudo cp ~/.kube/config /var/lib/jenkins/.kube/config
+sudo chown -R jenkins:jenkins /var/lib/jenkins/.kube
+
+test:-
+kubectl get nodes
+
+5️⃣ Configure Docker Credentials in Jenkins
+Manage Jenkins → Credentials → Global → Add Credentials
+
+6️⃣ Install Required Plugins
+Docker Pipeline
+Kubernetes CLI
+Git
+Credentials Binding
+
+7️⃣ ADD files On GitHub Repository
+
+1.vim Dockerfile
+
+FROM tomcat:9-jdk11
+COPY ./student.war /usr/local/tomcat/webapps/
+EXPOSE 8080
+
+2.vim deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tomcat-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tomcat
+  template:
+    metadata:
+      labels:
+        app: tomcat
+    spec:
+      containers:
+      - name: tomcat
+        image: mayurpandit25/tomcat-k8s:latest
+        ports:
+        - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tomcat-service
+spec:
+  selector:
+    app: tomcat
+  type: LoadBalancer
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+
+
+2.vim jenkinsfile
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/tomcat-k8s:latest .
+                '''
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', 
+                                            variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo $DOCKERHUB_CREDENTIALS | docker login -u mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/tomcat-k8s:latest"
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                echo "Deploying Tomcat image to Kubernetes cluster..."
+
+                sed -i 's#image: .*#image: mayurpandit25/tomcat-k8s:latest#g' deployment.yml
+
+                kubectl apply -f deployment.yml
+                kubectl get pods -o wide
+                kubectl get svc
+                '''
+            }
+        }
+    }
+}
+
+build now
+
+1.kubectl get pods
+2.kubectl get svc tomcat-service
+3.http://<load-balancer-public-ip>
+
+#######################################################################################################################################################################
+
+IMPLEMENTATION OF WEBHOOK WITH CRON-JOBS
+
+1.create a jenkins instance
+
+2.To install jenkins in amazon linux
+  run these script
+  #!/bin/bash
+  sudo yum install wget -y
+  sudo yum install git -y 
+  sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  sudo yum install java-11-openjdk -y
+  yum install docker -y 
+  systemctl start docker
+  sudo usermod -aG docker $USER
+  sudo chmod 666 /var/run/docker.sock
+  sudo yum install jenkins -y
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+  sudo systemctl status jenkins
+
+3.create a role of admin and attach to the jenkins-instance
+
+IMPLEMENT THE WEBHOOK ON GITHUB
+
+1.go to the github
+2.create a repository(docker)
+3.go to that repository
+4.click on setting of the created repository
+5.click on webhook----> add webhook
+    1.payload URL-----> http://54.254.51.208:8080/github-webhook -------------#add the jenkins url here
+    2.content type----> application/json
+    3.events----------> just push the event
+    4.active----------> click on active
+    5.add webhook
+
+4.go to jenkins
+   1.create a pipeline
+   2.name --------my-pipline
+   3.click on-----GitHub hook trigger for GITScm polling
+   4.pipeline from scm
+   5.script path---pipeline
+   6.apply and save
+
+5.add object on the docker repo it can automatically push the object's from the repository
+ 
+#######################################################################################################################################################################
+
+implement jenkins agent on cloud ec2 (launch agent on demand) 
+
+
+
+#######################################################################################################################################################################
+
+create  a jenkins pipeline and variablize the ecr repo for exa. stage and prod
+
+#######################################################################################################################################################################
+
+create a jenkins pipeline to promote the img  from stage ecr to prod ecr  
+
+#######################################################################################################################################################################
+
+create a jenkins pipeline in which we have to implement auto increament the version of docker img for exa. 0.0.1 to  0.0.2
+
+#######################################################################################################################################################################
+
+BUILD AFTER OTHER PROJECTS ARE BUILD
+
+1.create a first pipeline
+   1.name--------> pipeline-1
+   2.do not build the pipeline
+
+2.create a 2nd pipeline
+   1.name--------> pipeline-2
+   2.Build after other projects are built
+         1.project to watch----> pipeline-1
+
+3.build the 1st pipeline when you build the 1st pipeline and its completed the 2nd pipeline automatically triggered.
+
+
+#######################################################################################################################################################################
+
+create roleback authentication system in jenkins
+
+
+#######################################################################################################################################################################
+
+IMPLEMENT JENKINS BACKUP FOR ALL THE PIPELINE (THIN-BACK)
+
+1.go to manage jenkins-----> plugins-----> available-plugins-------> backup---------> install and restart
+
+2.click on the manage jenkins
+    1.thin-backup at last
+         1.Backup directory----->/opt/
+         2.Backup schedule for full backups------->0 0 * * * 
+         3.max no of backup sets------------------>-1 -----------------------#-1 means unlimited
+         4.Wait until Jenkins is idle to perform a backup------->120
+         5.you can select mulitple backup options here
+         6.create
+
+3.backup now
+4.chmod -R 777 /opt/
+5.check the file on the /opt/ on the jenkins-server
+
+#######################################################################################################################################################################
+
+IMPLEMNET JENKINS BACKUP (BACKUP)
+
+1.go to manage jenkins-----> plugins-----> available-plugins-------> backup---------> install and restart
+
+2.click on the manage jenkins
+     1.at last click on the backup-manager
+     2.Hudson root directory-------->/var/lib/Jenkins
+     3.Backup directory------------->/opt
+     4.format----------------------->zip
+     5.filename template------------>jenkins-backup
+     6.you can choose which content you want to backup
+     7.save
+
+2.go to jenkins-server
+     1.chmod -R 777 /opt
+     
+3.on the jenkins---> click on the backup hudson configuration
+  
+4.check on the server
+    1.cd /opt
+    2.ls 
+       jenkins-backup
+
+#######################################################################################################################################################################
+
+IMPLEMENT JENKINS WORKSPACE CLEAUP METHOD
+
+1.create a job (freestyle)
+    1.name------> cleanup-job
+    2.execute shell
+ 
+    #!/bin/bash
+    # Define the directory where Jenkins stores workspaces
+    WORKSPACES_DIR="/var/lib/jenkins/workspace"
+
+    # Remove workspaces older than X days 
+    find "$WORKSPACES_DIR" -maxdepth 1 -type d -mtime +2 -exec rm -rf {} \;
+
+    # Optional: Print a message
+    echo "Workspace cleanup completed."
+
+2.build the job
+3.check on the jenkins-server
+   ls /var/lib/jenkins/workspace
+
+#######################################################################################################################################################################
+
+implement  jenkins shared library 
+
+#######################################################################################################################################################################
+
+implement  jenkins try catch error  method in our standard pipeline
+
+
+
+#######################################################################################################################################################################
+
+create multiple jenkins pipeline and multiple  ec2 agents which will be create on demand number  of executer  one per agent make them run on different agent which will  be segregated by the labels \
+
+#######################################################################################################################################################################
+
+create multi branch pipeline 
+
+#######################################################################################################################################################################
+
+ 
+create a jenkins pipeline to install the docker package in our ec2 inst. if the docker is already exist then uninstall it via pipeline only
+
+#######################################################################################################################################################################
+
+create a jenkins pipeline to launch an ec2 inst. and install tomcat and deploy student.war which  should  be build by maven only inside pipeline . 
+
+#######################################################################################################################################################################
+
+JENKINS WITH ANSIBLE:-
+
+1.create a Jenkins server
+2.create a node server
+
+3.on Jenkins server
+ 1. sudo apt update
+ 2. sudo apt install ansible -y
+ 3.ansible --version
+ 4..cd /etc/ansible/hosts
+    { ip of node }
+
+❗ PROBLEM:-
+ 5.but not work to excute the playbook because Jenkins uses the Jenkins user 
+ 6.we create the Jenkins user on the node instance as well.
+
+4.On node server
+  1.useradd Jenkins
+  2.passwd Jenkins
+  3.usermod -aG sudo jenkins
+
+5.on Jenkins server
+    su -s /bin/bash Jenkins
+    bash-$ ssh-keygen
+    bash-$ ssh-copy-id Jenkins@<node_ip>
+    bash-$ ssh Jenkins@<node_ip>
+    bash-$ exit
+
+< Manage Jenkins → Plugins → Available → Search "Ansible" → Install >
+
+7.Create Jenkins Job (Freestyle)
+   1.create a job ---> freestyle project
+   2.add build step --> invoke ansible playbook
+   3.playbook path ---> /etc/ansible/playbooks/first_pb.yml
+   4.Credentials:
+        Choose SSH Username with Private Key → Jenkins
+          1. ssh username with private key
+                   username ---> Jenkins
+                   private key-> enter directly <id_rsa> which is created with ssh-keygen
+                       id   ---> jenkins-ansible-key
+   4.save and build now
+
+
+{ NOTE:- on Jenkins server my playbooks are in /etc/ansible/playbook/ thats why i am giving these path }
+
+Now Jenkins will run Ansible with SSH access to the Node server...
+
+1.vim first_pb.yml
+
+---
+- name: Test playbook
+  hosts: node
+  become: yes
+
+  tasks:
+    - name: Ping the server
+      ping:
+
+
+#######################################################################################################################################################################
+
+PROJECT---> { REMOTE WEBSERVER CHANGES }
+
+steps:-1.apache server on the node-server
+       2.Jenkins on the the jenkins-server
+       3.code on the github
+
+we want to change the webpage on the node-server our code is present on the git
+
+working:-
+  
+GIT -----------> Jenkins server ---------> Node-Server (apache webserver)
+
+------------------------------------------------------------------------------------------
+
+1.On node-server
+   1.yum install httpd -y
+   2.systemctl start httpd 
+   3.systemctl enable httpd 
+   4.systemctl status httpd
+   5.useradd Jenkins
+   6.passwd jenkins
+   7.usermod -aG wheel jenkins -----> #add Jenkins user into the group wheel
+
+2.on repository <https://github.com/mayurpandit25/demo-.git>
+   1.index.html 
+
+3.on my Jenkins-server
+  1.cd /etc/ansible/hosts/
+    { node_ip}
+  2..mkdir playbook
+
+vim webserver_update.yml
+
+---
+- name: upload new code and restart the service
+  hosts: <node_ip>
+  vars: 
+    - app: httpd
+ 
+  tasks: 
+  - name: place custom html file
+    copy:  
+      src: /var/lib/Jenkins/workspace/webserver_update/index.html
+      dest: /var/www/html/index.html
+    become: true
+
+  - name: start the service
+    service: 
+      name: httpd
+      state: restarted
+      enabled: yes
+    become: true
+
+4.create a job
+   1.name -----> webserver_update 
+   2.freestyle project
+   3.build-trigger----> poll scm ----> * * * * * 
+   3.scm ----> git ---> https://github.com/mayurpandit25/docker-.git ----> branch (main)
+   4.add build step --> invoke ansible playbook ----> /etc/ansible/playbooks/webserver_update.yml
+   5.advanced --------> add extra variable
+        key ----------> ansible_become_pass
+	value --------> (user_Jenkins_password_from_node)
+   6.post-build actions-----> email notifications -----> send email for unstable build
+   7.save
+   8.build step
+
+{ Note:- when u edit in the repository your repo automatically build and also u get the notifications on the mail }
+
+#######################################################################################################################################################################
+
+ENVIRONMENTAL VARIABLES JENKINS:-
+
+(PRE-DEFINED VARIABLEs)
+
+1.create a job
+  1.name ---- myjob
+  2.freestyle
+  3.execute shell ---> echo $WORKSPACE
+  4.save and build
+
+---------------------------------------------------------------------------------
+
+GLOBAL VARIABLE:-
+
+1.manage Jenkins ----> system ----> global properties ----> environment variables
+  { name ---> server 
+    value --> Jenkins }
+
+2.create a job
+  1.name ---- myjob
+  2.freestyle
+  3.execute shell ---> echo $server
+  4.save and build
+
+#######################################################################################################################################################################
+

@@ -1,0 +1,150 @@
+Deploy tomcat in k8s with 5 replicas and implement reverse proxy on it via nginx as a reverse proxy with deployment in cluster use configmap
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Create a tomcat-deployment.yaml** 
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tomcat-deployment
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: tomcat
+  template:
+    metadata:
+      labels:
+        app: tomcat
+    spec:
+      containers:
+      - name: tomcat
+        image: mayurpandit25/student:v2 -----------------#add your image 
+        ports:
+        - containerPort: 8080
+
+2.kubectl apply -f tomcat-deployment.yaml
+
+
+**Create a tomcat-service.yaml**
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: tomcat-service
+spec:
+  selector:
+    app: tomcat
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+
+2.kubectl apply -f tomcat-service.yaml
+
+
+**Create a nginx-deployment.yaml**
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+
+2.kubectl apply -f nginx-deployment.yaml
+
+
+**Create a nginx-configmap.yaml**
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+data:
+  default.conf: |
+    server {
+      listen 80;
+
+      location / {
+        proxy_pass http://tomcat-service:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+      }
+    }
+
+
+2.kubectl apply -f nginx-configmap.yaml
+
+
+**Update the nginx-deployment.yaml to include the volume mount for the ConfigMap**
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: nginx-config-volume
+          mountPath: /etc/nginx/conf.d
+      volumes:
+      - name: nginx-config-volume
+        configMap:
+          name: nginx-config
+
+2.kubectl apply -f nginx-deployment.yaml
+3.kubectl get all -o wide
+
+pod/nginx-deployment-65974d9d87-mxwdm   1/1     Running   0          84s   192.168.1.8   node01         <none>           <none>
+pod/tomcat-deployment-c4f66b587-6v6mq   1/1     Running   0          5m    192.168.0.5   controlplane   <none>           <none>
+pod/tomcat-deployment-c4f66b587-c4kzl   1/1     Running   0          5m    192.168.1.5   node01         <none>           <none>
+pod/tomcat-deployment-c4f66b587-l8rsq   1/1     Running   0          5m    192.168.1.6   node01         <none>           <none>
+pod/tomcat-deployment-c4f66b587-nf4zv   1/1     Running   0          5m    192.168.1.4   node01         <none>           <none>
+pod/tomcat-deployment-c4f66b587-vd6x8   1/1     Running   0          5m    192.168.0.4   controlplane   <none>           <none>
+
+4.curl 192.168.1.8/student/ ----------------u get the student page
+
+5.kubectl get svc 
+
+NAME                     TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/kubernetes       ClusterIP   10.96.0.1      <none>        443/TCP    9d    <none>
+service/tomcat-service   ClusterIP   10.99.239.15   <none>        8080/TCP   13m   app=tomcat
+
+6.curl 10.99.239.15:8080 -----------------u get the tomcat page directly with the clusterIP
+
+note:- when u hit the nginx pod you will get the tomcat page because of reverse proxy that we configured
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+

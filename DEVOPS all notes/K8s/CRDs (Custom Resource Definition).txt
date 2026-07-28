@@ -1,0 +1,125 @@
+CRDs (Custom Resource Definition)
+
+=======================================================================================================================================================================
+
+EXAMPLE:-
+
+1.Define resource
+
+apiVersion: v1
+kind: Pod
+metadata: 
+  name: mypod
+  labels: 
+    app: myapp
+spec: 
+  containers: 
+  - name: mycontainer
+    image: nginx
+
+2.Custom resource
+
+kind: DevopsBatch
+spec: 
+  name: 
+  duration: 
+  platform: 
+  mode:
+
+---------------------------------------------------------------------------------------
+
+1.mkdir crd
+2.cd crd
+
+DEFINE THE CUSTOM RESOURCE:-
+
+3.vim devops-crd.yaml
+
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: devopsbatches.mayur.com
+spec:
+  group: mayur.com
+  scope: Namespaced
+  names:
+    plural: devopsbatches
+    singular: devopsbatch
+    kind: DevOpsBatch
+    shortNames:
+      - batches
+      - junoon
+  versions:
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+                - name
+                - duration
+                - platform
+                - mode
+              properties:
+                name:
+                  type: string
+                  description: "Name of the DevOps batch"
+                duration:
+                  type: string
+                  description: "Duration of the batch"
+                platform:
+                  type: string
+                  description: "Platform hosting the batch"
+                mode:
+                  type: string
+                  description: "Live or Recorded"
+
+
+4.kubectl apply -f devops-crd.yaml
+5.kubectl get crd
+  { devopsbatches.mayur.com }
+
+
+CREATION OF CUSTOM RESOURCE YAMLs:-
+
+6.vim devops-cr.yaml
+
+apiVersion: mayur.com/v1
+kind: DevOpsBatch
+metadata:
+  name: batch-1
+spec:
+  name: DevOps Batch 1
+  duration: 3 months
+  platform: mayur.com
+  mode: Live
+
+7.kubectl apply -f devops-cr.yaml
+8.kubectl get devopsbatches
+  { batch-1 }
+
+9.vim devops-cr2.yaml
+
+apiVersion: mayur.com/v1
+kind: DevOpsBatch
+metadata:
+  name: batch-2
+spec:
+  name: DevOps Batch 2
+  duration: 3 months
+  platform: mayur.com
+  mode: Live/Recorded
+
+10.kubectl apply -f devops-cr2.yaml
+11.kubectl get devopsbatches
+   { batch-1 }
+   { batch-2 }
+
+12.kubectl describe devopsbatch batch-1
+13.kubectl describe devopsbatch batch-2
+
+=======================================================================================================================================================================

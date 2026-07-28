@@ -1,0 +1,192 @@
+                                                                             **GRAFANA**
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.graphana basically a monitoring tools mainly focuses on storing of logs it provides the dashboard where we can see the logs in a visualize form
+
+2.it provides the obserability monitoring logiing and alerting
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**LOKI**
+
+1.basically we implement the loki with the grafana generally used for the storing only the logs
+2.its a datastore for log storing
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**PROMTAIL**
+
+1.promtail generally used for capturing the logs from the various sources
+
+2.and it can give these all the logs to the loki
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**PROMETHEUS**
+
+1.prometheus is a tool used for monitoring of logs it mainly focuses on the storing of the metrics
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**practical on grafana**
+
+1.create a instance
+   1.name-----grafana
+   2.machine--ubuntu
+   3.type-----t2.micro
+   4.create a instance
+
+2.Install Grafana on Ubuntu
+sudo apt-get install -y apt-transport-https
+sudo apt-get install -y software-properties-common wget
+sudo wget -q -O /usr/share/keyrings/grafana.key https://apt.grafana.com/gpg.key
+
+3.install the stable release
+echo "deb [signed-by=/usr/share/keyrings/grafana.key] https://apt.grafana.com stable main" | sudo tee -a /etc/apt/sources.list.d/grafana.list
+
+3.update the server
+sudo apt-get update
+sudo apt-get install grafana
+
+4.To start Grafana Server
+sudo /bin/systemctl start grafana-server
+sudo /bin/systemctl enable grafana-server
+sudo /bin/systemctl status grafana-server
+
+5.add the port-3000 on the server
+{public_ip:3000}
+username---admin
+password---admin
+
+6.install docker
+sudo apt install docker.io -y
+sudo systemctl start docker
+sudo systemctl enable docker
+
+7.mkdir grafana_configs
+8.cd grafana_configs
+
+9.Install Loki and Promtail using Docker
+
+10.download loki config
+wget https://raw.githubusercontent.com/grafana/loki/v2.8.0/cmd/loki/loki-local-config.yaml -O loki-config.yaml
+
+11.Run Loki Docker container
+docker run -d --name loki -v $(pwd):/mnt/config -p 3100:3100 grafana/loki:2.8.0 --config.file=/mnt/config/loki-config.yam
+
+12.download the promtail config
+wget https://raw.githubusercontent.com/grafana/loki/v2.8.0/clients/cmd/promtail/promtail-docker-config.yaml -O promtail-config.yaml
+
+13.Run Promtail Docker container
+docker run -d --name promtail -v $(pwd):/mnt/config -v /var/log:/var/log --link loki grafana/promtail:2.8.0 --config.file=/mnt/config/promtail-config.yaml
+
+14.cat loki-config.yaml
+
+15.cat promtail-config.yaml
+
+16.add the port-3100 on the server
+{public_ip:3100/ready} ----#ready use for checking whether it is ready or not
+{public_ip:3100/metrics}---#metrics use for checking the metrics
+
+17.To store the metrics on the grafana
+{public_ip:3000}
+1.add the data source
+2.click on the loki
+   1.url----http://localhost:3100/ -------#add the loki url here
+   2.save and test
+   3.click on the explore
+   4.label filter---job
+     select value---varlogs
+
+these logs path is stored on the vim promtail_config.yaml
+
+18.to store the grafana logs via loki
+1.vim promtail_config.yaml
+- targets:
+    - localhost
+  labels:
+    job: grafanalogs
+    __path__: /var/log/grafana/*log
+
+19.restart the server or container
+docker restart promtail
+
+20.{public_ip:3000}
+   label filter----job
+   select value----grafanalogs
+
+21.create a dashboard
+  label filter-----job
+  select value-----varlogs
+
+1.add to dashboard
+2.open dashboad
+3.click on the add---visualization
+
+22.install nginx 
+sudo apt install nginx -y
+sudo systemctl start nginx
+sudo systemctl enable nginx
+
+23.label filter----job
+   select value----varlogs
+   line contains---nginx
+   run query
+
+24.open visulization suggestions
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

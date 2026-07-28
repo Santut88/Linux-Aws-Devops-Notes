@@ -1,0 +1,76 @@
+implement ha-proxy container as a load balancer 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+What is HAProxy?
+HAProxy (High Availability Proxy) is a TCP/HTTP load balancer and proxy server that allows a webserver to spread incoming requests across multiple endpoints. This is useful in cases where too many concurrent connections over-saturate the capability of a single server. Instead of a client connecting to a single server which processes all of the requests, the client will connect to an HAProxy instance, which will use a reverse proxy to forward the request to one of the available endpoints, based on a load-balancing algorithm.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+STEPS:-
+
+1.create a network
+  docker network create mynetwork
+
+2.mkdir backend_server1
+  cd backend_server1
+  echo "server1" > index.html
+  docker run -d -p 8081:80 --name backend_server1 --network mynetwork nginx:latest
+  docker cp ./index.html backend_server1:/usr/share/nginx/html/index.html
+
+3.mkdir backend_server2
+  cd backend_server2
+  echo "server2" > index.html
+  docker run -d -p 8082:80 --name backend_server2 --network mynetwork nginx:latest
+  docker cp ./index.html backend_server2:/usr/share/nginx/html/index.html
+
+3.docker ps
+
+4.curl localhost:8081
+  server1
+
+5.curl localhost:8082
+  server2
+
+6.vim haproxy.cfg
+
+global
+    log stdout format raw local0
+
+defaults
+    log     global
+    mode    http
+    option  httplog
+    option  dontlognull
+    timeout connect 5000
+    timeout client 50000
+    timeout server 50000
+
+frontend http_front
+    bind *:80
+    default_backend http_back
+
+backend http_back
+    balance roundrobin
+    server server1 backend_server1:80 check
+    server server2 backend_server2:80 check
+
+7.vim Dockerfile_haproxy
+FROM haproxy:latest
+COPY haproxy.cfg /usr/local/etc/haproxy/haproxy.cfg
+
+8.build the image
+  docker build -t haproxy_lb -f Dockerfile_haproxy . 
+
+9.run the container
+  docker run -d --name haproxy_container --network mynetwork -p 80:80 haproxy_lb
+
+10.curl localhost
+   server1
+   server2
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+  

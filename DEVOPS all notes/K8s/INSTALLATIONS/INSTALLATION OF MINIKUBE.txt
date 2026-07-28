@@ -1,0 +1,62 @@
+INSTALLATION OF MINIKUBE AMAZON-LINUX
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.Create a instance (centos 7)
+      1.name-------minikube
+      2.type-------t2.medium
+      3.sg---------ssh,http,https
+      4.storage----20GB
+
+2.Then install docker (refer docker docs)
+      1.sudo yum install -y yum-utils
+      2.sudo yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+      3.sudo yum install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      4.systemctl start docker
+      5.systemctl enable docker
+      6.systemctl status docker
+
+3.Installing minikube
+      1.curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+      2.sudo install minikube-linux-amd64 /bin/minikube
+      
+4.Start your cluster
+      1.minikube start --force
+      2.minikube version
+
+5.Installing kubectl (refer aws docs)
+      1.curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.23.17/2023-08-16/bin/linux/amd64/kubectl
+      2.openssl sha1 -sha256 kubectl
+      3.chmod +x ./kubectl
+      4.mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$HOME/bin:$PATH
+      5.echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc
+      6.kubectl version --short --client
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+MINIKUBE INSTALLING ON UBUNTU
+
+install docker ====>>>
+sudo apt update -y && sudo apt upgrade -y
+sudo apt install -y ca-certificates curl gnupg lsb-release apt-transport-https
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt update -y
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl start docker && sudo systemctl enable docker
+sudo usermod -aG docker $USER
+
+installing minikube ====>>>
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+minikube start --driver=docker --force
+minikube version
+
+installing kubectl ====>>>
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+chmod +x kubectl
+sudo mv kubectl /usr/local/bin/
+kubectl version --client --output=yaml
+
+************************************************************************************************************************************************************************

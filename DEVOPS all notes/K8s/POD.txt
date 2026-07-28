@@ -1,0 +1,47 @@
+**POD CREATION USING YML:-
+
+====================================================================================================================
+
+1.create a pod.yml file in vs-code
+  
+apiVersion: v1
+kind: Pod
+metadata:
+    name: mypod
+    labels:
+      app: myapp
+      env: devops
+spec: 
+    containers:
+	  - name: nginx
+	    image: nginx
+	    ports:
+	      - name: http
+		containerPort: 80
+	 - name: tomcat
+           image: tomcat
+           ports: 
+             - name: tom 
+               containerPort: 8080	
+
+
+2.git add .
+3.git commit -m "pod.yml"
+4.git push origin main 
+
+5.go to killerkoda
+6.git clone (paste link of repo) 
+7.cd kubernetes-b5
+8.ls
+9.kubectl apply -f pod.yml -----------------------------------to create a pod
+
+10.to create a alias of kubectl  -----------------------------for setting the alias
+     1.vim /etc/profile
+     2.alias k='kubectl'
+11.k get pods -o wide 
+12.curl (ip of pod) 
+
+13.kubectl describe pod my-pod -------------------------------to describe the pod
+14.kubectl logs my-pod ---------------------------------------to check all the log related to a pods
+
+====================================================================================================================

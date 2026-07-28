@@ -1,0 +1,78 @@
+										NODE-AFFINITY
+
+***********************************************************************************************************************************************************************
+
+    Node Affinity is a rule that tells Kubernetes scheduler to schedule the pod on a particular node.
+
+1.mkdir nodeaffinity
+2.cd nodeaffinity
+
+3.kubectl get nodes
+  controlplane     Ready    control-plane   30d   v1.30.0
+  worker-node1     Ready    <none>          30d   v1.30.0
+
+4.kubectl label node worker-node1 type=frontend
+5.kubectl get nodes --show-labels
+  worker-node1   Ready   <none>   ...   type=frontend
+
+----------------------------------------------------
+
+6.vim namespace.yml
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nodeaffinity
+
+7.kubectl apply -f namespace.yml
+
+----------------------------------------------------
+
+8.vim deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apache-deployment
+  namespace: nodeaffinity
+  labels:
+    app: apache
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apache
+  template:
+    metadata:
+      labels:
+        app: apache
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: type
+                operator: In
+                values:
+                - frontend
+      containers:
+      - name: apache
+        image: httpd:latest
+        ports:
+        - containerPort: 80
+
+9.kubectl apply -f deployment.yml
+
+10.kubectl get pods -o wide -n nodeaffinity
+   apache-deployment   1/1     Running   0      20s   10.244.1.5   worker-node1
+
+***********************************************************************************************************************************************************************
+
+Notes:-
+
+1.NodeAffinity = Advanced form of nodeSelector
+2.Helps schedule pods on specific nodes based on labels
+3.Useful for separating workloads (e.g., frontend, backend, GPU, storage-heavy nodes)
+
+***********************************************************************************************************************************************************************

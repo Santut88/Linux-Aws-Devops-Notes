@@ -1,0 +1,349 @@
+								**AUTOSCALING** --->>> ON MINIKUBE
+
+***********************************************************************************************************************************************************************
+
+**Types of autoscaling:-
+   1.vertical scaling:- 
+        In vertical scaling generally we can add resources or modifying resources like their instance type as well as storage 
+   2.horizontal scaling:- 
+        In horizontal scaling we can scale up or scale down the resources means creating multiple pods as existing configuration of pod 
+   3.cluster autoscaling:- 
+        automatically add or removes nodes in a cluster based on resources requests from pod
+
+**why we need pods autoscaling:-
+1.if suppose i have a pod and these pod utilize all the resources of a node then we must create a node
+2.these thing happens or creating nodes we can generally add limitations on the pod 
+3.means if the pod utilize the 70% resources of a node after that it can automatically create a pod of a existing configuration of a pod.
+
+**metric server**
+1.it is nothing but a collection of data
+2.it can capture all the data of running server means it can monitor the processes of a running container
+
+***********************************************************************************************************************************************************************
+
+1.create a folder (autoscaling)
+
+1.create namespace.yml
+
+apiVersion: v1
+kind: Namespace
+metadata: 
+  name: apache
+
+git add .
+git commit -m "ns" 
+git push origin main
+
+---------------------------------------
+
+2.create a service.yml
+
+apiVersion: v1
+kind: Service
+metadata: 
+  name: apache-service
+  labels: 
+    app: apache
+    env: devops
+  namespace: apache
+spec: 
+  type: ClusterIP
+  selector: 
+    app: apache
+  ports: 
+  - name: myapacheport
+    protocol: TCP
+    port: 80                         #expose port
+    targetPort: 80                   #container port
+
+git add .
+git commit -m "service" 
+git push origin main
+
+---------------------------------------
+
+3.create a hpauto.yml
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apache-hpa
+  namespace: apache
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apache-deployment
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
+
+3.git add .
+4.git commit -m "hpauto.yml
+5.git push origin main
+
+---------------------------------------
+
+4.create a deployment.yml 
+
+apiVersion: apps/v1 
+kind: Deployment
+metadata:
+  name: apache-deployment
+  labels:
+    app: apache
+    env: devops
+  namespace: apache
+spec:
+  replicas: 1
+  selector: 
+    matchLabels:
+      app: apache
+  template:
+    metadata:
+      name: my-apache-pod
+      labels:
+        app: apache
+    spec:
+      containers:
+      - name: apache
+        image: httpd:latest
+        ports:
+        - containerPort: 80
+        resources:
+          requests: 
+            cpu: 100m
+            memory: 128Mi
+          limits: 
+            cpu: 200m
+            memory: 256Mi
+
+7.git add .
+8.git commit -m "deploy" 
+9.git push origin main
+
+10.go to server
+11.git clone (paste repo) ------------------------------#To clone the repo
+12.cd k8s
+13.cd autoscaling
+
+14.kubectl apply -f namespace.yml
+15.kubectl apply -f service.yml
+16.kubectl apply -f deployment.yml 
+17.kubectl apply -f hpauto.yml 
+
+17.kubectl get all -n apache
+
+*********************************************************************************************
+
+TO ENABEL THE METRIC-SERVER
+19.minikube addons list | grep metrics-server -----------#To check metric server
+21.minikube addons enable metrics-server ----------------#To enable metric server
+
+21.kubectl top nodes
+22.kubectl top pods -n apache ---------------------------#To check cpu-utilization of pod
+
+*********************************************************************************************
+
+TO DOWNLOAD THE STRESS-COMMAND
+23.wget http://archive.ubuntu.com/ubuntu/pool/universe/s/stress/stress_1.0.4-6_amd64.deb -------------------- #To install stress/ubuntu
+
+TO COPY THE COMMAND INTO THE CONTAINER-POD
+24.kubectl cp (package) my-apache-pod:/opt ----------------#To copy package in container
+
+25.kubectl exec -it my-apache-pod -n apache -- bash -------#To enter in container
+26.cd /opt
+28.dpkg -i (package name) ---------------------------------#Installing ubuntu package
+30.stress                                 
+31.stress --cpu 80 --io 4 --vm 2 --vm-bytes 128m --timeout 20s 
+
+32.create a duplicate terminal/instance
+33.kubectl get hpa -n apache
+34.kubectl get pods -n apache
+
+       1.my-apache-pod
+       2.my-apache-pod
+       3.my-apache-pod
+
+  creating three pods
+
+*********************************************************************************************
+
+TO QUICKLY ADD THE STRESS RUN SIMPLE COMMAND RATHER THAN DOWNLOADING PACKAGE:-
+
+while true; do :; done
+
+=======================================================================############====================================================================================
+
+								**AUTOSCALING** --->>> ON KIND
+
+1.create a folder (autoscaling)
+
+1.create namespace.yml
+
+apiVersion: v1
+kind: Namespace
+metadata: 
+  name: apache
+
+git add .
+git commit -m "ns" 
+git push origin main
+
+---------------------------------------
+
+2.create a service.yml
+
+apiVersion: v1
+kind: Service
+metadata: 
+  name: apache-service
+  labels: 
+    app: apache
+    env: devops
+  namespace: apache
+spec: 
+  type: ClusterIP
+  selector: 
+    app: apache
+  ports: 
+  - name: myapacheport
+    protocol: TCP
+    port: 80                         #expose port
+    targetPort: 80                   #container port
+
+git add .
+git commit -m "service" 
+git push origin main
+
+---------------------------------------
+
+3.create a hpauto.yml
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apache-hpa
+  namespace: apache
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apache-deployment
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
+
+3.git add .
+4.git commit -m "hpauto.yml
+5.git push origin main
+
+---------------------------------------
+
+4.create a deployment.yml 
+
+apiVersion: apps/v1 
+kind: Deployment
+metadata:
+  name: apache-deployment
+  labels:
+    app: apache
+    env: devops
+  namespace: apache
+spec:
+  replicas: 1
+  selector: 
+    matchLabels:
+      app: apache
+  template:
+    metadata:
+      name: my-apache-pod
+      labels:
+        app: apache
+    spec:
+      containers:
+      - name: apache
+        image: httpd:latest
+        ports:
+        - containerPort: 80
+        resources:
+          requests: 
+            cpu: 100m
+            memory: 128Mi
+          limits: 
+            cpu: 200m
+            memory: 256Mi
+
+7.git add .
+8.git commit -m "deploy" 
+9.git push origin main
+
+---------------------------------------
+
+10.go to server
+11.git clone (paste repo) ------------------------------#To clone the repo
+12.cd k8s
+13.cd autoscaling
+
+14.kubectl apply -f namespace.yml
+15.kubectl apply -f service.yml
+16.kubectl apply -f deployment.yml 
+17.kubectl apply -f hpauto.yml 
+
+16.kubectl get pods -n apache
+17.kubectl get all -n apache
+18.kubectl get hpa -n apache
+
+######################################################################
+
+TO ENABLE THE METRIC-SERVER ON-KIND:-
+
+INSTALL THE METRICS-SERVER
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+
+EDIT THE METRICS-SERVER
+kubectl -n kube-system edit deployment metrics-server
+
+ADD SECURITY BYPASS TO DEPLOYMENT UNDER 'CONTAINER.ARGS'
+- --kubelet-insecure-tls
+- --kubelet-preferred-address-types=InternalIP,Hostname,ExternalIP
+
+RESTARTS THE DEPLOYMENT
+kubectl -n kube-system rollout restart deployment metrics-server
+
+VERIFY...
+kubectl get pods -n kube-system
+kubectl top nodes
+kubectl top pods -n apache
+
+###################################################################### 
+
+CREATE A LOAD-GENERATOR POD
+
+kubectl run -i --tty load-generator --image=busybox -n apache -- /bin/sh
+
+==>> while true; do wget -q -O- http://apache-service.apache.svc.cluster.local; done
+
+create a duplicate terminal/instance
+kubectl get hpa -n apache
+kubectl get pods -n apache
+
+     1.my-apache-pod
+     2.my-apache-pod
+     3.my-apache-pod
+
+ creating three pods
+
+=======================================================================================================================================================================

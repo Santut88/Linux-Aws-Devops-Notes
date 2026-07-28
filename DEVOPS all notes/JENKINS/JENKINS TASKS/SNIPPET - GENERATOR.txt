@@ -1,0 +1,206 @@
+SNIPPET - GENERATOR:-
+
+<public_ip:8080/pipeline-syntax/>
+=======================================================================================================================================================================
+
+A.ECHO 
+
+1.sample step
+  echo: print message
+
+2.message
+   hello from Jenkins
+
+3.generate pipeline script
+   echo "hello from Jenkins"
+
+4.use in pipeline:-
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Print Message') {
+            steps {
+                echo 'Hello from Jenkins Pipeline!'
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+B.SH-RUN SHELL COMMAND:-
+
+1.sample step
+  sh: Shell Script
+
+2.command
+  ls -l
+
+3.generate pipeline script
+  sh 'ls -l'
+
+4.use in pipeline:-
+
+pipeline {
+    agent any
+
+    stages {
+        stage('List Files') {
+            steps {
+                sh 'ls -l'
+            }
+        }
+    }
+}
+ 
+
+------------------------------------------------------------------------------------------------------
+
+C. GIT-checkout Git Repo
+
+1.sample step
+  git: Git
+
+2.Repository URL:
+  https://github.com/mayurpandit25/docker-.git
+
+3.branch
+  main
+
+4.Generate pipeline Script
+  git branch: 'main', url: 'https://github.com/user/repo.git'
+
+5.use in pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout Code') {
+            steps {
+                git branch: 'main', url: 'https://github.com/user/repo.git'
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+D. with Credentials – Use Credentials
+
+1.sample step
+  withCredentials: Bind credentials to variables
+
+2.credentials
+  Credential Type: Secret Text
+  Credentials ID: My Token
+  variable:	  TOKEN
+    
+3.Generate Pipeline Script
+withCredentials([string(credentialsId: 'MyToken', variable: 'TOKEN')]) {
+    sh 'echo $TOKEN'
+}
+
+4. Use in Pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Use Credentials') {
+            steps {
+                withCredentials([string(credentialsId: 'MyToken', variable: 'TOKEN')]) {
+                    sh 'echo $TOKEN'
+                }
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+E. GIT – Clone Repository
+
+1.sample step
+  git: Git
+
+2.fields:
+  url:	  https://github.com/mayurpandit25/docker-.git
+  branch: main
+
+3.Generate Pipeline Script
+  git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+
+4. Use in Pipeline
+
+pipeline {
+    agent any
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+E. input – Wait for Approval
+
+1.sample step
+  input: Input step
+
+2.message
+  Approve Deployment?
+
+3.Generate Pipeline Script
+  input message: 'Approve Deployment?', ok: 'Proceed'
+
+4. Use in Pipeline
+
+pipeline {
+    agent any
+    stages {
+        stage('Approval') {
+            steps {
+                input message: 'Approve Deployment?', ok: 'Proceed'
+            }
+        }
+    }
+}
+
+------------------------------------------------------------------------------------------------------
+
+F. timeout – Stop Stage After Time
+
+1.sample step
+  timeout: Enforce time limit
+
+2.timeout
+  timeout:- 5
+  unit: MINUTES
+
+3.Generate Pipeline Script
+  timeout(time: 5, unit: 'MINUTES') {
+    sh 'sleep 600'
+}
+
+4.Use in Pipeline 
+
+pipeline {
+    agent any
+    stages {
+        stage('Timeout Example') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    sh 'sleep 600'
+                }
+            }
+        }
+    }
+}
+
+=======================================================================================================================================================================

@@ -1,0 +1,106 @@
+**CREATE A CLUSTER-IP SERVICE USING YAML:-
+
+====================================================================================================================
+
+1.clusterip.yml
+
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc
+  labels: 
+    app: my-svc
+    env: devops
+spec:
+  type: ClusterIP 
+  selector:
+    app: myapp
+  ports: 
+    - name: http
+      protocol: TCP 
+      port: 80
+      targetPort: 80
+
+
+2.git add .
+  git commit -m "clusterIP"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paste link of repo)
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f ClusterIP.yml
+     5.kubectl get svc
+
+====================================================================================================================
+
+**CREATE A NODEPORT SERVICE USING YAML:-
+
+1.nodeportservice.yml
+
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc-node
+  labels: 
+    app: my-svc-node
+    env: devops
+spec:
+  type: NodePort
+  selector:
+    app: myapp
+  ports: 
+    - name: http
+      protocol: TCP 
+      port: 80
+      targetPort: 80
+
+
+2.git add .
+  git commit -m "NodePort"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paste the link of repo)
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f NodePortservice.yml
+     5.kubectl get svc 
+
+====================================================================================================================
+
+**CREATE A LOAD-BALANCER SERVICE USING YAML:-
+
+1. loadbalancer.yml
+
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc-lb
+  labels: 
+    app: my-svc-lb
+    env: devops
+spec:
+  type: LoadBalancer
+  selector:
+    app: myapp
+  ports: 
+    - name: http
+      protocol: TCP 
+      port: 80
+      targetPort: 80
+
+
+2.git add .
+  git commit -m "loadbalancer"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paste the link of repo)
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f loadbalancer.yml
+     5.kubectl get svc 
+
+====================================================================================================================

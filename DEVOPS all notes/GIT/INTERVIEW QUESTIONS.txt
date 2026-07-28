@@ -1,0 +1,296 @@
+									**INTERVIEW QUESTIONS**
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.the centralised version control tools
+    1.cvs
+    2.svn
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+2.while the distributed version control tool
+    1.git
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+3.what is fork
+--->
+fork is a entire copy of a x user which we can add in our repo
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+4.what are the files that are created in the .git
+--->
+1.refs and object----> so every file you create inside git folder acts as a object
+2.hooks--------------> suppose you commit the passwords as well as api tokens so using hooks we can prevent these such things.
+3.config-------------> basically used for configuring the git credentials, secrets, tls, certificates
+4.head
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+git status------>tracks your file
+git add -------->add your file on the staging area
+git commit------>allocate the unique id for your object as well as store the file in the local repository
+git push ------->push the file on the remote repo from local repo
+git pull-------->pull the objects from the remote repo to local repo
+git clone------->cloning the entire repo in our system menas download the repo on the host
+git init-------->it can initialize all the files in the folder as well as it initialize a local repo for you
+git diff-------->check the changes on the object/file
+git log--------->to check the commited files
+git reset --hard (commit_id)---->switch from newest version to privious version
+git rm --cached (file_name)----->remove the file from staging area
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+5.branching strategies:-
+    1.master branch----->it is a main branch for merging all the codes
+    2.features branch--->it is a branch where we can write the code if we confident on the code and taste the code we can merge these branch to the main branch
+    3.release branch---->it is generally used for deploying only the application 
+    4.hotfixes branch--->whenever you make changes in hotfix branch so these changes in both master and release branch.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+6.which folder is created after run the git init command
+----> .git
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+7.what is the difference between clone and fork
+---->
+so cloning means we can simply download the particular repository to our system while fork means we can create the copy of the actual repository of x user to our repo.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+8.what is a git lifecycle
+--->
+in git lifecycle there are multiple components like
+1.git add------->adding the files on the staging area
+2.git commit---->commit the files means save the files on the local repository as well as assigning the unique id for the objects
+3.git push------>push the files on the remote repository
+4.git pull------>pull the files from the remote repo to local repo
+5.git clone----->download the repo in our system
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+9.what is the use of cherry-pick command
+--->
+basically cherry-pick command use for adding the another branch file to the main branch it works like a merge command.cherry-pick can only add the file that we want from that particular branch
+
+example:-
+1.git branch dev
+
+2.
+  vim file
+  this is my filgit checkout deve
+
+3.git add .
+4.git commit -m "file"
+
+5.git checkout master
+
+6.git log dev
+ { copy the commit id of a particular file }
+
+7.git cherry-pick {commit_id}
+
+8.the file is added on the main branch 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+10.what is the difference between { rebase/cherry-pick/merge }
+--->
+1.merge -------------->basically merge used for merging all the files from the another branch to the main branch
+
+2.rebase-------------->so rebase merge your file from another branch to the main branch but in a linear way.it can use only when we want the commits after which 
+                       commts in a linear way means basically a cycle of commits
+
+3.cherry-pick--------->basically used for adding the files that we want from another branch to the main branch
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+11.what is git
+--->
+git is a free and open source distributed version control system that enable you to store the different different types of code, merge the code, revert the code and maintains the versions of the code if the code is updated.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+12.what is version control system
+--->
+version control system is a collection of software tools that help a team to work together on the same project and allow them to manage changes to a file or set of data over time
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+13.why git is distributed version control system
+--->
+git basically allows you to store your code on the local repo as well as on the remote repository so if the remote repo should be down your code not be fully destroyed it also stores in your local repository also in a git there are the options for review the code if we add the code in the stages. and it is a fast compared because we can't connect to the internet 24/7.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+14.what is the difference between git and github
+--->
+git
+1.it is a software
+2.it is installed localy on the system
+3.it is a high quality version controll system
+4.it is a distributed version controll system for storing different different type of code and also maintains their version if the code is updated.
+5.it focused on version controll and code sharing.
+
+github:-
+1.it is service
+2.it is hosted in the web
+3.it is a cloud based hosting service
+4.it is own by microsoft and if you create a repo with the github bydefualt it created public repository
+5.it focused on centralised source code hosting.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+15.what are the various git repositories.
+--->
+1.github
+2.gitlab
+3.bitbucket
+4.sourceForge
+5.gitenterpize
+6.launchpad
+7.perfoce
+8.assembla
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+16.what are the states of file in git
+--->
+1.modified
+2.staged
+3.committed.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+17.advantages of git
+--->
+1.maintains the version of code
+2.branching capabilities
+3.faster release cycles
+4.maintains the integrity of source code
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+18.what is the difference between the gitpull and gitfetch
+--->
+
+1.git fetch:
+git fetch only downloads the changes from the remote repository to the local repository
+
+git pull:-
+git pull downloads the changes and also merges them into the current branch automatically.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+19.what is git clean command
+--->
+the git clean command removes the untracked files from the working directory
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+20.how to fix the broken commit
+--->
+git commit --amend -m "revised commit message"
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+21.what is source code management
+---> 
+it is nothing but the management of source code and its version so multiple developers can work together without any conflicts.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+22.what is version control system
+--->
+it can tracks the changes to files over time, allowing rollback, collaboration, and the history tracking.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+23.what are the types of version control system.
+--->
+1.centralised version control system
+2.distributed version control system
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+24.what are the drawbacks of the cvcs.
+--->
+1.single point of failure
+2.only store the code on the remote repository
+3.no offline work requires constant internet
+4.slow performance
+5.limited branching and merging
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+25.what is git
+---> git basically a free and open source distributed version control system for creating a version and to maintain and modify them as well as it can also tract the code changes efficiently
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+26.what is snapshot in git
+---> a snapshot represents the state of files at a particular time. git stores incremental changes not full copies.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+27.what is branch
+---> a branch allows the parallel development without affecting the main codebase.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+28.what is default branch in git
+---> local repo ---> master
+     remote repo --> main
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+29.what is .gitignore
+----> it generally we used for not adding the particular file into the staging area
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+30.what is git blame.
+---->
+shows who changed each line of a file
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+31.what is git diff
+----> git diff basically we can used for shows the difference between two files, commits or staging area.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+32.what is HEAD in git
+---> head points the current commit/branch
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+33.why git faster than other vcs
+----> because most operation in git are local not network based
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

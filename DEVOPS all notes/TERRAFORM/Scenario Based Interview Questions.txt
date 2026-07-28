@@ -1,0 +1,106 @@
+SCENARIO BASED QUESTIONS ANSWERS ON TERRAFORM
+
+====================================================================================================================================================================================
+
+1.multiple users running the terraform. How do you avoid conflicts
+---> using a remote backend with s3 and dynamodb that prevents the multiple users to create the resources at a same time.
+
+====================================================================================================================================================================================
+
+2.someone manually changes an aws resource. Terraform shows differences. What is these.
+----> These is called configuration drift. Run terraform plan and fix it by applying or adjusting config.
+
+====================================================================================================================================================================================
+
+3.You want the different environments (dev, prod) using the same code. How
+---> using the terraform workspace we can use the multiple environments on the same terraform configuration.
+
+====================================================================================================================================================================================
+
+4.You already created the resource manually. How do you manage them with terraform
+---> we can use the terraform import to import the existing resource into the terraform state file
+
+====================================================================================================================================================================================
+
+5.You want to stop the terraform from deleting a critical database. What will you do
+---> we can use the lifecycle blocks like { prevent_destroy = true }
+
+====================================================================================================================================================================================
+
+6.A resource must be recreated even if no config change exists. How
+---> use terraform taint to force recreation
+
+====================================================================================================================================================================================
+
+7.Terraform tries to create resources in the wrong order. How do you fix it
+---> using the depends_on to enforce correct dependency
+
+====================================================================================================================================================================================
+
+8.What if the state file is deleted
+---> if the state file is deleted then terraform doesn't know about the already created resources so the duplication or the errors happens
+
+====================================================================================================================================================================================
+
+9.You don't want terraform to track tag changes done manually. What do use
+---> use ignore_changes inside the lifecycle block
+
+====================================================================================================================================================================================
+
+10.Terraform plan shows too many changes unexpectedly. What will you check?
+---> 
+
+Variable values
+Provider region
+State file
+Manual changes (drift)
+
+====================================================================================================================================================================================
+
+11.You want the reusable infrastructure code. What is the best practice.
+---> we can use terraform modules
+
+====================================================================================================================================================================================
+
+12.two ec2 instances need to be created dynamically. What will you use
+---> use count or for_each
+
+====================================================================================================================================================================================
+
+13.How to secure secrets in terraform
+---> using environmental variable , aws secrets manager or never hardcode secrets.
+
+====================================================================================================================================================================================
+
+14.Terraform runs very slow. What can be the reason?
+---->
+
+1.Large state file
+2.Many resources
+3.API rate limits
+4.Remote backend latency
+
+====================================================================================================================================================================================
+
+15.You want to check errors without creating resources. What will you do?
+----> Run terraform validate and terraform plan
+
+====================================================================================================================================================================================
+
+16.Terraform should recreate resource with zero downtime. How
+---> use create_before_destroy
+
+====================================================================================================================================================================================
+
+20. Your Terraform code works locally but fails in CI/CD. Why?
+
+Possible reasons:-
+
+1.Missing credentials
+2.Different Terraform version
+3.Missing backend access
+4.Incorrect environment variables
+
+====================================================================================================================================================================================
+
+

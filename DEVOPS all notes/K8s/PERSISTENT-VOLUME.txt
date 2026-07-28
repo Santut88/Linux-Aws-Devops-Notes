@@ -1,0 +1,230 @@
+
+**PERSISTANT VOLUME** on **MINIKUBE**
+
+=======================================================================================================================================================================
+
+1.a volume which can stores data in a local machine means if our container should be stopped the data should not be deleted.
+2.Persistent Volumes are a fundamental part of Kubernetes storage management, providing flexibility and abstraction for working with storage resources in containerized 
+  environments.
+
+**ARCHITECTURE:-
+
+     POD-------->> persistent volume claim ----------->> persistent volume -------->> 1.EFS/EBS/NFS/ISCSI
+                                                                                      2.Local disk (/mnt/data)  [hostPath / local PV]
+                                                                                  
+
+CONCEPT:-
+  so the concept is that pv get the storage from the host machine while the pvc allocate a storage from the pv and pod claims the storage from the pvc.
+
+QUESTION:- Is the pv or pvc namespace specific
+ANSWER:-   No, pv is not the namespace specific it should be a cluster specific while the pvc is a namespace specific so it should be created on the default as well as 
+           on the namespace also.
+
+Persistent Volume Storage Types:-
+1.EBS → One Pod / One Node
+2.EFS → Multiple Pods / Multiple Nodes
+3.hostPath/local PV → Node-dependent (not production safe)
+
+Types of Volume Reclaim Policies:-
+1.retain -----> Data is preserved after PVC deletion, safest for backups
+2.recycle ----> Removed from Kubernetes
+3.delete -----> Storage is deleted automatically, common for cloud storage
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.mkdir volumes
+2.cd volumes
+3.vim pv.yml
+  
+apiVersion: v1 
+kind: PersistentVolume
+metadata:
+  name: mypv
+spec:
+  capacity:
+    storage: 10Gi
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: standard
+  hostPath:
+    path: /mnt/data
+
+--------------------------------------------------------------------
+
+4.vim pvc.yml
+
+apiVersion: v1 
+kind: PersistentVolumeClaim
+metadata:
+  name: mypvc
+spec:
+  storageClassName: standard
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  
+-------------------------------------------------------------
+
+5.vim pod.yml
+
+apiVersion: v1 
+kind: Pod
+metadata:
+  name: mypod
+  labels:
+    app: myapp 
+spec:
+  volumes:
+  - name: my-vol
+    persistentVolumeClaim:
+      claimName: mypvc
+  containers:
+  - name: myapp
+    image: httpd
+    ports:
+    - containerPort: 80 
+    volumeMounts:
+    - mountPath: /usr/local/apache2/htdocs
+      name: my-vol
+
+--------------------------------------------------------------
+
+6.minikube ssh
+7.sudo mkdir -p /mnt/data
+8.exit
+
+Note:-
+ { Minikube runs inside Docker / VM, so /mnt/data must exist inside minikube, not your laptop. }
+
+9.kubectl apply -f pv.yml
+10.kubectl apply -f pvc.yml
+11.kubectl apply -f pod.yml
+
+To Verify:-
+kubectl get pv
+kubectl get pvc
+kubectl get pods -o wide
+
+Access Apache:-
+minikube ssh
+curl <POD_IP>
+
+Validate storage inside Pod
+kubectl exec -it mypod -- bash
+df -Th
+touch /usr/local/apache2/htdocs/file{1..10}
+ls /usr/local/apache2/htdocs
+exit
+
+Validate data on host (minikube)
+minikube ssh 
+cd /mnt/data
+ls
+
+-----------------------------------------------------------------------------------------
+
+SINCE IF U ARE USING THE KIND CLUSTER:-
+
+  KIND runs Kubernetes inside Docker containers, so hostPath maps to the worker container filesystem, not your laptop.
+
+STEP-1:- CREATE A FILE INSIDE THE POD
+kubectl exec -it mypod -- bash
+echo "Hello PV" > /usr/local/apache2/htdocs/test.html
+
+
+STEP-2:- CHECK IT ON THE WORKER NODE
+kubectl get nodes
+docker exec -it mayur-kind-cluster-worker /bin/bash
+ls /mnt/data
+cat /mnt/data/test.html
+
+You get Output:-
+
+test.html
+Hello PV
+
+=======================================================================================================================================================================
+
+1.vim pv.yaml
+
+apiVersion: v1 
+kind: PersistentVolume 
+metadata: 
+  name: local-pv
+  labels: 
+    app: local
+spec:
+  capacity: 
+    storage: 1Gi 
+  accessModes: 
+  - ReadWriteOnce 
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: local-storage
+  hostPath:
+    path: /mnt/data
+
+
+2.vim pvc.yaml
+
+apiVersion: v1 
+kind: PersistenVolumeClaim 
+metadata: 
+  name: local-pvc 
+  labels: 
+    app: local
+spec: 
+  storageClassName: local-storage
+  accessModes:
+  - ReadWriteOnce
+  resources: 
+    requests: 
+      storage: 1Gi
+  
+
+3.create a pod.yaml
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: local-pod
+  labels: 
+    app: local
+spec:
+  containers:
+    - name: nginx
+      image: nginx:latest
+      ports:
+        - containerPort: 80
+          name: nginxport
+      volumeMounts:
+        - mountPath: /usr/share/nginx/html
+          name: my-volume
+
+  volumes:
+    - name: my-volume
+      persistentVolumeClaim:
+        claimName: local-pvc
+
+
+4.kubectl apply -f namespace.yaml
+4.kubectl apply -f pv.yaml
+5.kubectl apply -f pvc.yaml
+6.kubectl apply -f pod.yaml
+
+7.kubectl get pv
+8.kubectl get pvc
+9.kubectl get pods
+
+10.kubectl exec -it local-pod -- bash
+11.cd /usr/share/nginx/html/
+12.touch file{1..10}
+
+13.docker exec -it my-worker-node /bin/bash
+14.cd /mnt/data
+15.ls
+
+=======================================================================================================================================================================

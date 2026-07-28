@@ -1,0 +1,56 @@
+Taints and Tollerance ======>>>
+
+********************************************************************************************************
+
+if the scheduler wants to not schedule the pod on the particular node then called taints.
+and if the nodes are tainted and we have to run the pod on the node then we use tolerance.
+
+Practical Taints ===>>>
+
+To taint the nodes:-
+kubectl taint node worker-node1 prod=true:NoSchedule
+kubectl taint node worker-node2 prod=true:NoSchedule
+
+To remove the taint (untainted):-
+kubectl taint node worker-node1 prod=true:NoSchedule-
+
+********************************************************************************************************
+
+Practical Tollerance ===>>>
+
+if We tolerate the node when the node is tainted =====>>
+
+1.pod.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mypod
+  labels:
+    app: myapp
+    env: devops
+spec:
+  tolerations:
+    - key: "prod"
+      operator: "Equal"
+      value: "true"
+      effect: "NoSchedule"
+  containers:
+    - name: nginx
+      image: nginx:latest
+      ports:
+        - name: myport
+          containerPort: 80
+
+2.kubectl apply -f pod.yml
+3.kubectl get pods -o wide
+
+********************************************************************************************************
+
+🧠 Quick Notes :-
+
+1.If all worker nodes are tainted, pods go into Pending state (unless they have tolerations).
+2.Control-plane nodes are already tainted (to prevent normal pods from scheduling there).
+3.Tolerations don’t guarantee scheduling — they just allow it if no other restrictions exist (like node selectors or affinity rules).
+
+********************************************************************************************************

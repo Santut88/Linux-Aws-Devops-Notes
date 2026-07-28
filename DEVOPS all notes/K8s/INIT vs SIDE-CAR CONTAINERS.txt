@@ -1,0 +1,92 @@
+									   INIT-containers		
+
+1.init containers are specialised containers that run before app containers in a pod.
+2.init containers always run to completion.
+3.if a pods inits container fails , k8s repeatedly restarts the pod until the init container succeded.
+4.init container do not support readiness probe.
+
+use cases:-
+1.seeding a database
+2.deploying application launch until the dependencies are ready.
+3.clone git repository into a volume.
+4.generate configuration file dynamically.
+
+1.vim init.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-containers
+spec:
+  initContainers:
+  - name: c1
+    image: ubuntu
+    command: ["/bin/bash", "-c", "echo mayur > /tmp/xchange/testfile; sleep 30"]
+    volumeMounts:
+    - name: xchange
+      mountPath: "/tmp/xchange"
+  containers:
+  - name: c2
+    image: ubuntu
+    command: ["/bin/bash", "-c", "while true; do cat /tmp/data/testfile; sleep 5; done"]
+    volumeMounts:
+    - name: xchange
+      mountPath: "/tmp/data"
+  volumes:
+  - name: xchange
+    emptyDir: {}
+
+1.kubectl apply -f init.yml
+2.kubectl get pods
+3.watch !!
+4.kubectl delete -f init.yml
+5.kubectl logs init-containers -c c1
+6.kubectl logs init-containers -c c2
+
+***********************************************************************************************************************************************************************
+
+									SIDE-CAR containers
+
+1.A Sidecar container runs alongside the main container (not before it).
+2.They share the same Pod network and volumes, and typically work together — e.g. one writes data, the other reads/logs/monitors it.
+
+1.vim sidecar.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sidecar-demo
+spec:
+  containers:
+  - name: main-app
+    image: ubuntu
+    command: ["/bin/bash", "-c", "while true; do echo $(date) >> /var/log/app.log; sleep 5; done"]
+    volumeMounts:
+    - name: shared-logs
+      mountPath: /var/log
+
+  - name: log-reader
+    image: ubuntu
+    command: ["/bin/bash", "-c", "tail -f /var/log/app.log"]
+    volumeMounts:
+    - name: shared-logs
+      mountPath: /var/log
+
+  volumes:
+  - name: shared-logs
+    emptyDir: {}
+
+2.kubectl apply -f sidecar.yml
+3.kubectl get pods
+4.watch !!
+5.kubectl logs sidecar-demo -c main-app
+6.kubectl logs sidecar-demo -c log-reader
+7.kubectl delete -f sidecar.yml
+
+***********************************************************************************************************************************************************************
+
+Use Init Containers for preparing the environment.
+Use Sidecar Containers for enhancing or supporting your main app during runtime.
+
+
+***********************************************************************************************************************************************************************

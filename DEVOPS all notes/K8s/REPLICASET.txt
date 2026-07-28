@@ -1,0 +1,52 @@
+**REPLICA-SET**
+
+=======================================================================================================================================================================
+
+A ReplicaSet's purpose is to maintain a stable set of replica Pods running at any given time. As such, it is often used to guarantee the availability of a specified number of identical Pods.
+
+**When to use a ReplicaSet:-
+
+A ReplicaSet ensures that a specified number of pod replicas are running at any given time. However, a Deployment is a higher-level concept that manages ReplicaSets and provides declarative updates to Pods along with a lot of other useful features. Therefore, we recommend using Deployments instead of directly using ReplicaSets, unless you require custom update orchestration or don't require updates at all.
+
+1.replicaset is the newest version of creating the replicas of the pod (apps/v1)
+2.it works on the set-based selectors
+
+1.create a replicaset.yml file in vs-code
+
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: my-rs
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      name: my-pod
+      labels:
+        app: nginx
+        env: devops
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - name: http
+          containerPort: 80
+
+2.git add .
+  git commit -m "replicaset.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f replicaset.yml--------------------------to create a replica
+     5.kubectl get all ---------------------------------to check all    
+
+=======================================================================================================================================================================

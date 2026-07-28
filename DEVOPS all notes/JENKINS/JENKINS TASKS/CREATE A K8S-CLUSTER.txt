@@ -1,0 +1,142 @@
+CREATE A K8S CLUSTER USING CI/CD PIPELINE:-
+
+=======================================================================================================================================================================
+
+STEP 1 — Install Jenkins on EC2 
+1.create a instance
+  ami -----> amazon
+  type ----> t3.medium
+  ports ---> 22, 8080
+
+#!/bin/bash
+sudo yum update -y
+sudo yum install wget git -y
+# Jenkins Repo
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+  https://pkg.jenkins.io/redhat-stable/jenkins.repo
+sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+# Install Java + Docker + Jenkins
+sudo yum install java-11-openjdk docker jenkins -y
+sudo systemctl start docker
+sudo systemctl enable docker
+sudo systemctl start jenkins
+sudo systemctl enable jenkins
+sudo usermod -aG docker ec2-user
+sudo chmod 666 /var/run/docker.sock
+
+STEP 2 — Create IAM Role and Attach to EC2
+add these permissions:-
+  1.AmazonEKSClusterPolicy
+  2.AmazonEKSWorkerNodePolicy
+  3.AmazonEC2ContainerRegistryFullAccess
+  4.IAMFullAccess
+  5.AmazonEC2FullAccess
+
+3.http://<EC2_PUBLIC_IP>:8080
+
+4.create a pipeline
+
+pipeline {
+    agent any
+
+    environment {
+        AWS_REGION     = "ap-southeast-1"
+        CLUSTER_NAME   = "demoeks"
+        NODEGROUP_NAME = "mayurnode"
+        NODE_TYPE      = "t3.medium"
+        PATH = "/usr/local/bin:/usr/bin:/bin:$HOME/bin"
+    }
+
+    stages {
+
+        stage('Verify IAM Role Access') {
+            steps {
+                sh '''
+                aws --version
+                aws sts get-caller-identity
+                '''
+            }
+        }
+
+        stage('Install kubectl') {
+            steps {
+                sh '''
+                if ! command -v kubectl >/dev/null 2>&1; then
+                  curl -LO https://dl.k8s.io/release/v1.27.0/bin/linux/amd64/kubectl
+                  chmod +x kubectl
+                  sudo mv kubectl /usr/local/bin/
+                fi
+                kubectl version --client
+                '''
+            }
+        }
+
+        stage('Install eksctl') {
+            steps {
+                sh '''
+                if ! command -v eksctl >/dev/null 2>&1; then
+                  curl -sLO https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_Linux_amd64.tar.gz
+                  tar -xzf eksctl_Linux_amd64.tar.gz
+                  sudo mv eksctl /usr/local/bin/
+                fi
+                eksctl version
+                '''
+            }
+        }
+
+        stage('Create EKS Cluster') {
+            steps {
+                sh '''
+                eksctl create cluster \
+                  --name ${CLUSTER_NAME} \
+                  --region ${AWS_REGION} \
+                  --nodegroup-name ${NODEGROUP_NAME} \
+                  --node-type ${NODE_TYPE} \
+                  --nodes 2 \
+                  --nodes-min 2 \
+                  --nodes-max 3 \
+                  --managed
+                '''
+            }
+        }
+
+        stage('Update kubeconfig & Verify Nodes') {
+            steps {
+                sh '''
+                aws eks update-kubeconfig \
+                  --name ${CLUSTER_NAME} \
+                  --region ${AWS_REGION}
+
+                kubectl get nodes
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "✅ EKS cluster created successfully using IAM Role!"
+        }
+        failure {
+            echo "❌ EKS cluster creation failed!"
+        }
+    }
+}
+
+
+2.build the pipeline
+
+3.To Delete The Pipeline
+  eksctl delete cluster --name demoeks --region ap-southeast-1
+
+=======================================================================================================================================================================
+
+IF SUPPOSE U RUN IT ON THE LOCAL MACHINE UBUNTU WSL ===> 
+
+1.aws configure
+  access_key:-
+  secret_key:-
+
+2.manage jenkins --> credentials --> add --> aws-creds
+
+=======================================================================================================================================================================

@@ -1,0 +1,27 @@
+create a docker image from running container / change the tag / push it in the dockerhub
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CREATE THE CONTAINER:-
+
+1.docker run -d -p 8080:8080 --name tomcat1 tomcat
+2.docker cp student.war tomcat1:/usr/local/tomcat/webapps/student.war
+3.http://localhost:8080/student/
+
+
+CREATE IMAGE OF THESE RUNNING-CONTAINER:-
+
+1.docker commit tomcat1 student:latest 
+2.docker images
+
+
+UPDATE THE TAGS:-
+docker tag student:latest mayurpandit25/student:latest
+
+
+DOCKERHUB-LOGIN AND PUSH :-
+
+docker login -u mayurpandit25
+docker push mayurpandit25/student:latest
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------

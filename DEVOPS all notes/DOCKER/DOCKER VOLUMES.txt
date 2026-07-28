@@ -1,0 +1,129 @@
+DOCKER VOLUMES:-	
+
+Named volumes are Docker-managed storage under /var/lib/docker/volumes, bind mounts map host directories into containers, and anonymous volumes are deprecated.
+
+======================================================================================================================================
+
+1.NAMED_VOLUMES:-
+
+volumes:
+  - mysql_data:/var/lib/mysql
+
+1.actual location where it creates
+  /var/lib/docker/volumes/mysql_data
+
+2.image to understand
+
+     Container
+┌────────────────────┐
+│ /var/lib/mysql     │  ← MySQL writes here
+└────────▲───────────┘
+         │
+         │ (volume mount)
+         ▼
+/var/lib/docker/volumes/mysql_data/_data
+
+3.Named volumes are Docker-managed storage under /var/lib/docker/volumes
+
+======================================================================================================================================
+
+2.BIND_VOLUMES:-
+
+volumes:
+  - ./mysql_data:/var/lib/mysql
+
+1.These volume stored in the directory where ur docker-compose file 
+
+2.if u assign the /home/mayur/app/mysq_data then volume stored in these location
+   /home/mayur/app/mysql_data/
+
+3.image to understand
+
+     Container
+┌────────────────────┐
+│ /var/lib/mysql     │
+└────────▲───────────┘
+         │
+         │ (bind mount)
+         ▼
+./mysql_data  (your project folder)
+
+4.bind mounts map host directories like ./mysql_data into containers.
+
+
+BIND VOLUMES WITH COMMAND:-
+
+1.docker run -it --name hostcontainer -v /root:/volume ubuntu /bin/bash
+  ls
+  cd mayurvolume/
+
+2.Host machine
+┌────────────────────────┐
+│ /root                  │
+│  ├── file1             │
+│  ├── script.sh         │
+│  └── test.txt          │
+└──────────▲─────────────┘
+           │  (bind mount)
+           ▼
+Container
+┌────────────────────────┐
+│ /volume           │
+│  ├── file1             │
+│  ├── script.sh         │
+│  └── test.txt          │
+└────────────────────────┘
+
+======================================================================================================================================
+
+ANONYMOUS VOLUMES TYPES:-
+
+single volumes to multiple containers...
+
+1.docker run -it --name container1 -P -v /volume ubuntu /bin/bash
+  cd volume/
+  touch file{1..10}
+  exit
+
+2.docker run -it --name container2 --privileged=true --volumes-from container1 ubuntu /bin/bash
+  cd volume/
+  ls
+  file1 file2 file3 file4 file5 file6 file 7 file8 file9 file10
+
+3./var/lib/docker/volumes/<random-id>/_data
+        ▲
+        │
+ ┌──────┴────────┐
+ │               │
+container1     container2
+ /volume        /volume
+
+
+Note:-
+1.This example uses an anonymous Docker volume shared between containers using --volumes-from.
+2.These is not the recommended method for creating the volumes
+3.Volumes are deleted if container is deleted ONLY when docker rm -v is used
+4.deprecated pattern
+
+======================================================================================================================================
+
+MODERN & BEST WAY:-
+
+1.docker volume create shared_data
+
+2.docker run -d -P --name container1 -v shared_data:/volume ubuntu
+
+======================================================================================================================================
+
+PATHS FOR ASSIGNING VOLUMES:-
+
+1.FOR MYSQL
+  
+  mysql_data:/var/lib/mysql 
+
+
+2.FOR CONFIG/CODE
+ 
+  ./nginx.conf:/etc/nginx/nginx.conf
+
+======================================================================================================================================

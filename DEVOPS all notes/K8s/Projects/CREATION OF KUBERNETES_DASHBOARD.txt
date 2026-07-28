@@ -1,0 +1,48 @@
+CREATION OF KUBERNETES_DASHBOARD 
+
+Note:- we can also use k8s_dashboard in minikube by running commmand:- minikube dashboard
+
+==========================================================================================================================================================
+
+#CREATE_NAMESPACE
+
+kubectl create namespace kubernetes-dashboard
+
+#CREATE_USER
+
+1.vim dashboard.yml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: admin-user
+  namespace: kubernetes-dashboard
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admin-user
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: admin-user
+  namespace: kubernetes-dashboard 
+
+4.kubectl apply -f dashboard.yml
+
+#INSTALLING K8S_DASHBOARD
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.7.0/aio/deploy/recommended.yaml
+
+#CREATE_TOKEN
+kubectl -n kubernetes-dashboard create token admin-user
+
+1.kubectl get svc -n kubernetes-dashboard
+2.kubectl port-forward svc/kubernetes-dashboard -n kubernetes-dashboard 8080:443 --address=0.0.0.0 &
+
+< https://public_ip:8080 > 
+
+token:- paste_token
+
+==========================================================================================================================================================

@@ -1,0 +1,28 @@
+DOCKER===>
+
+1.create docker three tier architecture
+2.create two tier architecture using docker-compose
+3.create a multti-stage dockerfile in 1st-stage build artifact and in 2nd-stage push artifact on s3 and in 3rd-statge build tomcat image
+4.host sample redis application using docker-compose
+5.create s3 frontend with cloudfront and implement docker in the backend use our tomcat image
+6.create a docker image from runnng container
+7.create a docker image of tomcat which should be less than 300MB
+8.implement nginx as a proxy in containers
+9.implement nginx as a load balancer in containers
+10.implement ha-proxy container as a load balancer 
+11.change the port no of tomcat container to 80 in container
+12.explore docker in docker
+13.host windows container
+14.host nginx in windows container
+15.host windows nginx container use it as proxy and forward the traffic to linux tomcat
+16.mount s3 bucket on container--->{amazonlinux2/ubuntu}
+
+
+
+completed:2 docker
+7.create a docker image of tomcat which should be less than 300MB
+6.create a docker image from runnng container
+8.implement nginx as a proxy in containers
+9.implement nginx as a load balancer in containers
+10.mount s3 bucket on container on ubuntu
+10.implement ha-proxy container as a load balancer 

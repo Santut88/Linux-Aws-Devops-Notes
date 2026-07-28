@@ -1,0 +1,223 @@
+                                                                    MAVEN --> PROJECT MANAGEMENT TOOL
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**INSTALLATION OF MAVEN**
+     1.apt install openjdk-11-jdk -y
+     1.curl -O https://dlcdn.apache.org/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+     2.tar -xzf apache-maven-3.9.6-bin.tar.gz -C /opt/
+     3.vim ~/.bashrc
+        alias mvn='/opt/apache-maven-3.9.6/bin/mvn'
+     4.source ~/.bashrc
+     5.mvn --version
+
+6.configure maven in pipeline
+     1.manage jenkins------>tools-------->maven installation-------->add maven----->name{mvn}------>maven home----->{/opt/apache-maven-3.9.6/bin/mvn}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.maven basically a project management tool or a building tool that manages the dependencies and create the artifacts from the project
+2.it works on the java 
+3.we use ant for before the maven also there is a one tool Gradle which also works on the java.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+WHAT IS MAVEN:-
+
+1.maven is a automation and project management tool develop by Apache software foundation that manages the dependencies and creates the artifacts.it is based on pom(project object model)
+2.maven can build any number of project into desired output such as .jar .war metadata
+3.mostly used for java based projects
+4.it was initially release in 13 july 2002
+5.maven is written in java
+6.meaning of maven is a "accumulator of knowledge"
+7.maven helps in getting the right jar file for each project as these may be different of separate packages.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+DEPENDENCIES:- 
+   dependencies means the libraries required for the project
+
+REPOSITORIES:-
+   its a directory of packaged jar files.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+BUILD TOOLS:-
+
+1.c and c++----> make file
+2. .net--------> visual studio / MSBuild / dotnet build
+3.java---------> Apache ant / Apache maven / Gradle
+4.node.js -----> npm / yarn / npx
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+POM:-(Project Object Model)
+
+1.pom (project object model) refers to the XML files that have all the information regarding project and configuration details.
+2.main configuration file is pom.xml
+3.it has the description of the project details regarding the versioning and configuration management of the project
+4.the xml file is in the project home directory
+
+POM.XML FILE CONTAINS:-
+1.metadata
+2.dependencies
+3.output (.jar .war)
+4.description21
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+MAVEN BUILD LIFECYCLE:-
+
+Maven Has 3 Lifecycles
+
+1.Clean
+2.Default (Main Build Lifecycle)
+3.Site
+
+1.Clean Lifecycle
+  1.Deletes old build files 
+  2.Deletes target/ folder
+
+command:- mvn clean
+
+---------------------------------------------------------
+
+2.Default Lifecycle
+
+validate -----------> check the project structure & check the pom.xml is correct
+compile  -----------> Convert code into runnable format
+test     -----------> Check if code works properly
+package  -----------> creates the .jar or .war files
+verify   -----------> checks if package is correct or Quality check
+install  -----------> Save it inside your system so other projects can use it
+deploy   -----------> send file to remote repo or Artifactory for others
+
+if u run --> 
+mvn install
+
+Then maven automatically runs
+validate → compile → test → package → install
+
+Commonly used command in ci/cd
+mvn clean package
+
+What is does:-
+1.Delete old build
+2.Compile
+3.Test
+4.Package
+5.Install
+
+This is used in Jenkins pipelines.
+
+compile → test → package → Verify → install → Deploy
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+WHAT IS THE DIFFERENCE BETWEEN THE ANT AND MAVEN
+
+ANT:-
+1.it is a tool box
+2.it is mainly a build tool
+3.it is less preferred than maven
+4.there is no lifecycle in ant
+5.ant is procedural you need to provide the info about what to do and when to do through code
+
+MAVEN:-
+1.its a framework
+2.it is a build tool as well as project management tool
+3.is is more preferable
+4.there is lifecycle in maven
+5.it is declarative, everything you define in the pom.xml file
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+HOW TO READ THE VERSION:-
+
+example:- {20.4.5}
+
+20-------->major change
+4--------->minor change
+5--------->add the patches(little bit changess)
+
+=======================================================================================================================================================================
+
+interview questions:-
+
+1.What are the key benefits of using Maven in a project?
+
+Benefits include standardized project structures, dependency management, build automation, and simplified project configuration.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+2.Describe the Maven project structure. What are the main directories and files?
+
+Maven project structure includes directories like src, target, and files like pom.xml.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+3.Explain the lifecycle phases in Maven. How are they executed?
+
+maven lifecycle consisting multiple phases like the dependencies, compile the code, test, package, install, deploy and it is executed in sequentially
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+4.What are dependencies in Maven? How do you declare them in a POM file?
+
+dependencies in nothing but the libraries required for the project which are declare in the pom file under the dependencies section
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+5.what is a maven repository and what are the repositories.
+
+Maven repositories basically stores the artifacts while there are the local, remote, and central repositories.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+6.How do you create a custom Maven archetype?
+
+Custom archetypes are templates for Maven projects, created using the archetype:create goal.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+7.How can you create a multi-module Maven project?
+
+Multi-module Maven projects are created by organizing related projects into a parent-child hierarchy.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+8.How does Maven handle project dependencies conflicts?
+
+Maven resolves dependency conflicts using dependency mediation or version declarations in the POM file.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+9.How can you skip certain phases of the Maven lifecycle?
+
+Maven allows skipping phases using command line options like -DskipTests.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+10.Explain the difference between Maven's clean, validate, compile, test, package, install, and deploy phases.
+
+Maven lifecycle phases handle different stages of the build process, like compilation, testing, packaging, etc.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+11.What is the purpose of Maven profiles? How do you define and activate them?
+
+Maven profiles define configurations for different environments and are activated using profiles in the POM file or command line.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+12.How do you execute a Maven build from the command line?
+
+Maven builds are executed from the command line using the mvn command.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+13.How does Maven manage project versions?
+
+Maven manages project versions through version numbers specified in the POM file.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

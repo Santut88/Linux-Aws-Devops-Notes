@@ -1,0 +1,153 @@
+JOBS:-
+
+1.we have replicaset, daemonset, statefulset and deployments they all share one common property they ensure that their pods are always running if a pod fails, the controller restarts it and reschedules it to another node to make sure the application the pod is hosting keeps running.
+
+2.use cases:-
+   1.take backup of database
+   2.helm charts uses jobs
+   3.running batch process
+   4.run a task at an schedule interval
+   5.log rotation
+
+3.vim job.yml
+
+apiVersion: batch/v1
+kind: Job
+metadata: 
+  name: myjob
+spec: 
+  template: 
+    metadata: 
+      name: myjob
+    spec: 
+      containers:
+      - name: c01
+        image: nginx:latest
+        ports: 
+        - name: mynginxport
+          containerPort: 80
+        command: ["bin/bash","-c","echo mayur; sleep 5"]
+      restartPolicy: Never
+
+4.kubectl apply -f job.yml
+5.kubectl get pods
+6.watch !!
+7.kubectl delete -f job.yml
+
+***********************************************************************************************************************************************************************
+
+PARALLELISM ====>>>
+
+1.vim job.yml
+
+apiVersion: batch/v1
+kind: Job
+metadata: 
+  name: myjob
+spec: 
+  parallelism: 5
+  activeDeadlineSeconds: 10
+  template: 
+    metadata: 
+      name: myjob
+    spec: 
+      containers:
+      - name: c01
+        image: nginx:latest
+        ports: 
+        - name: mynginxport
+          containerPort: 80
+        command: ["bin/bash","-c","echo mayur; sleep 30"]
+      restartPolicy: Never
+
+2.kubectl apply f job.yml
+3.kubectl get pods
+4.watch !!
+5.kubectl delete pod -f job.yml
+
+***********************************************************************************************************************************************************************
+
+CRON-JOBS ====>>>
+
+1.vim cron_job.yml
+
+apiVersion: batch/v1
+kind: CronJob
+metadata: 
+  name: myjob
+spec: 
+  schedule: "* * * * *"          # Runs every minute
+  jobTemplate:                   # ✅ should be 'jobTemplate' (lowercase 'j')
+    spec: 
+      template: 
+        metadata: 
+          name: myjob
+        spec: 
+          containers:
+          - name: c01
+            image: nginx:latest
+            ports: 
+            - name: mynginxport
+              containerPort: 80
+            command: ["/bin/bash", "-c", "echo mayur; sleep 5"]
+          restartPolicy: Never
+
+2.kubectl job.yml
+3.kubectl get pods -o wide
+4.watch !!
+5.kubectl delete -f job.yml
+
+--------------------------------------------------------------------------------------------
+
+1.vim cron_job.yml
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cron-job
+  labels:
+    app: cronjob
+    env: devops
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: cronjob
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: busybox-container
+              image: busybox
+              command:
+                - sh
+                - -c
+                - |
+                  echo "Backup started"
+                  mkdir -p /backups
+                  mkdir -p /demo-data
+                  cp -r /demo-data /backups
+                  echo "Backup Completed"
+              volumeMounts:
+                - name: data-volume
+                  mountPath: /demo-data
+                - name: backup-volume
+                  mountPath: /backups
+          volumes:
+            - name: data-volume
+              hostPath:
+                path: /demo-data
+                type: DirectoryOrCreate
+            - name: backup-volume
+              hostPath:
+                path: /backups
+                type: DirectoryOrCreate
+
+2.kubectl apply -f cron_job.yml
+3.watch kubectl get pods
+4.kubectl delete -f cron_job.yml
+5.kubectl logs cron-job-28934567-abcde
+
+***********************************************************************************************************************************************************************

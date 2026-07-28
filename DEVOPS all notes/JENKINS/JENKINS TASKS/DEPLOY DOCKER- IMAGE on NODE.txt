@@ -1,0 +1,152 @@
+**CREATE A JENKINS PIPELINE TO DEPLOY A DOCKER IMAGE ON EC2-INSTANCE(NODE) -tomcat image**
+
+#######################################################################################################################################################################
+
+🎯 STEP 1 — Launch Jenkins Master (Amazon Linux)
+  #!/bin/bash
+  yum install wget -y 
+  wget -O /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  yum install java-17* -y
+  yum install jenkins -y
+  systemctl enable jenkins
+  systemctl start jenkins
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 2 — Generate SSH Key on Master
+   1.ssh-keygen -t rsa -b 4096
+   2.cd ~/.ssh
+   3.id_rsa id_rsa.pub 
+
+< copy these id_rsa.pub key and paste it on the node-instance >
+         
+----------------------------------------------------------------------------------
+
+🎯 STEP 3 — Prepare the Agent Node (Ubuntu)
+  1.sudo apt update
+  2.sudo apt install openjdk-17-jdk -y
+  3.apt install docker -y
+  4.systemctl start docker
+  5.chmod 666 /var/run/docker.sock
+
+Add Master’s public key
+  1.cd ~/.ssh
+  2.vim authorized_keys
+     {paste the public_key (id_rsa.pub) in these file after the 1st existed key}
+  3.chmod 700 ~/.ssh
+  4.chmod 600 ~/.ssh/authorized_keys
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 4 — Install SSH Build Agent Plugin (Master)
+
+    < Manage Jenkins → Plugins → Available -> SSH Build Agents -> install and restart >
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 5 — Add Agent Node in Jenkins
+   manage Jenkins ----> nodes and clouds
+    2.name---------------> node1
+    3.no of execuders----> 1
+    4.root directory-----> /home/ubuntu {add user of node-instance}
+    5.labels ------------> dev
+    6.usage -------------> only build with jobs
+    7.launch method------> launch agent via ssh
+    8.host---------------> private-ip of node1------{private ip of node1 instance}
+    9.user  -------------> ubuntu
+
+----------------------------------------------------------------------------------
+
+🎯 STEP 6 — Add SSH Credentials
+   credentials--------- add
+    1.kind  -----------> SSH Username with private key
+    2.username --------> ubuntu
+    3.private key -----> paste the id_rsa (from master_instance)
+    4.host key---------> non-verifying verification
+    5.availability-----> keep these agent as much as possible
+    6.save
+ 
+----------------------------------------------------------------------------------
+
+🎯 STEP 7 — Launch the Agent
+   Agent successfully connected and online
+
+----------------------------------------------------------------------------------
+
+3.create a role of admin and attach to the jenkins-instance
+
+4.create a pipeline to deploy tomcat on the ec2-instance
+
+pipeline {
+    agent { label 'dev' }
+
+    environment {
+        IMAGE = "mayurpandit25/demopipeline:latest"
+    }
+
+    stages {
+
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t $IMAGE .
+                '''
+            }
+        }
+
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push $IMAGE"
+                    }
+                }
+            }
+        }
+
+        stage('deploy on ec2 node') {
+            steps {
+                sh '''
+                docker pull $IMAGE
+
+                # Stop old container if running
+                docker rm -f tomcatapp || true
+
+                # Run new Tomcat container
+                docker run -d --name tomcatapp -p 8080:8080 $IMAGE
+
+                docker ps
+                '''
+            }
+        }
+    }
+}
+
+
+6.build the pipeline
+
+7.check on the web
+  { http://<PUBLIC-IP-OF-EC2-NODE>:8080 }
+
+=======================================================================================================================================================================
+
+TOMCAT IMAGE in repo:-
+
+vim Dockerfile
+
+FROM ubuntu:latest
+RUN apt update -y && apt install openjdk-21-jdk -y
+ADD ttps://dlcdn.apache.org/tomcat/tomcat-9/v9.0.112/bin/apache-tomcat-9.0.112.tar.gz .
+RUN tar -xzf apache-tomcat-9.0.112.tar.gz -C /opt
+WORKDIR /otp/apache-tomcat-9.0.112/
+CMD ["/opt/apache-tomcat-9.0.112/bin/catalina.sh","run"]
+
+=======================================================================================================================================================================

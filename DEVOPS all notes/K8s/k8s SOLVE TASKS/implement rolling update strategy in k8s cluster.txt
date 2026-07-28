@@ -1,0 +1,51 @@
+implement rolling update strategy in k8s cluster maxsurge=10 maxunavailable=10 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.create a deployment.yaml
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: my-deploy
+  labels: 
+    app: dev
+    env: devops
+spec: 
+  strategy: 
+    type: RollingUpdate
+    rollingUpdate: 
+      maxSurge: 10
+      maxUnavailable: 10
+  replicas: 3
+  selector: 
+    matchLabels: 
+      app: dev
+  template:   
+    metadata: 
+      name: my-deploy
+      labels: 
+        app: dev
+        env: devops
+    spec: 
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - name: myport 
+          containerPort: 80
+...
+
+2.kubectl apply -f deployment.yml
+3.kubectl get pods -o wide
+
+NOTE:-
+
+1.maxSurge: 10% 
+    allows up to 10% more replicas than the desired number during the rolling update.This means that 10% of the new version can be rolled out before the old version starts scaling down.
+
+2.maxUnavailable: 10% 
+    allows up to 10% of the replicas to be unavailable at any time during the update. This controls how many old pods can be taken down simultaneously.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

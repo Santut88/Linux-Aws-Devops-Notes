@@ -1,0 +1,2415 @@
+                                                                     **KUBERNETES (K8S)** ----1.29.0
+
+=======================================================================================================================================================================
+
+**KUBERNETES (K8S)**
+
+ 1.it is also known as K8S, is an open source system for autoscaling deployemnt,scaling and management of containarized application.
+                                                        or
+ 2.it is a open source platform for managing container workload and services.its a tool for managing the containers.
+ 3.it schedules ,runs and manages isolated container which are running on virtual/physical/cloud machines.
+ 4.all top cloud providers supported kubernetes.
+
+**********************************************************************************************
+
+💡 Why we use Kubernetes (K8s):
+
+Microservices Architecture Support:
+  Modern applications are built as microservices, where each service runs in its own container.
+  Kubernetes helps to manage, scale, and coordinate all these containers automatically.
+  So yes — Kubernetes is perfect for handling multiple microservices efficiently.
+
+Container Orchestration:
+  Docker runs containers, but it can’t automatically restart, scale, or balance load among them.
+  Kubernetes acts as an orchestrator that handles container deployment, scaling, networking, and health checks.
+
+High Availability:
+  If one container or node fails, Kubernetes automatically replaces or reschedules it on another node.
+  This ensures your application is always up and running.
+
+Scalability:
+  Kubernetes can automatically scale up or down based on load or CPU usage.
+  This is perfect for large systems running many microservices.
+
+Load Balancing and Service Discovery:
+  K8s provides built-in load balancing to distribute traffic evenly among containers.
+  It also manages internal communication between microservices easily.
+
+Self-Healing:
+  Kubernetes automatically restarts crashed containers and replaces unhealthy ones.
+
+Portability:
+  You can run Kubernetes anywhere — on AWS, Azure, GCP, or even on-premises — making your app cloud-independent.
+
+🧠 In Short:
+  “We use Kubernetes because it automates the deployment, scaling, and management of containerized (microservice-based) applications.”
+
+**********************************************************************************************
+
+🏗️ HISTORY OF KUBERNETES ====>>>
+
+Origin at Google:
+Many years ago, applications were developed in a monolithic architecture, where the entire codebase was stored in a single file or module and deployed on one large server.
+This caused high load, scalability issues, and downtime during failures.
+
+To solve this, the concept of microservices emerged — breaking applications into smaller, independent services, each with its own database and server.
+To manage and deploy these thousands of microservices efficiently, Google developed an internal system called Borg.
+Later, they improved it into a new version called Omega.
+Borg helped Google deploy and manage thousands of containers and services within their data centers.
+
+Transition to Open Source:
+After years of using Borg internally, Google decided to create a new open-source version inspired by Borg’s architecture — this became Kubernetes.
+
+CNCF Collaboration:
+Google donated Kubernetes to the Cloud Native Computing Foundation (CNCF), a part of the Linux Foundation, for further development and community support.
+
+About Kubernetes:
+Kubernetes (often written as K8s) is an open-source container orchestration platform, written in Go language, designed to automate deployment, scaling, and management of containerized (microservice-based) applications.
+
+**********************************************************************************************
+
+**online platform for K8S:-
+1.kubernates platform
+2.play with K8S.
+3.play with kubernetes classroom.
+
+**cloud-based K8S services:-
+1.GKE-------------google kubernates service
+2.AKS-------------azure kubernates service
+3.amazon EKS------elastic kubernates service
+
+**kubernates installation tool (on premises platform):-
+1.minicube
+2.kubeadm
+
+**problems with scaling up the containers:-
+1.containers can communicate with each other.
+2.autoscaling and load balancing was not possible.
+3.contianers had to be managed carefully.
+
+**features of kubernates:-
+1.orchestration (clustering of any no of container running on different nw)
+2.autoscaling (vertical or horizontal)
+3.auto-healing
+4.load balancing
+5.platform independant (cloud/physical/virtual)
+6.fault tolerance (node/pod failure)
+7.Rollback (going back to privious version)
+8.health monitoring of container
+9.batch execution (one time,sequential,parallel)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**ARCHITECTURE OF K8S**
+
+cluster>>----nodes>>-------1.master node (control plane)------1.API server
+                                                              2.control manager
+                                                              3.kube scheldular
+                                                              4.etcd server (cluster)
+
+                           2.worker node ---------------------1.kube proxy
+                                                              2.kubelet
+                                                              3.container engine
+                                                              4.pods          
+
+**working with kubernetes:-
+   1.we create a manifest (yaml). manifest is a yaml file format 
+   2.apply this to cluster (to master) to bring into desired state.
+   3.pod runs on node which is controlled by master.
+
+**role of master node:-
+   1.kubernetes cluster contains containers running on bare metal /vm instance/cloud instance/all mix
+   2.kubernetes designates one or more of these on master and all others as worker.
+   3.the master is now going to run set of K8s process.these processes will ensure smooth functioning of cluster these
+     process called "control plane".
+   4.can be multimaster for high availability.
+   5.master runs control plane to run cluster smoothly.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**COMPONENTS OF MASTER NODE**
+   1.API server
+   2.kube schedular
+   3.control manager
+   4.ETCD cluster
+
+A.API server (application program interface):-
+   1.A Web API or Web Service API is an application processing interface between a web server and web browser. All web services are APIs but not all APIs are web 
+     services.
+   2.this API server interacts directly with user (i.e we can apply .yaml or Json manifest to API server)
+   3.this API server is meant to scale automatically as per load.
+   4.this api-server is front-end of control plane.
+
+B.ETCD server:-
+   1.it works like a database.it stores metadata and status of cluster also known as database.
+   2.it is a consistant and high available store.it stores objects in key-value form
+   3.source of touch for cluster state (info about state of cluster)
+   4.it has following features.
+       1.fully replicated:-
+            the entire state is available on every node in the cluster.
+       2.secure:-
+            implement automatic TLS with optional client-certificate authentification.
+       3.fast:-
+            benchmarked at 10,000 write per second.
+
+C.kube Schedular:-
+   1.when users make request for creation and management of pods,schedular is going to take action on these request.
+   2.it can handles pod creation and management of pods.
+   3.it can match/assign any node to create and run pods.
+   4.it watches for newely created pods that have no node assigned for every pod that schedular discovers.the schedular becomes
+     resposible for finding best node for that pod to run on.
+   5.schedular gets information for hardware configure from configuration files and schedules the pods on nodes accordingly.
+
+D.control manager:-
+   1.it make sure actual state of cluster matches to desired state.
+   2.two possible choices for control manager.
+        1.if K8s on cloud,then it will be cloud-control-manager.
+        2.if K8s on non cloud,then it will be kube-control manager.
+
+**components of master that runs controlller:-
+1.node-controller:- 
+   for checking cloud provider to determine if a node has been detected in cloud after it stops responding.
+2.route-controller:-
+   responsible for settling up network , routes on your cloud. 
+3.service controller:-
+   responsible for load balancer on your cloud against services of type load balancer.
+4.volume controller:-
+   for creating,attaching and mounting volumes and interacting with cloud provider to archistrate volume.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**COMPONENTS OF WORKER NODE**
+1.kublet
+2.kubeproxy
+3.container engine
+
+A.kublet:-
+1.kublet can access the pods,manage the pods and their request send to the API server for further creation.
+2.agent running on the node.
+2.it always litten to the kubernetes master.(e.g. pods creation request)
+3.it uses the port 10255
+4.send success / fail reports to master.
+
+B.kubeproxy:-
+1.it can assign IPS to the pods.
+2.it is required to assign IP address to the pods
+3.it can runs on each node and this make sure that each pod will get its own unique ip address.
+
+C.container engine:-
+1.it can create the containers in the pods as well as manage them
+2.it works with kubelet.
+3.placing images
+4.start / stop container
+5.exposing container on ports specified in manifest.
+
+D.pods:-
+1.it is a smallest unit / entity in kubernetes.
+2.it is a group of one or more container that are deployed together on the same host.
+3.a cluster is a group of nodes/group of containers.
+4.a cluster has atleast one worker node and master node
+5.In kubernetes the control unit is the POD not container
+6.consist of one or more tighly coupled containers.
+7.POD runs on node, which is control by master.
+8.kubernetes only know about pods (does not know about individual container)
+9.cannot start container without a POD.
+10.one pod contains usually one container.beacuse the containers are tighly coupled with each other so that if the one container should be fault all the container are
+   down and the POD is wasted we have to create a new pod and then create containers in that so it is recommend that one container can create in one pod.
+ 
+
+**multi container pods**
+   1.share access to memory space.
+   2.connect to each other using localhost.
+   3.share access to same volume.
+   4.container wihtin pod are deployed in an all-or-nothing mannner.
+   5.entire pod is hosted on the same pod.(schedular will decide about which node)
+
+**PODs limitation:-
+   1.no auto-healing or scaling
+   2.pod crashed
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Higher level kubernetes objects:-
+   1.replication set-------------------scaling or healing
+   2.deployement-----------------------versioning and roll back
+   3.service---------------------------static IP and networking
+   4.volume----------------------------non-emphenral storage
+
+**IMPORTANT:-
+   1.kubectl ------ single cloud
+   2.kubeadm ------ on premise
+   3.kubefed ------ fedarated
+
+=======================================================================================================================================================================
+
+**objectives of K8s:-
+   1.pods -------------------smallest unit of kubernetes
+   2.deployment--------------to deploy application in pods--updates--maintain
+   3.replicaset--------------replica 4---to create replica
+   4.replica controler ------replica 4---to control replica
+   5.services ---------------app expose to internet --------1.cluster ip
+                                                            2.nodepod
+                                                            3.load balancer
+  6.namespace----------------To differentiate pods
+  7.stateful-set
+  8.stateless-set 
+  9.configmap ---------------To set the variables
+ 10.secreates ---------------passing ID and password
+ 11.daemonset----------------we can define variable here
+
+=======================================================================================================================================================================
+
+**KILLERKODA-COMMANDS:-
+
+  1.kubectl get pods -o wide------------to check the pods
+  2.kubectl get nodes -o wide-----------to check the nodes
+  3.curl (IP of pods)-------------------to check working or not
+  4.kubectl get services(svc)-----------to check the services
+  5.kubectl api-resources---------------to check all the resources
+  6.kubectl-----------------------------to get all the commands
+  
+**NAMESPACES:-
+  1.kubectl get namespaces ---------------------------------to check the namespaces
+        1.kubectl get pods --namespace kube-system----------to check the system pods in namespaces
+        2.kubectl get pods --namespace kube-public----------to check the public pods in namespaces
+        3.kubectl get pods --namespaces default-------------to check the default pods
+  2.kubectl create ns dev ----------------------------------to create a namespace
+  3.kubectl run mypod -n dev --image=nginx --port=80 -------to run a pod in dev namespace
+  4.kubectl run myapp --image=httpd --port=80 --------------to run a pod in default namespace
+ 
+**To apply label to a pod:-
+  1.kubectl run mypod --image=httpd --labels app=myapp,env=dev --port=80---------to assign label to a pod
+  2.kubectl get pods --show-labels
+  3.kubectl cluster-info ------------------------------------to check the cluster
+
+=======================================================================================================================================================================
+
+**NETWORKING:-
+
+1.cluster---------->>worker node---------->>pods------------->>container----------->>application
+
+
+1.application port no should be default container port no
+2.container port no forwarded to pod and then pod forwarded to node
+3.same port no can not be use twice
+
+=======================================================================================================================================================================
+
+**OBJECTIVE:-
+
+1.services=====>>cluster IP
+
+   cluster ip is nothing but the a common ip, it is a static ip.whenever pod be deleted and again create with the same name their ip will be change again and again.
+   so we can assign a cluster ip to a pods so that whenever the pod be deleted and create with the same name the pods cluster ip will not be change and can assign 
+   automatically to a pods.
+
+1.kubectl run myapp --image=nginx --port=80 -------------------create a pod
+2.kubectl get pods -o wide-------------------------------------check the pods
+    (192.168.1.3)----------------------------------------------ip of pod
+3.curl (ip of pods)--------------------------------------------to check working or not
+
+4.kubectl delete pod myapp-------------------------------------to delete the pods
+
+5.kubectl run myapp --image=nginx --port=80
+6.kubectl get pods -o wide
+   (192.168.1.4)
+7.curl (ip of pod)
+
+8.kubectl get svc --------------------------------------------to check the services
+
+9.kubectl expose pod myapp -----------------------------------to expose the pod to create a cluster ip
+
+10.kubectl get svc
+   kubernetes     running    cluster ip        10.96.0.1
+   myapp          running    cluster ip        10.106.182.239
+
+11.kubectl delete pod myapp
+
+12.kubectl run myapp --image=nginx --port=80
+
+13.kubectl get svc
+14.curl (cluster ip of myapp)---------------------------------to curl ip of cluster
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+2.services=====>>NodePort
+
+   (EXPOSE TO WORKERNODE)
+
+1.kubectl expose pod myapp --name=myapp-svc --type=NodePort
+
+2.kubectl get svc
+  kubernetes     running     cluster ip      10.96.0.1         443/tcp
+  myapp          running     cluster ip      10.106.182.239    80/tpc
+  myapp-svc      running     NodePort        10.102.212.150    80:30436/tcp
+
+3.kubectl get pods -o wide 
+4.curl (ip of pod) -----------------------------------------------------------------curl ip of pod
+
+5.kubectl get svc
+  myapp          running     cluster ip      10.106.182.239    80/tcp
+6.curl (cluster ip) ----------------------------------------------------------------curl cluster ip
+
+7.kubectl get nodes -o wide
+  node           v1.26.1     172.30.2.2      ubuntu20.04.5 lts
+8.curl (172.30.2.2):(30436) --------------------------------------------------------curl node:expose ip
+       (IP of node):(expose ip)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+3.service========>>LoadBalancer
+
+  generally load balancer not working in killerkoda beacause we are in private network so that whenever we create a load balancer in killerkoda it can be created but 
+  generally it is in pending state.
+
+1.kubectl expose pod myapp --name=myapp-svc-lb --type=LoadBalancer
+2.kubectl get svc
+  kubernetes     running     cluster ip      10.96.0.1         443/tcp
+  myapp          running     cluster ip      10.106.182.239    80/tpc
+  myapp-svc      running     NodePort        10.102.212.150    80:30436/tcp
+  myapp-svc-lb   running     loadbalancer    10.102.212.150    80:31683/tcp
+
+3.kubectl get pods -o wide
+
+=======================================================================================================================================================================
+
+**There are four launguages in IT:-
+
+1.programming languages ---------java, python, .net, php
+2.scripting languages------------it is a group of commands that we can run to automate the creation and save the time.
+3.markup languages---------------it has set the key value/assign the key value ---yaml and html
+
+     yaml----yet another markup language
+     html----hiper text markup language
+
+yml file starts with ---------( --- )
+yml file ends with -----------( ...)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**sample pod creation using yaml:-
+
+apiVersion: v1
+kind: pod
+metadata:
+   name: nginx
+spec:
+   container:
+   - name: nginx
+     image: nginx:1.4.2
+     ports:
+     - containerPort: 80
+
+**command to create a pod===>>kubectl apply -f (pod.yml)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**create a GITLAB repository:-
+
+1.create a project
+2.create a blank project
+3.name--kubernetes-b5
+4.config--intialize repo with README
+5.create a project
+
+6.clone these repo on desktop
+    git clone (paster link of http of repo)
+
+7.open folder in vs-code (kubernetes-b5)
+8.open README file
+9.delete all lines of README file and write lines
+
+    #kubernetes-b5
+  
+   ##all practice files
+
+10.git add .
+11.git commit -m "readme"
+12.git remote add origin (link of repo)
+13.git push origin main
+
+=======================================================================================================================================================================
+
+**OBJECTIVE**
+
+**POD CREATION USING YML:-
+
+1.create a pod.yml file in vs-code
+  
+apiVersion: v1
+kind: Pod
+metadata:
+    name: mypod
+    labels:
+      app: myapp
+      env: devops
+spec: 
+    containers:
+	  - name: nginx
+	    image: nginx
+	    ports:
+	      - name: http
+		containerPort: 80
+	 - name: tomcat
+           image: tomcat
+           ports: 
+             - name: tom 
+               containerPort: 8080	
+
+
+2.git add .
+3.git commit -m "pod.yml"
+4.git push origin main 
+
+5.go to killerkoda
+6.git clone (paste link of repo) 
+7.cd kubernetes-b5
+8.ls
+9.kubectl apply -f pod.yml -----------------------------------to create a pod
+
+10.to create a alias of kubectl  -----------------------------for setting the alias
+     1.vim /etc/profile
+     2.alias k='kubectl'
+11.k get pods -o wide 
+12.curl (ip of pod) 
+
+13.kubectl describe pod my-pod -------------------------------to describe the pod
+14.kubectl logs my-pod ---------------------------------------to check all the log related to a pods
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CREATE A CLUSTER IP SERVICE USING YAML:-
+
+1.create a ClusterIP.yml file in vs-code:-      ##But the my-pod will be running after that you can create a service
+
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc
+  labels: 
+    app: my-svc
+    env: devops
+spec:
+  type: ClusterIP 
+  selector:
+    app: myapp
+  ports: 
+    - name: http
+      protocol: TCP 
+      port: 80
+      targetPort: 80
+
+
+2.git add .
+  git commit -m "clusterIP"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paste link of repo)
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f ClusterIP.yml
+     5.kubectl get svc
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+**CREATE A NODEPORT SERVICE USING YAML:-
+
+1.create a NodePortservice.yml file in vs-code   ##but the my-pod will be running after that you can create a service
+
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc-node
+  labels: 
+    app: my-svc-node
+    env: devops
+spec:
+  type: NodePort
+  selector:
+    app: myapp
+  ports: 
+    - name: http
+      protocol: TCP 
+      port: 80
+      targetPort: 80
+
+
+2.git add .
+  git commit -m "NodePort"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paste the link of repo)
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f NodePortservice.yml
+     5.kubectl get svc 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**COMBINE MULTIPLE YAML FILES IN ONE FILE:-
+
+1.create podservice.yml file in vs-code:-
+
+---
+apiVersion: v1  
+kind: Pod 
+metadata: 
+  name: my-pod
+  labels:
+    app: myapp
+    env: devops
+spec:
+  containers:
+    - name: nginx
+      image: nginx 
+      ports:
+        - name: http
+          containerPort: 80
+...
+
+---
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc-node
+  labels: 
+    app: my-svc-node
+    env: devops
+spec:
+  type: NodePort
+  selector:
+    app: myapp
+  ports: 
+    - name: http
+      protocol: TCP 
+      port: 80
+      targetPort: 80
+...
+
+---
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc
+  labels: 
+    app: my-svc
+    env: devops
+spec:
+  type: ClusterIP 
+  selector:
+    app: myapp
+  ports: 
+    - name: http
+      protocol: TCP 
+      port: 80
+      targetPort: 80
+...
+
+
+2.git add .
+  git commit -m "podservice"
+  git push origin main
+
+3.go to killerkoda
+    1.git pull origin main / git clone (paste the link of repo) ---------------to clone repo
+    2.kubectl apply -f podservice.yml -----------------------------------------to create svc/pod
+    3.kubectl get svc ---------------------------------------------------------to check services
+    4.kubectl get pods -o wide ------------------------------------------------to check the pods 
+
+=======================================================================================================================================================================
+
+**OBJECTIVE:-
+
+**REPLICATION CONTROLLER:-
+
+I works like autoscaling means it can create multiple copies of pod.it can match desired capacity when creating.if suppose we can delete one pod out of three it can automatically replicate a pod it can match the desired capacity of a pod.
+
+1.create a rc.yml file in vs-code
+
+apiVersion: v1 
+kind: ReplicationController 
+metadata:  
+  name: my-rc
+  labels: 
+    app: my-replica
+spec: 
+  replica: 3
+    selector: 
+      app: my-app2
+  template:
+    metadata: 
+      name: my-pod2 
+      labels:
+        app: my-app2
+        env: devops
+    spec: 
+      containers:
+        - name: nginx
+          image: nginx
+          ports:
+          - name: http
+            containerPort: 80  
+
+2.git add .
+  git commit -m "rc.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f rc.yml--------------------------to create a replica
+     5.kubectl get all ---------------------------------to check all    
+
+4.to scale the pods
+   kubectl scale --replicas=5 rc -l app=my-app2
+
+5.to delete the yaml file
+   kubectl delete -f rc.yaml
+
+=======================================================================================================================================================================      
+
+**OBJECTIVE:-
+
+**REPLICA-SET**
+
+A ReplicaSet's purpose is to maintain a stable set of replica Pods running at any given time. As such, it is often used to guarantee the availability of a specified number of identical Pods.
+
+
+**When to use a ReplicaSet:-
+
+A ReplicaSet ensures that a specified number of pod replicas are running at any given time. However, a Deployment is a higher-level concept that manages ReplicaSets and provides declarative updates to Pods along with a lot of other useful features. Therefore, we recommend using Deployments instead of directly using ReplicaSets, unless you require custom update orchestration or don't require updates at all.
+
+
+1.create a replicaset.yml file in vs-code
+
+---
+apiVersion: apps/v1 
+kind: ReplicaSet 
+metadata:  
+  name: my-rset 
+  labels: 
+    app: my-replica 
+spec: 
+  replicas: 3
+  selector: 
+    matchLabels: 
+      app: my-app2 
+    matchExpressions:
+      - {key: app, operator: In, values: [my-app2]}  
+  template: 
+    metadata: 
+      name: my-pod2 
+      labels: 
+        app: my-app2 
+        env: devops 
+    spec: 
+      containers: 
+        - name: nginx
+          image: nginx 
+          ports:
+          - name: http
+            containerPort: 80
+...
+---
+apiVersion: v1 
+kind: Service
+metadata: 
+  name: my-svc-node 
+  labels: 
+    app: my-svc-node 
+    env: devops
+spec: 
+  type: NodePort 
+  selector: 
+    app: my-app2
+  ports: 
+    - name: http 
+      protocol: TCP 
+      port: 80 
+      targetPort: 80
+...
+    
+
+2.git add .
+  git commit -m "replicaset.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f replicaset.yml--------------------------to create a replica
+     5.kubectl get all ---------------------------------to check all    
+
+=======================================================================================================================================================================
+
+**OBJECTIVE**
+
+**DEPLOYMENT**---(updates)
+
+Kubernetes deployments help you automate, scale, and manage your software applications efficiently, ensuring they run smoothly, are easy to update, and can handle changing workloads.
+
+**example:-
+Imagine you have a bunch of different software programs (like apps on your phone) that you want to run on a computer. Instead of manually installing and managing each program, Kubernetes helps you do it automatically and efficiently.
+
+
+**deployment strategies default:
+1.recrete: terminate old version and recreate new one
+
+2.rolling: release new version on a rolling update one after other
+
+3.blue/green: release new version alongside old version then switch traffic
+
+4.canary: release new version to a subset of user then proccedt to full rollout
+
+5.a/b testing: release new version to a subset of users in a precise way
+
+
+**BY DEFAULT:-
+1.recreate
+2.rolling
+
+
+1.create a deploy.file in vs-code
+
+---
+apiVersion: apps/v1 
+kind: Deployment 
+metadata: 
+  name: my-deploy
+  labels: 
+    app: my-app 
+spec:   
+  strategy: 
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 3 
+      maxUnavailable: 1  
+  replicas: 3 
+  selector:  
+    matchLabels: 
+      app: my-app
+    matchExpressions: 
+      - {key: app, operator: In, values: [my-app]}
+  template:
+    metadata: 
+      name: my-pod
+      labels: 
+        app: my-app
+        env: devops 
+    spec: 
+      containers: 
+        - name: nginx 
+          image: nginx 
+          ports:
+          - name: http 
+            containerPort: 80
+...
+---    
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc-node
+  labels: 
+    app: my-svc-node
+    env: devops
+spec:
+  type: NodePort
+  selector:
+    app: my-app
+  ports: 
+    - name: http
+      protocol: TCP 
+      port: 80
+      targetPort: 80       
+...
+
+
+2.git add .
+  git commit -m "deploy.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)----------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f deploy.yml--------------------------to create a replica
+     5.kubectl get all -------------------------------------to check all  
+     6.kubectl edit deployment.apps/my-deploy --------------to edit  
+
+=======================================================================================================================================================================
+
+**OBJECTIVE**
+
+**STATEFULSET** ---(generally use for databases)
+
+1.In Kubernetes (K8s), a StatefulSet is a resource used to manage stateful applications. 
+2.A StatefulSet is a Kubernetes resource used for deploying and managing stateful applications in a Kubernetes cluster. StatefulSets are similar to Deployments but are 
+  specifically designed for applications that require stable network identities, stable storage, and ordered deployment and scaling.
+3.They help manage these applications more effectively in a Kubernetes environment.
+
+
+1.create a statefulset.yml file in vs-code
+
+---
+apiVersion: apps/v1 
+kind: StatefulSet 
+metadata: 
+  name: my-ss
+  labels: 
+    app: my-ss
+spec: 
+  replicas: 3 
+  selector: 
+    matchLabels: 
+      app: my-app2
+  template:
+    metadata: 
+      name: my-pod2 
+      labels:
+        app: my-app2 
+        env: devops 
+    spec: 
+      containers: 
+        - name: mariadb
+          image: mariadb
+          ports: 
+          - name: db
+            containerPort: 3306 
+          env: 
+          - name: MARIADB_ROOT_PASSWORD 
+            value: admin123 
+...   
+---                       
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc-node
+  labels: 
+    app: my-svc-node
+    env: devops 
+spec: 
+  type: NodePort 
+  selector: 
+    app: my-app2 
+  ports: 
+    - name: http 
+      protocol: TCP 
+      port: 80 
+      targetPort: 80      
+...
+
+2.git add .
+  git commit -m "deploy.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)----------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f deploy.yml--------------------------to create a replica
+     5.kubectl get all -------------------------------------to check all  
+     
+
+4.To scale up the pods
+    1.kubectl scale sts (pod-name) --replicas 5
+    1.kubectl get all -o wide
+
+=======================================================================================================================================================================
+
+**OBJECTIVE**
+
+**DAEMONSET**
+
+1.In Kubernetes (often abbreviated as K8s), a DaemonSet is a type of workload controller that ensures that a specific pod runs on every node within a cluster.
+2.Unlike Deployments or ReplicaSets, which aim to maintain a specified number of replicas across the cluster, DaemonSets are used when you need to run a particular pod 
+  on every node, such as for logging, monitoring, or network services.
+3.if suppose i have two nodes then it also creates two daemon pods.
+4.main use case is that it can monitor mean the pod in controlplane can monitor the pods like creating pods,managing pods and deleting the pods.
+
+
+1.create a daemonset.yml file in vs-code
+
+apiVersion: apps/v1 
+kind: DaemonSet 
+metadata: 
+  name: my-daemon
+  labels: 
+    app: myapp 
+spec: 
+  selector: 
+    matchLabels: 
+      app: myapp
+  template: 
+    metadata: 
+      name: mypod 
+      labels: 
+        app: myapp
+        env: devops 
+    spec: 
+      containers: 
+        - name: nginx 
+          image: nginx 
+          ports: 
+          - name: http 
+            containerPort: 80
+
+2.git add .
+  git commit -m "deploy.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)----------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f daemonset.yml--------------------------to create a replica
+     5.kubectl get all -------------------------------------to check all  
+
+=======================================================================================================================================================================
+
+**OBJECTIVE**
+
+**CONFIGMAP**-----(to set the variables)
+
+1.It provides a way to store key-value pairs, which can be used as configuration data for your pods or containers. 
+2.ConfigMaps are especially useful when you want to change configuration parameters without rebuilding your container images or when you need to share configuration 
+  data across multiple pods.
+3.generally congigmap use for settting up the variables.
+
+
+1.create a configmap.yml in vs-code
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: my-variables
+data:
+  username: admin
+  password: admin123
+  localuser: mayur
+  MARIADB_ROOT_PASSWORD: admin123
+
+
+2.git add .
+  git commit -m "configmap.yml"
+  git push origin main
+
+
+3.create a configstateful.yml
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: my-ss
+  labels:
+    app: my-ss
+spec:
+  serviceName: my-svc            # ✅ Required for StatefulSet
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-app2               # ✅ Must match the labels in template
+  template:
+    metadata:
+      name: my-pod2
+      labels:
+        app: my-app2
+        env: devops
+    spec:
+      containers:
+      - name: mariadb
+        image: mariadb:latest
+        ports:
+        - name: db
+          containerPort: 3306
+        env:
+        - name: MARIADB_ROOT_PASSWORD
+          valueFrom:
+            configMapKeyRef:
+              name: my-variables  # ✅ ConfigMap name
+              key: password       # ✅ Key inside ConfigMap
+
+4.git add .
+  git commit -m "configstateful.yml"
+  git push origin main
+
+5.go to killerkoda
+     1.git clone (paster link of repo)------------------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f configstateful.yml--------------------------to create a replica
+     5.kubectl get all -o wide -------------------------------------to check all  
+     6.kubectl exec -it (podname) -- env ---------------------------to check environment
+     
+----------------------------------------------------------------------------------------------------------------------------------
+
+**CONFIGMAP** ----->setting up the variales
+
+1.generally used for setting up the variables
+2.as well as redirect the configuration to the container through config
+
+
+1.vim index.html
+  <h1> hello </h1>
+
+2.kubectl create cm --help
+3.kubectl create cm nginxcm --from-file=index.html --dry-run=client -o yaml >nginxcm.yaml ---------------------#to create a cm in a imperative way
+4.vim nginxcm.yaml
+5.kubectl describe cm 
+
+5.create a podnginx.yml file
+
+---
+apiVersion: v1 
+kind: Pod 
+metadata: 
+  name: nginxcm
+  labels: 
+    app: nginx-cm
+    env: devops
+spec: 
+  containers: 
+  - name: nginxcm
+    image: nginx:latest 
+    volumeMounts:
+    - name: nginxcm
+      mountPath: /usr/share/nginx/html/ -----------------------------#mount where where we can pass the configmap variable
+      readOnly: true 
+  volumes: 
+  - name: nginxcm
+    configMap:     
+      name: nginxcm -------------------------------------------------#to pass from configmap
+...
+
+6.kubectl apply -f podnginx.yml
+7.kubectl get pods -o wide
+8.kubectl exec -it nginx curl localhost -----------------------------#to run the container
+
+=======================================================================================================================================================================
+
+**OBJECT**
+
+**SECREATS**----(It can also store variables in encrypted form)
+
+1.secrets file generally use for setting up the variables but in a encrypted form
+2.it does not show the data like configmap
+
+
+1.create a secrets.yml file in vs-code
+
+apiVersion: v1 
+kind: Secret 
+metadata: 
+  name: my-secrets 
+data: 
+  mysql_password: YWRtaW4xMjM=
+  mysql_user: YWRtaW4=
+
+
+2.git add .
+  git commit -m "secrets.yml"
+  git push origin main
+
+
+3.create a secretstateful.yml file in vs-code
+
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: 
+  name: my-ss
+  labels: 
+    app: myapp
+    env: devops
+spec: 
+  serviceName: my-svc
+  replicas: 2
+  selector: 
+    matchLabels: 
+      app: myapp
+      env: devops
+  template: 
+    metadata: 
+      name: mysspod
+      labels: 
+        app: myapp
+        env: devops
+    spec: 
+      containers: 
+      - name: mysqlcontainer
+        image: mariadb:latest
+        ports: 
+        - name: mysqlport
+          containerPort: 3306
+        env:
+        - name: MARIADB_USER
+          valueFrom:
+            secretKeyRef:
+              name: my-secrets          # ✅ Secret name
+              key: mysql_user           # ✅ Key name from Secret
+        - name: MARIADB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: my-secrets          # ✅ Same Secret name
+              key: mysql_password       # ✅ Key name from Secret
+
+4.git add .
+  git commit -m "secreatsstateful.yml"
+  git push origin main
+
+5.go to killerkoda
+     1.git clone (paster link of repo)------------------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f secreatsstateful.yml------------------------to create a replica
+     5.kubectl get all -o wide -------------------------------------to check all  
+     6.kubectl exec -it (podname) -- env ---------------------------to check environment
+
+=======================================================================================================================================================================
+
+**INSTALLING MINIKUBE ON CENTOS:7**
+
+1.create a instance (centos:7)
+       1.name-------minikube
+       2.type-------t2.medium
+       3.sg---------http,ssh,https
+       4.storage----20GB
+
+2.Installing docker on server
+      1.sudo yum install -y yum-utils
+      2.sudo yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+      3.sudo yum install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      4.systemctl start docker
+      5.systemctl enable docker
+
+3.Installing minikube
+      1.curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+      2.sudo install minikube-linux-amd64 /bin/minikube
+
+4.Start your cluster
+      1.minikube start --force
+      2.minikube version
+
+5.Installing kubectl (refer aws docs)
+      1.curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.23.17/2023-08-16/bin/linux/amd64/kubectl
+      2.openssl sha1 -sha256 kubectl
+      3.chmod +x ./kubectl
+      4.mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$HOME/bin:$PATH
+      5.echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc
+      6.kubectl version --short --client
+      7.kubectl get nodes -o wide
+
+=======================================================================================================================================================================
+
+**OBJECTIVE**
+
+**INGRESS** on **killerkoda**
+
+1.it can expose http and https routes from outside the cluster to services within the cluster.
+2.it can use for managing traffic like load balancer
+
+
+**Architecture:
+
+   client-----ingress managed load balancer---------ingress controller----------routing rules-------services------------pod
+                                                                                                                        pod
+
+
+1.create a folder for the files like (ecommerce) and create a files (ingress.yml/service.yml/deployment.yml)
+
+1.create a ingress.yml file in these folder in vs-code
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: myingress 
+  labels: 
+    name: myingress
+spec:
+  rules:
+  - host: cbz.com
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: my-svc-home
+            port:
+              number: 80
+      - pathType: Prefix
+        path: "/mobile/"
+        backend:
+          service:
+            name: my-svc-mobile
+            port:
+              number: 80
+
+1.git add ingress.yml
+2.git commit -m "ingress.yml"
+3.git push origin main
+
+---------------------------------------------------------
+
+2.create a deployment.yml file in vs-code
+
+---
+apiVersion: apps/v1 
+kind: Deployment
+metadata: 
+  name: cbz-home
+spec: 
+  selector: 
+    matchLabels: 
+      app: cbz-home
+  template: 
+    metadata: 
+      labels: 
+        app: cbz-home 
+    spec: 
+      containers: 
+      - name: cbz-home 
+        image: nginx 
+        ports: 
+        - containerPort: 80
+...
+---
+apiVersion: apps/v1 
+kind: Deployment
+metadata: 
+  name: cbz-mobile
+spec: 
+  selector: 
+    matchLabels: 
+      app: cbz-mobile
+  template: 
+    metadata: 
+      labels: 
+        app: cbz-mobile
+    spec: 
+      containers: 
+      - name: cbz-mobile
+        image: httpd 
+        ports: 
+        - containerPort: 80
+...  
+
+1.git add deployment.yml
+2.git commit -m "deployment.yml"
+3.git push origin main
+
+--------------------------------------------------
+
+3.create a service.yml in vs-code
+
+---
+apiVersion: v1 
+kind: Service
+metadata: 
+  name: my-svc-home
+  labels: 
+    app: my-svc-home 
+    env: devops 
+spec: 
+  selector: 
+    app: cbz-home 
+  ports: 
+  - name: http 
+    protocol: TCP 
+    port: 80 
+    targetPort: 80  
+...
+---
+apiVersion: v1 
+kind: Service
+metadata: 
+  name: my-svc-mobile
+  labels: 
+    app: my-svc-mobile
+    env: devops 
+spec: 
+  selector: 
+    app: cbz-mobile
+  ports: 
+  - name: http 
+    protocol: TCP 
+    port: 80 
+    targetPort: 80  
+...
+
+1.git add service.yml
+2.git commit -m "service.yml"
+3.git push origin main
+
+---------------------------------------------
+
+4.go to killerkode
+      1.git clone (paste link of repo)
+      2.cd k8s
+      3.cd ecommerce
+      4.ls
+      5.kubectl apply -f deployment.yml ----------deploying deployment.yml file
+      6.kubectl apply -f service.yml -------------deploying service.yml file
+      7.kubectl get all -o wide
+
+5.Installing nginx ingress-controller in killerkoda
+      1.wget https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v0.43.0/deploy/static/provider/baremetal/deploy.yaml
+      2.kubectl create ns ingress-nginx 
+      3.kubectl apply -f deploy.yaml
+
+      4.kubectl get all -A
+      5.kubectl describe svc -n ingress-nginx
+      6.kubectl get svc -n ingress-nginx
+     
+6.kubectl apply -f ingress.yml--------------------creating ingress yaml file
+      1.kubectl get all -o wide
+      2.kubectl get pods -o wide
+           curl (IP of home-pod)
+           curl (IP of mobile-pod)
+      3.kubectl get svc -o wide
+           curl (ip of home-svc)
+           curl (ip of mobile-svc)
+      4.kubectl get nodes -o wide
+
+11.assigning Hostname
+      1.vim /etc/hosts ---------------------------To assign hosts
+          (IP of home-pod) cbz.com
+      2.curl cbz.com -----------------------------for home page
+      3.curl cbz.com/mobile/ ---------------------for mobile page
+
+=======================================================================================================================================================================
+
+**Ingress** on **MINIKUBE**    
+
+1.Create a instance (centos 7)
+      1.name-------minikube
+      2.type-------t2.medium
+      3.sg---------ssh,http,https
+      4.storage----20GB
+
+2.Then install docker (refer docker docs)
+      1.sudo yum install -y yum-utils
+      2.sudo yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+      3.sudo yum install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+      4.systemctl start docker
+      5.systemctl enable docker
+      6.systemctl status docker
+
+3.Installing minikube
+      1.curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+      2.sudo install minikube-linux-amd64 /bin/minikube
+      
+4.Start your cluster
+      1.minikube start --force
+      2.minikube version
+
+5.Installing kubectl (refer aws docs)
+      1.curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.23.17/2023-08-16/bin/linux/amd64/kubectl
+      2.openssl sha1 -sha256 kubectl
+      3.chmod +x ./kubectl
+      4.mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$HOME/bin:$PATH
+      5.echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc
+      6.kubectl version --short --client
+
+6.Creating alias of a kubectl 
+      1.vim /etc/profile            or   vim  ~/.bashrc
+           alias k= 'kubectl'                alias k= 'kubectl'
+      2.source /etc/profile         or   source ~/.bashrc
+      3.k get nodes -o wide
+
+7.Installing GIT 
+      1.yum install git -y 
+      2.systemctl start git 
+      3.systemctl enable git
+
+8.To enable ingrss controller
+      1./usr/local/bin/minikube addons enable ingress
+
+9.Then clone the repo in server
+      1.git clone (link of repo)
+      2.cd k8s
+      3.cd ecommerce
+      4.kubectl get all -n ingress-nginx ----------to get ingress-nginx info
+   
+      5.kubectl apply -f deployment.yml -----------creating deployment.yml file
+      6.kubectl apply -f service.yml --------------creating service.yml file
+      7.kubectl apply -f ingress.yml --------------creating ingress.yml file
+
+      8.kubectl get all -o wide
+      9./usr/local/bin/minikube ssh
+     10.kubectl get pods -o wide
+           curl (IP of home-pod)
+           curl (IP of mobile-pod)
+     11.kubectl get svc -n ingress-nginx
+     12.kubectl get nodes -n wide
+           curl (ip of node) : (port no)
+
+10.assigning Hostname
+     1.vim /etc/hosts
+         (ip of node) cbz.com
+     2.curl cbz.com ---------------------------------for home page
+     3.curl cbz.com/mobile/ -------------------------for mobile page
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**INGRESS ON K8S**
+
+INGRESS:-
+
+1.it can expose the http and httpd ports from outside the cluster to the service within the cluster
+2.it works like a load balancer that generally distributes traffic to the evenyly pods and their services.
+
+3.helm its a tools that automates the creation and deployment of k8s application by combining them into a single reusable pakcage
+4.helm chart helps you to define,install upgrade even the most complex k8s application
+
+4.it can generally two types of routing
+    1.host-base routing------>where we assign the domain 
+    2.path-base routing------>where we can give the specific path to route the traffic on the path
+
+3.two types of ingress
+      1.aws loadbalancer controller
+          its a aws load balancer which is only for the aws cloud
+      2.nginx-ingress controller 
+          its a open source load balancer which is running on every cloud.it basically creates the classic load balancer
+
+
+1.create a hosted zone
+2.kubectl create ns dev
+3.install kubens -------install three commands
+4.yum install git -y 
+5.install these 
+6.kubens dev ------------------------#to switch the namespace
+
+1.install helm----install bitanami---{ https://helm.sh/docs/intro/install/ }
+  $ curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+  $ chmod 700 get_helm.sh
+  $ ./get_helm.sh
+
+2.kubectl create ns nginx -----------#create a ns nginx
+3.helm install nginx oci://registry-1.docker.io/bitnami charts/nginx-ingress-controller -n nginx ---------------#install nginx-ingress-controller 
+4.kubectl get all -n nginx
+
+
+**easy way to create a deployment , service and ingress with a imperative way**
+1.kubectl create deployment nginx --image=nginx --replicas=2 --port=80 --dry-run=client -o yaml >nginx.yaml
+2.kubectl apply -f nginx.yaml
+
+2.kubectl expose deployment nginx --port=80 --type=LoadBalancer --dry-run=client -o yaml >service.yaml
+3.kubectl apply -f service.yaml
+
+4.kubectl get all -o wide
+5.kubectl edit svc nginx
+    edit---->loadbalancer----clusterIP
+6.kubectl get svc
+
+**TO CREATE A INGRESS**
+7.kubectl create ingress --help
+8.kubectl get events ------------------------------#to see all the history of recently used commands
+9.kubectl create ingress nginx-ingress --class=nginx --rule=(domain-name)/*=nginx:80  --dry-run=client -o yaml >ingress.yaml
+10.cat ingress.yaml
+11.kubectl get svc -o wide
+12.kubectl apply -f ingress.yaml
+12.kubectl get ingress
+
+
+=======================================================================================================================================================================
+
+**PERSISTANT VOLUME** on **MINIKUBE**
+
+1.a volume which can stores data in a local machine means if our container should be stopped the data should not be deleted.
+2.Persistent Volumes are a fundamental part of Kubernetes storage management, providing flexibility and abstraction for working with storage resources in containerized 
+  environments.
+
+**ARCHITECTURE:-
+
+     POD-------->>persistant volume claim----------->>persistant volume-------->>1.EFS/EBS
+                                                                                 2.local machine 
+                                                                                    (/mnt/data)  
+
+**Types of volume policies
+      1.retain
+      2.recycle
+
+
+-------------------------------------------------------------
+
+1.create a folder volumes
+2.create a pv.yml file
+  
+
+apiVersion: v1 
+kind: PersistentVolume
+metadata:
+  name: mypv
+spec:
+  capacity:
+    storage: 10G
+  volumeMode: Filesystem
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Recycle
+  storageClassName: standard
+  hostPath:
+    path: /mnt/data
+
+2.git add .
+3.git commit -m "pv.yml"
+4.git push origin main
+
+--------------------------------------------------------------------
+
+5.create a pvc.yml
+
+apiVersion: v1 
+kind: PersistentVolumeClaim
+metadata:
+  name: mypvc
+spec:
+  resources:
+    requests:
+      storage: 5G
+  volumeMode: Filesystem
+  accessModes:
+  - ReadWriteOnce
+  
+  
+6.git add .
+7.git commit -m "pvc.yml"
+8.git push origin main
+
+-------------------------------------------------------------
+
+9.create a pvp.yml
+
+apiVersion: v1 
+kind: Pod
+metadata:
+  name: mypod
+  labels:
+    app: myapp 
+spec:
+  volumes:
+  - name: my-vol
+    persistentVolumeClaim:
+      claimName: mypvc
+  containers:
+  - name: myapp
+    image: httpd
+    ports:
+    - containerPort: 80 
+    volumeMounts:
+    - mountPath:  /var/www/html
+      name: my-vol
+      
+
+10.git add .
+11.git commit -m "pvp.yml"
+12.git push origin main
+
+--------------------------------------------------------------
+
+13.git clone (paste repo)
+14.cd k8s
+15.cd volumes
+16.mkdir /mnt/data
+
+17.kubectl apply -f pv.yml
+18.kubectl apply -f pvc.yml
+19.kubectl apply -f pvp.yml
+
+20.kubectl get pods -o wide
+21.minikube ssh
+22.curl (ip of pod)
+
+23.exit 
+24.kubectl exec -it (pod name) -- bash
+25.df -Th
+26.touch /var/www/html/file{1..10}
+27.cd /var/www/html/
+28.ls
+29.exit
+
+30.cd volumes/
+31.cd /mnt/data
+32.ls
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1.create a pv.yaml
+
+--- 
+apiVersion: v1 
+kind: PersistentVolume 
+metadata: 
+  name: my-pv 
+  labels: 
+    app: pv 
+spec: 
+  storageClassName: manual 
+  capacity: 
+    storage: 10Gi 
+  accessModes: 
+  - ReadWriteOnce 
+  hostPath:
+    path: "/mnt/data"
+... 
+
+2.kubectl get sc ----------------------------------------#to get storage-class
+3.kubectl apply -f pv.yaml
+4.kubectl get pv
+
+
+5.create a pvc.yaml
+
+---
+apiVersion: v1 
+kind: PersistenVolumeClaim 
+metadata: 
+  name: my-pvc 
+  labels: 
+    app: mypvc 
+spec: 
+  storageClassName: manual
+  accessModes:
+  - ReadWriteOnce
+  resources: 
+    requests: 
+      storage: 3Gi
+...
+  
+6.kubectl apply -f pvc.yaml
+7.kubectl get pvc
+
+  
+8.create a pvp.yaml
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-pvp
+  labels: 
+    app: mypvp
+    env: devops
+spec:
+  volumes:
+    - name: mypvp
+      persistentVolumeClaim:
+        claimName: mypvc
+  containers:
+    - name: nginx
+      image: nginx
+      ports:
+        - containerPort: 80
+          name: "http-server"
+      volumeMounts:
+        - mountPath: "/usr/share/nginx/html"
+          name: mypvp
+...
+  
+9.kubectl apply -f pvp.yaml
+10.kubectl get pods -o wide
+11.kubectl get pods -w
+
+12.kubectl describe pod my-pvp -----------------------#to describe the pod
+
+=======================================================================================================================================================================
+
+**K8s SECURITY** on **MINIKUBE**
+
+1.RBAC---role based access control
+    it is a role based access control is a method of granting access to computer or network resources based on roles of individual users within your organisations.
+
+2.what is ROLE
+    1.role is nothing but a set of rules
+    2.it works like IAM user it has also the authentication and authorisation permission
+    3.it have also the temporary credetilas to make a aws request with the help of role we can communicate between the services
+    4.its working process is the 1st thing is role takes action means check the permission what type of permission have then next perform resouces means the object
+      that we attach and last is principle checking the login credentils (identity).
+
+3.openssl
+    it is a open source command line tool generally used for generating private keys,csr keys as well as install your ssl and TLS certificate and identity cert infor.
+
+4.SSL---secure socket layer
+
+5.TLS---transport layer security
+
+6.For creating user (client certificate)
+     1.key-private (ca.key)
+     2.request     (ca.csr)
+     3.certificate (ca.crt)
+
+
+---------------------------------------------------------------------
+
+1.create a infra of minikube
+
+2.yum install git -y 
+
+3.git clone (paste repo)
+4.cd k8s
+5.mkdir cert
+6.cd cert
+
+7.generating private-key
+   openssl genrsa -out cbz.key 2048
+
+8.creating certificate signing request (csr)
+   openssl req -key cbz.key -new -out cbz.csr
+  
+9.ll ~/.minikube/  -----------these keys can validate certificate
+     ca.crt
+     ca.key
+
+10.validating these certificates/approving
+    openssl x509 -req -in cbz.csr -CA ~/.minikube/ca.crt/ -CA ~/.minikube/ca.key -CAcreateserial -out cbz.crt -days 365
+                                          OR
+    openssl x509 -req -in cbz.csr -out cert -CA ~/.minikube/ca.crt -CA ~/.minikube/ca.key -days 365 -CAcreateserial
+
+openssl x509 -req -in cbz.csr -out cert.crt -CA ~/.minikube/ca.crt -CAkey ~/.minikube/ca.key -days 365 -CAcreateserial
+
+
+11.cd ../..
+12.cd .kube/  -----------------------------------user related information
+13.ll
+14.cat config -----------------------------------k8s user information
+
+15.cd /k8s/cert
+16.kubectl config get-users --------------------to get users
+17.kubectl config get-contexts 
+
+18.TO validate credentials to user
+     1.kubectl config set-credentials mayur --client-certificate=cbz.crt --client-key=cbz.key
+     2.kubectl config set-context mayur --cluster=minikube --user mayur
+
+19.kubectl config get-users
+20.kubectl config current-context
+
+21.kubectl config use-context mayur ------------to switch user to mayur
+
+22.To check user can create pod or not
+    1.kubectl get pods 
+    2.kubectl get nodes
+    3.kubectl run mypod --image=nginx --port=80 
+
+23.kubectl config use-context minikube --------to switch user to minikube
+
+24.git add .
+25.git commit -m "cert"
+26.git push origin main
+
+27.go to vs-code
+    1.git pull origin main
+    2.create files in cert folder
+
+-------------------------------------------------------------------------
+
+28.create a role.yml in vs-code
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role 
+metadata: 
+  name: my-role 
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "create", "list", "update", "patch", "delete"]
+
+
+
+29.git add .
+30.git commit -m "role"
+32.git push origin main
+
+------------------------------------------------------------------------
+
+33.create rolebinding.yml
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: my-role
+subjects:
+- kind: User
+  name: mayur
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role 
+  name: my-role
+  apiGroup: rbac.authorization.k8s.io
+
+
+  
+34.git add .
+35.git commit -m "rolebinding"
+36.git push origin main
+
+-------------------------------------------------------------------------
+
+37.go to server
+38.cd k8s
+39.git pull origin main
+40.cd cert/
+41.ls
+
+42.kubectl apply -f role.yml
+43.kubectl apply -f rolebinding.yml
+
+44.kubectl config use-context mayur  --------------------------To switch user to mayur
+45.kubectl run mypod --image=nginx --port=80
+46.kubectl get pods -o wide
+
+=======================================================================================================================================================================
+
+**HELM** on **MINIKUBE**
+
+1.its a tool that automates the creation,packaging,configuration,deployement of k8s application by combining your configuration files into a single reusable package.
+2.helm chart helps you to define install and upgrade even the most complex kubernetes application
+
+**creating our own Helm chart**
+
+1.mkdir mycharts
+2.cd mycharts
+
+3.helm create my-chart
+4.cd my-chart
+5.ll
+6.cd templates
+7.rm -rf deployment.yml hpa.yml ingress.yml service.yml serviceaccount.yml tests/ NOTES.txt
+
+----------------------------------------------------------
+
+8.creating service.yml
+
+
+apiVersion: v1 
+kind: Service
+metadata: 
+  name: my-svc-home
+  labels: 
+    app: my-svc-home 
+    env: devops 
+spec: 
+  selector: 
+    app: cbz-home 
+  ports: 
+  - name: http 
+    protocol: TCP 
+    port: 80 
+    targetPort: 80  
+
+
+9.git add .
+10.git commit -m "service"
+11.git push origin main
+
+---------------------------------------------------------
+
+9.creating deploy.yml
+
+apiVersion: apps/v1 
+kind: Deployment
+metadata: 
+  name: cbz-home
+spec: 
+  selector: 
+    matchLabels: 
+      app: cbz-home
+  template: 
+    metadata: 
+      labels: 
+        app: cbz-home 
+    spec: 
+      containers: 
+      - name: cbz-home 
+        image: httpd
+        ports: 
+        - containerPort: 80
+
+10.git add.
+11.git commit -m "deploy"
+12.git push origin main
+
+-----------------------------------------------------------
+
+13.create ingress.yml
+
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: myingress 
+  labels: 
+    name: myingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - host: cbz.com
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: my-svc-home
+            port:
+              number: 80
+
+14.git add .
+15.git commit -m "ingress"
+16.git push origin main
+
+17.cd mycharts
+18.helm install httpd ./my-chart/
+19.kubectl get all -o wide
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**if we have to create a nginx container/pod
+
+1.yum install git -y 
+2.cd mycharts
+   1.helm create my-chart2
+   2.ll
+   3.cd templates/
+   4.rm -rf deployement.yml hpa.yml ingress.yml service.yml serviceaccount.yml tests/ NOTES.txt
+
+3.git clone (paste repo)
+4.mv mycharts/ k8s/
+5.cd k8s
+6.git add .
+7.git commit -m "helm-chart"
+8.git push origin main
+
+9.go to vs-code
+10.git pull origin main
+11.click on mycharts
+12.click on my-chart2 and create a file in templates
+
+13.create a deployment.yml
+
+apiVersion: apps/v1 
+kind: Deployment
+metadata: 
+  name: {{ .values.app.name }}
+spec: 
+  selector: 
+    matchLabels: 
+      app: {{ .values.app.name }}
+  template: 
+    metadata: 
+      labels: 
+        app: {{ .values.app.name }}
+    spec: 
+      containers: 
+      - name: {{ .values.app.name }}
+        image: {{ .values.image }}
+        ports: 
+        - containerPort: {{ .values.port}}
+
+---------------------------------------------------
+
+14.create a ingress.yml
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .values.app.name }} 
+  labels: 
+    name: {{ .values.app.name }}
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - host: {{ .values.app.host_name }}
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: {{ .values.app.name }}
+            port:
+              number: {{ .values.port }}
+     
+---------------------------------------------------------------
+
+15.create a service.yml
+
+apiVersion: v1 
+kind: Service
+metadata: 
+  name: {{ .values.app.name }}
+  labels: 
+    app: {{ .values.app.name }}
+    env: devops 
+spec: 
+  selector: 
+    app: {{ .values.app.name }}
+  ports: 
+  - name: http 
+    protocol: TCP 
+    port: {{ .values.port }}
+    targetPort: {{ .values.port }}
+
+------------------------------------------------------------------
+
+16.create a values.yml 
+
+image: nginx
+port: 80
+app: 
+  name: mychartapp
+  host_name: cbz.com
+
+-----------------------------------------------------------------
+
+17.go to server
+18.git pull origin main
+19.cd k8s
+20.cd mycharts
+21.cd my-chart2
+22.ls
+23.cd template
+24.ls
+25.cd mycharts
+
+26.helm install newapp ./my-chart2 --------------------to deploy
+
+=======================================================================================================================================================================
+
+**AUTOSCALING**
+
+**Types of autoscaling:-
+   1.vertical scaling:- 
+        In vertical scaling generally we can add resources or modifying resources like their instance type as well as storage 
+   2.horizontal scaling:- 
+        In horizontal scaling we can scale up or scale down the resources means creating multiple pods as existing configuration of pod 
+   3.cluster autoscaling:- 
+        automatically add or removes nodes in a cluster based on resources requests from pod
+
+**why we need pods autoscaling:-
+1.if suppose i have a pod and these pod utilize all the resources of a node then we must create a node
+2.these thing happens or creating nodes we can generally add limitations on the pod 
+3.means if the pod utilize the 70% resources of a node after that it can automatically create a pod of a existing configuration
+
+**metric server**
+1.it is nothing but a collection of data
+2.it can capture all the data of runnig server means it can monitor the processes of a running container
+
+******************************************************************************
+
+1.create a folder (autoscaling)
+
+1.create namespace.yml
+
+apiVersion: v1
+kind: Namespace
+metadata: 
+  name: apache
+
+git add .
+git commit -m "ns" 
+git push origin main
+
+---------------------------------------
+
+2.create a service.yml
+
+apiVersion: v1
+kind: Service
+metadata: 
+  name: apache-service
+  labels: 
+    app: apache
+    env: devops
+  namespace: apache
+spec: 
+  type: ClusterIP
+  selector: 
+    app: apache
+  ports: 
+  - name: myapacheport
+    protocol: TCP
+    port: 80                         #expose port
+    targetPort: 80                   #container port
+
+git add .
+git commit -m "service" 
+git push origin main
+
+---------------------------------------
+
+3.create a hpauto.yml
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: apache-hpa
+  namespace: apache
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: apache-deployment
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
+
+3.git add .
+4.git commit -m "hpauto.yml
+5.git push origin main
+
+---------------------------------------
+
+4.create a deployment.yml 
+
+apiVersion: apps/v1 
+kind: Deployment
+metadata:
+  name: apache-deployment
+  labels:
+    app: apache
+    env: devops
+  namespace: apache
+spec:
+  replicas: 1
+  selector: 
+    matchLabels:
+      app: apache
+  template:
+    metadata:
+      name: my-apache-pod
+      labels:
+        app: apache
+    spec:
+      containers:
+      - name: apache
+        image: httpd:latest
+        ports:
+        - containerPort: 80
+        resources:
+          requests: 
+            cpu: 100m
+            memory: 128Mi
+          limits: 
+            cpu: 200m
+            memory: 256Mi
+
+7.git add .
+8.git commit -m "deploy" 
+9.git push origin main
+
+---------------------------------------
+
+10.go to server
+11.git clone (paste repo) ------------------------------#To clone the repo
+12.cd k8s
+13.cd autoscaling
+
+14.kubectl apply -f namespace.yml
+15.kubectl apply -f service.yml
+16.kubectl apply -f deployment.yml 
+17.kubectl apply -f hpauto.yml 
+
+16.kubectl get pods -n apache
+17.kubectl get all -n apache
+18.kubectl get hpa -n apache
+
+TO ENABEL THE METRIC-SERVER
+19.minikube addons list | grep metrics-server -----------#To check metric server
+21.minikube addons enable metrics-server ----------------#To enable metric server
+
+21.kubectl top nodes
+22.kubectl top pods -n apache --------------#To check cpu-utilization of pod
+
+TO DOWNLOAD THE STRESS-COMMAND
+23.wget http://archive.ubuntu.com/ubuntu/pool/universe/s/stress/stress_1.0.4-6_amd64.deb -------------------- #To install stress/ubuntu
+
+TO COPY THE COMMAND INTO THE CONTAINER-POD
+24.kubectl cp (package) my-apache-pod:/opt ----------------#To copy package in container
+
+25.kubectl exec -it my-apache-pod -n apache -- bash -------#To enter in container
+26.cd /opt
+27.ls
+28.dpkg -i (package name) ---------------------------------#Installing ubuntu package
+29.ls 
+30.stress                                           ------------------#To check command
+31.stress --cpu 80 --io 4 --vm 2 --vm-bytes 128m --timeout 10M -------#Add stress
+
+32.create a duplicate terminal/instance
+33.kubectl get hpa -n apache
+34.kubectl get pods -n apache
+
+       1.my-apache-pod
+       2.my-apache-pod
+       3.my-apache-pod
+
+  creating three pods
+
+******************************************************************************************************
+
+ANOTHER WAT TO ADD STRESS ON THE SERVER:-
+
+1.create load-generator pod 
+
+kubectl run -i --tty load-generator --image=busybox -n apache -- /bin/sh
+
+==>> while true; do wget -q -O- http://apache-service.apache.svc.cluster.local; done
+
+2.then create duplicate terminal or get ssh 
+   1.kubectl get hpa -n apache
+   2.kubectl get pods -n apache
+
+my-apache-pod-xxxxx
+my-apache-pod-yyyyy
+my-apache-pod-zzzzz
+
+AFTER TESTING:-
+
+3.to stop the server ctrl+c in 1st server
+4.kubectl get hpa -n apache
+5.kubectl get pods -n apache
+
+=======================================================================================================================================================================
+=======================================================================================================================================================================
+
+**DEPLOYING STUDENT.WAR ON K8S ON KILLERKODA / MINIKUBE**
+
+
+1.On killerkoda
+2.create a Dockerfile
+
+FROM centos:7 
+RUN yum install java-openjdk -y 
+ADD https://dlcdn.apache.org/tomcat/tomcat-8/v8.5.98/bin/apache-tomcat-8.5.98.tar.gz . 
+RUN tar -xvf /apache-tomcat-8.5.98.tar.gz -C /opt 
+WORKDIR /opt/apache-tomcat-8.5.98/
+COPY student.war webapps 
+CMD ["/opt/apache-tomcat-8.5.98/bin/catalina.sh","run"]
+ENTRYPOINT ["/opt/apache-tomcat-8.5.98/bin/catalina.sh","run"]
+
+
+
+3.wget https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war -------------------#install the student.war page
+4.docker build -t student . ------------------------------------------------------------#build the images
+5.docker images
+6.docker run -d -p 8080:8080 (image ID) ------------------------------------------------#to run the container
+7.docker tag student mayurpandit25/student:latest --------------------------------------#change the tag
+8.docker login 
+9.docker push mayurpandit25/student:latest ---------------------------------------------#push the image on dockerhub
+
+
+10.create a deploy.yml file in killekoda
+ 
+apiVersion: apps/v1
+kind: Deployment 
+metadata: 
+  name: studentapp 
+  labels:
+    app: studentapp
+    env: devops
+spec: 
+  selector: 
+    matchLabels:
+      app: studentapp
+  template: 
+    metadata: 
+      labels: 
+        app: studentapp
+    spec: 
+      containers: 
+      - name: studentapp 
+        image: mayurpandit25/student:latest
+        ports: 
+        - name: tomcat 
+          containerPort: 8080
+
+
+11.create a service.yml file in killerkoda
+
+apiVersion: v1 
+kind: Service
+metadata: 
+  name: student-svc
+  labels: 
+    app: student-svc
+    env: devops
+spec: 
+  type: NodePort
+  selector: 
+    app: studentapp
+  ports:
+  - name: tomcat
+    protocol: TCP 
+    port: 8080
+    targetPort: 8080
+
+
+12.kubectl apply -f deploy.yml -----------------#deploy the file
+13.kubectl apply -f service.yml ----------------#deploy the service
+
+14.kubectl get all -o wide ---------------------#to get all 
+   curl (IP of POD):8080
+
+15.kubectl get nodes -o wide
+   curl (IP of node):port no
+
+=======================================================================================================================================================================
+
+**Framework in java:-
+     it is a body or platform of pre-written codes used by java developers to develop java-application or web application
+
+**archifactory:-
+     it is noting but a bunch of files.jar files
+
+**Fork:-
+     in general fork means adding another repo in our repo
+
+**spring:- 
+     it is a company
+
+**software development lifecycle 2nd process:-
+     building+compile+testing======>archive
+
+**port no of java:- 8080
+
+**erp:- enterprise resource planning
+
+=======================================================================================================================================================================
+
+**VELERO**
+
+What is Velero?
+Velero is a tool that can be used to backup and restore an entire Kubernetes cluster, including its persistent volumes, cluster resources, and application metadata. The tool can also be used to migrate applications between clusters.
+         =======================================================================================================================================================================
+
+To check the nodes:-
+kubectl get nodes --------------> check on the default node
+
+To check nodes on another context:-
+kubectl get nodes --context my-cluster
+
+To setup the another context as a default cluster:-
+kubectl config use-context my-cluster
+
+busybox ------>>> generally  used for only running the commands we use in the job yaml file as a image
+
+
+
+
+
+
+
+
+
+

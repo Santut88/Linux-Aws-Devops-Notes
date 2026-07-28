@@ -1,0 +1,67 @@
+CREATE A PIPELINE WHERE BUILD THE IMAGE / APPROVAL BEFORE PUSH / DOCKER PUSH / EMAIL NOTIFY :-
+
+=======================================================================================================================================================================
+
+1.create a pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/demopipline:latest .
+                '''
+            }
+        }
+        
+        stage('Approval') {
+            steps {
+                script {
+                    // Ask for approval before proceeding with Docker push
+                    input message: 'Do you want to proceed with Docker push?', submitter: 'admin'
+                }
+            }
+        }
+
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            emailext body: 'Docker push succeeded.',
+                     subject: 'Jenkins Notification: Docker Push Successful',
+                     to: 'panditmayur888@gmail.com'
+        }
+        failure {
+            emailext body: 'Docker push failed.',
+                     subject: 'Jenkins Notification: Docker Push Failed',
+                     to: 'panditmayur888@gmail.com'
+        }
+    }
+}
+
+2.build now
+
+3.Approval Needed: Docker Push
+ { Please approve the Docker push }
+
+4.Jenkins Notification: Docker Push Successful
+
+=======================================================================================================================================================================

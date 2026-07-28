@@ -1,0 +1,100 @@
+
+BASIC INTERVIEW QUESTIONS AND ANSWERS ON TERRAFORM
+
+====================================================================================================================================================================================
+
+1.What is terraform
+---> terraform is a infrastructure as a code service that helps us to create, manage and update the infrastructure using configuration files
+
+====================================================================================================================================================================================
+
+2.What language does the terraform use
+---> terraform uses the HCL language
+
+====================================================================================================================================================================================
+
+3.What is IAC
+---> IAC is a infrastructure as a code tool that helps us to manage and provision the infrastructure using code instead of manual process
+
+====================================================================================================================================================================================
+
+4.What are terraform providers
+---> providers are basically the plugin that allow terraform to interact with cloud platforms like aws, Azue, GCP etc
+
+====================================================================================================================================================================================
+
+5.What is terraform resource
+---> terraform resource basically its a EC2, s3, vpc or security groups
+
+====================================================================================================================================================================================
+
+6.What is the use of terraform init
+---> terraform init can initalize the directory, downloading the providers and set up the backend
+
+====================================================================================================================================================================================
+
+7.what is terraform plan
+---> terraform plan shows the resources that are created while applying
+
+====================================================================================================================================================================================
+
+9.what is terraform apply
+---> it can create the resources on the cloud 
+
+====================================================================================================================================================================================
+
+10.What is terraform validate
+----> terraform validate can validate the resources that are correct or not
+
+====================================================================================================================================================================================
+
+11.What is terraform destroy
+----> That destroys the hole infrastructure created by terraform
+
+====================================================================================================================================================================================
+
+12.What is terraform state file
+---> a file that stores the current infrastructure information also track the changes
+
+====================================================================================================================================================================================
+
+13.Why the state file is important
+---> because it stores the current infrastructure state so terraform know what already exists.
+
+====================================================================================================================================================================================
+
+14.what is backend in terraform
+---> Terraform backend basically means the location where the terraform state file is stored whether it is local or remote
+
+====================================================================================================================================================================================
+
+15.What is default backend
+---> default backend is local backend means the state file is stored in the locally
+
+====================================================================================================================================================================================
+
+16.what are the variables and outputs in terraform
+---> variable allows you to make configuration reusable and dynamic while outputs that are shown on the after the resource creation
+
+====================================================================================================================================================================================
+
+17.What is terraform fmt
+---> terraform fmt can formats the terraform code for readability
+
+====================================================================================================================================================================================
+
+18.What is terraform module
+---> terraform module is a collection of reusable terraform configurations
+
+====================================================================================================================================================================================
+
+19.what is .terraform directory
+---> that basically downloads the providers and module information
+
+====================================================================================================================================================================================
+
+20.what happens if u delete the state file
+---> so terraform does not track the existing resources which can cause the duplication or errors.
+
+====================================================================================================================================================================================
+

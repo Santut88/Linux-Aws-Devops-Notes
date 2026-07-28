@@ -1,0 +1,61 @@
+JENKINS WITH ANSIBLE:-
+
+#######################################################################################################################################################################
+
+1.create a Jenkins server
+2.create a node server
+
+3.on Jenkins server
+ 1. sudo apt update
+ 2. sudo apt install ansible -y
+ 3.ansible --version
+ 4..cd /etc/ansible/hosts
+    { ip of node }
+
+❗ PROBLEM:-
+ 5.but not work to excute the playbook because Jenkins uses the Jenkins user 
+ 6.we create the Jenkins user on the node instance as well.
+
+4.On node server
+  1.useradd Jenkins
+  2.passwd Jenkins
+  3.usermod -aG sudo jenkins
+
+5.on Jenkins server
+    su -s /bin/bash Jenkins
+    bash-$ ssh-keygen
+    bash-$ ssh-copy-id Jenkins@<node_ip>
+    bash-$ ssh Jenkins@<node_ip>
+    bash-$ exit
+
+< Manage Jenkins → Plugins → Available → Search "Ansible" → Install >
+
+7.Create Jenkins Job (Freestyle)
+   1.create a job ---> freestyle project
+   2.add build step --> invoke ansible playbook
+   3.playbook path ---> /etc/ansible/playbooks/first_pb.yml
+   4.Credentials:
+        Choose SSH Username with Private Key → Jenkins
+          1. ssh username with private key
+                   username ---> Jenkins
+                   private key-> enter directly <id_rsa> which is created with ssh-keygen
+                       id   ---> jenkins-ansible-key
+   4.save and build now
+
+
+{ NOTE:- on Jenkins server my playbooks are in /etc/ansible/playbook/ thats why i am giving these path }
+
+Now Jenkins will run Ansible with SSH access to the Node server...
+
+1.vim first_pb.yml
+
+---
+- name: Test playbook
+  hosts: node
+  become: yes
+
+  tasks:
+    - name: Ping the server
+      ping:
+
+#######################################################################################################################################################################

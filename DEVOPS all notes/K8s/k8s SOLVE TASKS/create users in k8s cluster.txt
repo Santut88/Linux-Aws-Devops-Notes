@@ -1,0 +1,91 @@
+create users in k8s cluster
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1.create a infra of minikube
+2.mkdir cert
+3.cd cert
+
+4.generating private-key
+   openssl genrsa -out cbz.key 2048
+
+5.creating certificate signing request (csr)
+   openssl req -key cbz.key -new -out cbz.csr
+  
+6.ll ~/.minikube/  -----------these keys can validate certificate
+     ca.crt
+     ca.key
+
+7.validating these certificates/approving
+    openssl x509 -req -in cbz.csr -CA ~/.minikube/ca.crt/ -CA ~/.minikube/ca.key -CAcreateserial -out cbz.crt -days 365
+                                          OR
+    openssl x509 -req -in cbz.csr -out cert -CA ~/.minikube/ca.crt -CA ~/.minikube/ca.key -days 365 -CAcreateserial
+                                          OR
+if these two didnt work run these
+==>openssl x509 -req -in cbz.csr -out cert.crt -CA ~/.minikube/ca.crt -CAkey ~/.minikube/ca.key -days 365 -CAcreateserial
+
+
+11.cd ../..
+12.cd .kube/  -----------------------------------user related information
+13.ll
+14.cat config -----------------------------------k8s user information
+
+15.cd /k8s/cert
+16.kubectl config get-users --------------------to get users
+17.kubectl config get-contexts 
+
+18.TO validate credentials to user
+     1.kubectl config set-credentials mayur --client-certificate=cbz.crt --client-key=cbz.key
+     2.kubectl config set-context mayur --cluster=minikube --user mayur
+
+19.kubectl config get-users
+20.kubectl config current-context
+
+21.kubectl config use-context mayur ------------to switch user to mayur
+
+22.To check user can create pod or not
+    1.kubectl get pods 
+    2.kubectl get nodes
+    3.kubectl run mypod --image=nginx --port=80 
+
+23.kubectl config use-context minikube --------to switch user to minikube
+
+------------------------------------------------------------------------
+
+24.create a role.yml in vs-code
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role 
+metadata: 
+  name: my-role 
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "create", "list", "update", "patch", "delete"]
+
+------------------------------------------------------------------------
+
+25.create rolebinding.yml
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: my-role
+subjects:
+- kind: User
+  name: mayur
+  apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: Role 
+  name: my-role
+  apiGroup: rbac.authorization.k8s.io
+
+-------------------------------------------------------------------------
+
+26.kubectl apply -f role.yml
+27.kubectl apply -f rolebinding.yml
+
+28.kubectl config use-context mayur  --------------------------To switch user to mayur
+29.kubectl run mypod --image=nginx --port=80
+30.kubectl get pods -o wide
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

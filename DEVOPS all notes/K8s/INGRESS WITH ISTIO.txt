@@ -1,0 +1,229 @@
+INGRESS ON EKS - practical on istio-ingress controller
+
+=======================================================================================================================================================================
+
+1.create a EKS cluster
+
+2.access on terminal
+  1.aws eks update-kubeconfig --name eks --region ap-southeast-1
+  2.kubectl get nodes
+
+3.Install Istio CLI
+  1.curl -L https://istio.io/downloadIstio | sh -
+  2.cd istio-*
+  3.export PATH=$PWD/bin:$PATH
+  4.istioctl version
+
+4.Install Istio with Ingress Gateway
+  1.istioctl install --set profile=demo -y
+  2.kubectl get pods -n istio-system
+
+5.Enable Sidecar Injection
+  1.kubectl label namespace default istio-injection=enabled
+  2.kubectl get ns --show-labels
+
+-------------------------------------------------------------------
+
+6.vim deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-home
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-home
+  template:
+    metadata:
+      labels:
+        app: nginx-home
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: httpd-mobile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: httpd-mobile
+  template:
+    metadata:
+      labels:
+        app: httpd-mobile
+    spec:
+      containers:
+      - name: httpd
+        image: httpd:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: tomcat-laptop
+spec: 
+  replicas: 1
+  selector: 
+    matchLabels: 
+      app: tomcat-laptop
+  template: 
+    metadata: 
+      labels: 
+        app: tomcat-laptop
+    spec: 
+      containers: 
+      - name: tomcat
+        image: tomcat:latest 
+        ports: 
+        - containerPort: 8080
+
+7.kubectl apply -f deployment.yaml
+
+---------------------------------------------------------
+
+8.vim service.yml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-svc-home
+spec:
+  selector:
+    app: nginx-home
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-svc-mobile
+spec:
+  selector:
+    app: httpd-mobile
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata: 
+  name: my-svc-laptop
+spec: 
+  selector: 
+    app: tomcat-laptop
+  ports: 
+  - port: 8080
+    targetPort: 8080
+
+9.kubectl apply -f service.yaml
+
+---------------------------------------------------------------------
+
+10.Restart Pods (Inject Envoy Sidecar)
+   kubectl rollout restart deployment nginx-home
+   kubectl rollout restart deployment httpd-mobile
+   kubectl rollout restart deployment tomcat-laptop
+
+11.verify sidecar
+   kubectl get pods
+
+12.Get or Copy Istio LoadBalancer DNS
+   kubectl get svc istio-ingressgateway -n istio-system
+
+---------------------------------------------------------------------
+
+10.vim gateway.yml
+
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: app-gateway
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+  - port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+    - "*"
+
+11.kubectl apply -f gateway.yml
+
+
+12.vim virtualservice.yaml
+
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata: 
+  name: app-routing
+spec: 
+  hosts: 
+  - "*"
+  gateways:
+  - app-gateway
+  http:
+  - match: 
+    - uri: 
+        prefix: /mobile
+    rewrite:
+      uri: /
+    route: 
+    - destination: 
+        host: my-svc-mobile
+        port: 
+          number: 80
+
+  - match:
+    - uri:
+        prefix: /laptop
+    rewrite:
+      uri: /
+    route: 
+    - destination: 
+        host: my-svc-laptop
+        port: 
+          number: 8080
+
+  - match: 
+    - uri: 
+        prefix: /
+    route: 
+    - destination: 
+        host: my-svc-home
+        port: 
+          number: 80
+
+13.kubectl apply -f virtualservice.yml
+
+14.Verify Istio Resources
+   kubectl get gateway
+   kubectl get virtualservice
+
+----------------------------------------------------------------------
+
+URLS:-
+
+<istio_load_balancer>     -------------> nginx-home page
+<istio_load_balancer>/mobile ----------> httpd-mobile page
+<istio_load_balancer>/laptop ----------> tomcat-laptop page
+                
+ 
+Note:-nginx vs istio
+ingress ------> gateway
+path_rules ---> virtual service
+Controller ---> Envoy Proxy
+
+=======================================================================================================================================================================
+

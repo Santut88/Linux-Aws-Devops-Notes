@@ -1,0 +1,139 @@
+
+**deploy tomcat application in k8s cluster and host self manage database using statefulset-->{mysql}**
+
+=======================================================================================================================================================================
+
+1.vim mysql.yaml
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:latest
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: admin
+        - name: MYSQL_PASSWORD
+          value: admin
+        - name: MYSQL_USER
+          value: admin
+        - name: MYSQL_DATABASE
+          value: studentapp
+...
+
+2.kubectl apply -f myasql.yaml
+
+-------------------------------------------------------------------------
+
+3.vim tomcat-deploy.yaml
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tomcat-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tomcat
+  template:
+    metadata:
+      labels:
+        app: tomcat
+    spec:
+      containers:
+      - name: tomcat
+        image: mayurpandit25/student:multi-stage
+        ports:
+        - containerPort: 8080
+...
+
+4.kubectl apply -f tomcat-deploy.yaml
+
+-------------------------------------------------------------------------
+
+5.vim tomcat-service.yaml
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tomcat-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: tomcat
+  ports:
+  - port: 80
+    targetPort: 8080
+...
+
+6.kubectl apply -f tomcat-service.yaml
+
+-------------------------------------------------------------------------
+
+7.kubectl get all -o wide
+
+NAME                                     READY   STATUS    RESTARTS   AGE   IP               NODE                                                NOMINATED NODE   READINESS GATES
+pod/mysql-0                              1/1     Running   0          84m   192.168.50.182   ip-192-168-40-159.ap-southeast-1.compute.internal   <none>           <none>
+pod/tomcat-deployment-6bf4f87b6c-b2jfh   1/1     Running   0          96m   192.168.5.169    ip-192-168-21-108.ap-southeast-1.compute.internal   <none>           <none>
+
+NAME                     TYPE           CLUSTER-IP       EXTERNAL-IP                                                                    PORT(S)          AGE    SELECTOR
+service/kubernetes       ClusterIP      10.100.0.1       <none>                                                                         443/TCP          123m   <none>
+service/tomcat-service   LoadBalancer   10.100.133.170   abd67e1324cc44689872be91afcbcc05-1048188369.ap-southeast-1.elb.amazonaws.com   80:30287/TCP     61m    app=tomcat
+
+-------------------------------------------------------------------------
+
+7.kubectl exec -it tomcat-deployment-6bf4f87b6c-b2jfh curl 192.168.5.169:8080/student ---------------------#to curl the container 
+
+8.kubectl exec -it mysql-0 -- bash --------------------------------------------#to enter into mysql container 
+  # mysql -u admin -h localhost -padmin 
+  # show databases;
+  # use studentapp;
+  # CREATE TABLE if not exists students(student_id INT NOT NULL AUTO_INCREMENT,
+    student_name VARCHAR(100) NOT NULL,
+    student_addr VARCHAR(100) NOT NULL,
+    student_age VARCHAR(3) NOT NULL,
+    student_qual VARCHAR(20) NOT NULL,
+    student_percent VARCHAR(10) NOT NULL,
+    student_year_passed VARCHAR(10) NOT NULL,
+    PRIMARY KEY (student_id)
+);
+describe students;
+  # exit
+
+9.kubectl exec -it tomcat-deployment-6bf4f87b6c-b2jfh -- bash ----------------------#to enter into tomcat container 
+   # cd /usr/local/tomcat/lib
+   # wget https://s3-us-west-2.amazonaws.com/studentapi-cit/mysql-connector.jar
+   # cd ../conf
+   # vim context.xml
+   #  <Resource name="jdbc/TestDB" auth="Container" type="javax.sql.DataSource"
+           maxTotal="500" maxIdle="30" maxWaitMillis="1000"
+           username="admin" password="admin" driverClassName="com.mysql.jdbc.Driver"
+           url="jdbc:mysql://<ip>:3306/studentapp"/> 
+   # cd ../bin
+   #./catalina.sh start 
+
+10.copy the loadbalancer dns name 
+ 
+ { abd67e1324cc44689872be91afcbcc05-1048188369.ap-southeast-1.elb.amazonaws.com/student/ } ---------#paste on web
+
+=======================================================================================================================================================================
+

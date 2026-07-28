@@ -1,0 +1,185 @@
+INGRESS ON EKS – Practical with Kong Ingress Controller
+
+=======================================================================================================================================================================
+
+1.create a EKS cluster
+
+2.access on terminal
+  1.aws eks update-kubeconfig --name eks --region ap-southeast-1
+  2.kubectl get nodes
+
+3.Install Helm
+  1.curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+  2.helm version
+
+4.Install kong-ingress
+  1.helm repo add kong https://charts.konghq.com
+  2.helm repo update
+  3.kubectl create namespace kong
+  4.helm install kong kong/kong \
+      --namespace kong \
+      --set ingressController.installCRDs=false \
+      --set ingressController.enabled=true \
+      --set proxy.type=LoadBalancer \
+      --set proxy.annotations."service\.beta\.kubernetes\.io/aws-load-balancer-type"="nlb"
+
+5.Verify kong pods
+  1.kubectl get pods -n kong
+  2.kubectl get svc -n kong
+
+---------------------------------------------------------
+
+6.vim deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-home
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-home
+  template:
+    metadata:
+      labels:
+        app: nginx-home
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: httpd-mobile
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: httpd-mobile
+  template:
+    metadata:
+      labels:
+        app: httpd-mobile
+    spec:
+      containers:
+      - name: httpd
+        image: httpd:latest
+        ports:
+        - containerPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: tomcat-laptop
+spec: 
+  replicas: 1
+  selector: 
+    matchLabels: 
+      app: tomcat-laptop
+  template: 
+    metadata: 
+      labels: 
+        app: tomcat-laptop
+    spec: 
+      containers: 
+      - name: tomcat
+        image: tomcat:latest 
+        ports: 
+        - containerPort: 8080
+
+---------------------------------------------------------
+
+7.vim service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-svc-home
+spec:
+  selector:
+    app: nginx-home
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-svc-mobile
+spec:
+  selector:
+    app: httpd-mobile
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata: 
+  name: my-svc-laptop
+spec: 
+  selector: 
+    app: tomcat-laptop
+  ports: 
+  - port: 8080
+    targetPort: 8080
+
+---------------------------------------------------------
+
+8.vim ingress.yml
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kong-ingress
+  annotations:
+    konghq.com/strip-path: "true"
+spec:
+  ingressClassName: kong
+  rules:
+  - host: a42a79564f9b24090a15335a891c39f1-2015223809.ap-southeast-1.elb.amazonaws.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: my-svc-home
+            port:
+              number: 80
+      - path: /mobile
+        pathType: Prefix
+        backend:
+          service:
+            name: my-svc-mobile
+            port:
+              number: 80
+      - path: /laptop
+        pathType: Prefix
+        backend: 
+          service: 
+            name: my-svc-laptop
+            port: 
+              number: 8080
+
+---------------------------------------------------------
+
+9.kubectl apply -f deployment.yml
+10.kubectl apply -f service.yml
+11.kubectl apply -f ingress.yml
+
+12.kubectl get pods
+13.kubectl get svc
+14.kubectl get ingress
+15.kubectl get svc -n kong
+
+URLS:-
+
+<load_balancer_dns_name>     -------------> nginx-home page
+<load_balancer_dns_name>/mobile ----------> httpd-mobile page
+<load_balancer_dns_name>/laptop ----------> tomcat-laptop page
+
+=======================================================================================================================================================================

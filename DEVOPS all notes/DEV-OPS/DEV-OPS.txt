@@ -1,0 +1,3510 @@
+**DEV-OPS**-NOTES
+
+                                                                          ====>GIT====>
+=======================================================================================================================================================================
+
+*28-1-2024**
+
+1.difference between water fall method and agile method and devops
+2.difference between centralise version control system and distributed version control system.
+3.name--- {introduction}
+    experience
+    company
+    devops
+    aws
+    linux
+
+
+**How to collaborate people to your repository**
+  1.create a repo {repo will be private}
+  2.git clone (paste repo)
+  3.How to collaborate
+     1.settings
+     2.collaborator to cdec
+     3.add people---1.
+                    2.
+                    3.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**31-01-2024**
+
+1.how to push file to repo:-  
+   1.vim notes
+      how to add collabarator
+   2.git add .
+   3.git status
+   3.git commit -m "collabarator"
+   4.git log --oneline               ---------------#to check the commit ids
+   5.git push orgin master {git push}
+
+
+2.To separate the code we create branches
+   1.To create a branch
+        1.git branch dev  -------------------------#crreate a branch
+   2.to switch to these branch
+        1.git checkout dev
+   3.to check the branches
+        1.git branch ------------------------------#to see branches that you create
+             {main,dev}
+                 
+                main---------------#it is our main branch
+                dev ---------------#it is the branch that you create
+
+    4.git checkout dev
+       1.vm nasacode
+           <h1> kisiko mat batana </h1>
+       2.git add .
+       3.git commit -m "confidential"
+       
+    5.switch code to main branch
+       1.git merge dev
+       2.git push origin main
+
+   {
+      1.go to pull request
+      2.create a pull request
+         1.description ---->
+         2.create a pull request
+                                  }
+    
+ **merge request should be block in comapny environment**
+    {settings-----branches-----add branch protection rule}
+
+1.git branch stage
+2.git checkout -b stage
+   vim demo
+     this is demo file
+3.git add .
+4.git commit -m "demo"
+
+5.git checkout main
+6.git merge stage ----------------------------------#merge code in main branch
+
+#######################################################################################################################################################################
+
+                                                                     ====>DOCKER===>
+
+**01-02-2024**
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1.what is virtualization
+    "it is technique of splitting the physical resources into as many as logical resources as we want"
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2.types of virtualization
+     1.Server virtualization
+     2.Storage virtualization
+     3.Network virtualization
+     4.Data virtualization
+     5.Application virtualization
+     6.Desktop virtualization
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+3.what is docker
+  "docker is a free and open source platform as a service that uses the os-level virtualization to create,deploy and run applications".
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+4.what is container
+  "container is nothing but the instance that runs the applications"
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+5.why we use docker
+   Docker provides the ability to package and run an application in a loosely isolated environment called a container. The isolation and security lets you run many   
+   containers simultaneously on a given host.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------    
+6.types of virtualizer
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+7.which virtulizer used by aws,azure,google
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+8.advantages of docker:-
+   1.no allocation of ram
+   2.CI efficiency---docker enables you to build a container image and use that same image accross every step of the deployement process.
+   3.less cost
+   4.its a light weight
+   5.it can run on physical hardware/virtual hardware or on cloud.
+   6.you can re-use the image 
+   7.it took very less time to create a container.
+
+9.Disadvantages of docker:-
+   1.docker is not a good solution for application that requires rich GUI.
+   2.difficult to manage large amount of container
+   3.docker does not provide cross platform compatibility means if an application is designed to run in a docker container on windows that it cant run on linux or 
+     vice-versa.
+   4.docker is suitable when the development o.s and testing o.s same.if the o.s is different,we should use VM.
+   5.no solution for data recovery and backup.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+9.Docker images:-
+     1.docker images are the read only binary template used to create docker container.
+                                  or
+     2.single file with all dependencies and configuration required to run a programme.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+10.difference between docker image and container
+   1.docker image is a template that have all the configuration,dependencies to create a container
+   2.docker container is nothing but the instance that runs the applications
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+11.what is dockerfile
+   "A Dockerfile is a text document that contains all the commands a user could call on the command line to assemble an image"
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+12.DOCKER ARCHITECTURE:-              
+                                          run on docker                                 push
+   developer>>----------->>docker-file-------------------->>Image--------->>container--------->>dockerhub
+                                             engine
+
+ ----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+12.difference between docker container and virtual machine
+
+**docker container                                     **virtual machine
+
+1.it is a os based virtualizaton                        1.it is a hardware base virtualization
+2.it is a lightwight                                    2.it is a heavyweight
+3.native performance                                    3.it has limited performance
+4.all container share the host o.s                      4.each vm runs in its own o.s
+5.o.s based virtualization                              5.hardware based virtualization
+6.process-level isolation possibly less secure          6.fully isolated and hence more secure
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**2-02-2024**
+
+1.create a instance {docker}
+2.installing docker on instance
+    sudo yum update -y
+    yum install docker -y 
+    systemctl start docker 
+    systemctl enable docker -------------------#generally symlink created in systemd when system should be start the link should be started and run in background
+    systemctl status docker
+
+#yum search find ------------------------------#to find any command
+
+3.docker pull nginx ---------------------------#pull the image from docker registry
+4.docker pull httpd
+
+5.docker run nginx ----------------------------#run in foreground {terminal occupied}
+6.docker run -d nginx -------------------------#run in background
+8.docker ps -----------------------------------#to check the containers
+9.docker run -d hello-world -------------------#run hello-world container
+10.docker ps -a -------------------------------#to check all the containers
+11.docker run -d -P nginx ---------------------#expose on random port 
+12.docker ps
+
+#random port started from {32768}
+
+13.docker exec -it {container id} bash --------#to enter into the terminal
+      1.cd /usr/share/nginx/html/
+      2.echo "HELLO" > index.html
+14.{public ip:32768} --------------------------#hit on web
+
+15.docker kill (container id)
+16.docker commit {container id} mynginx -------#to get backup of the container
+
+17.docker run -d -p 80:80 nginx ---------------#to give manual port to the container
+18.docker ps
+19.{public ip:80}
+
+20.docker inspect {container id} --------------#detailed information about the container
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**03-02-2024**
+
+1.docker cheatsheet
+
+2.docker run -d -P nginx
+3.docker logs (container_ID) ------------------------------------------------#to get logs of container
+
+--------------------------------------------------------------------------------------------------------------------------------
+
+**PERSISTENT VOLUME**
+
+1.docker volume ls ---------------------------------------------------------#to check the volumes
+2.docker volume create my-volume -------------------------------------------#to create a volume
+3.ls /var/lib/docker/volumes/ ----------------------------------------------#to check the volumes in path
+
+4.docker run -d -P -v my-volume:/usr/share/nginx/html/  nginx --------------#attach volume
+5.ls /var/lib/docker/volumes/my-volume/_data/ 
+6.echo "hello" > index.html ------------------------------------------------#you can add data in these folder
+   {public IP:32768}
+
+
+task:-
+1.docker commit 
+
+--------------------------------------------------------------------------------------------------------------------------------
+
+**DOCKERFILE**
+   dockerfile is a text document that contains all the command that a user could call on command line to assemble as image
+
+1.vim Dockerfile  ---------------------------------------------------------#create a dockerfile
+  FROM amazonlinux
+  RUN  yum update -y
+  RUN  yum install nginx -y
+  #WORKDIR /usr/sbin/
+  CMD ["/usr/sbin/nginx" "-g", "daemon off;"]
+  #EXPOSE 80
+
+2.docker build -t {amazon-linux} . ---------------------------------------#build the image
+3.docker images
+4.docker run -d -it amazon-linux -----------------------------------------#if u run terminal without -it it is in existed mode--to run container in interactive mode 
+                                                                           use -it
+            or
+5.docker run -d -P amazon-linux ------------------------------------------#run the container with a random port
+
+6.docker exec -it (container_id) bash ------------------------------------#enter into terminal
+    1.yum search findutils -----------------------------------------------#search find
+    2.yum install findutils -y
+    3.find / -name nginx -------------------------------------------------#find nginx
+    4.cd /usr/sbin/
+    5. ./nginx -----------------------------------------------------------#execute
+
+---------------------------------------------------------------------------------------------------------
+
+**TASK**
+1.difference between cmd and entrypoint 
+2.multi-stage dockerfile
+  generally used for reducing the size of the image
+3.create a dockerfile of httpd and get base image of centos and ubuntu
+4.create a image of nginx  on ubuntu ,centos and amazon linux
+5.create a image of tomcat on ubuntu and centos and also amazon-linux
+
+----------------------------------------------------------------------------------------------------------------------------------------
+
+## Image of tomcat on centos7 ubuntu amazon-linux ##
+
+A.create a Dockerfile
+  # FROM centos:7 
+  # RUN yum install java-openjdk -y 
+  # ADD https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.85/bin/apache-tomcat-9.0.85.tar.gz . 
+  # RUN tar -xzf /apache-tomcat-9.0.85.tar.gz -C /opt 
+  # COPY student.war /opt/apache-tomcat-9.0.85/webapps/
+  # WORKDIR /opt/apache-tomcat-9.0.85/
+  # CMD ["/opt/apache-tomcat-9.0.85/bin/catalina.sh","run"]
+
+     1.wget https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war ----------------------#download student.war in working directory
+     2.docker build -t centos-tomcat .
+     3.docker images
+     4.docker run -d -p 8080:8080 (image_id)
+     5.docker ps
+     6.{public_ip:8080/student/}
+
+
+B.create a Dockerfile
+   # FROM amazonlinux 
+   # RUN yum install java* -y 
+   # RUN yum install tar -y
+   # ADD https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.85/bin/apache-tomcat-9.0.85.tar.gz . 
+   # RUN tar -xzf /apache-tomcat-9.0.85.tar.gz -C /opt 
+   # COPY student.war /opt/apache-tomcat-9.0.85/webapps/
+   # WORKDIR /opt/apache-tomcat-9.0.85/
+   # CMD ["/opt/apache-tomcat-9.0.85/bin/catalina.sh","run"]
+ 
+     1.wget https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war ----------------------#download student.war in working directory
+     2.docker build -t amazon-tomcat .
+     3.docker images
+     4.docker run -d -p 8080:8080 (image_id)
+     5.docker ps
+     6.{public_ip:8080/student/}
+
+
+C.create a Dockerfile
+   # FROM ubuntu
+   # RUN apt update -y 
+   # RUN apt install default-jdk -y
+   # RUN apt install tar -y
+   # ADD https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.85/bin/apache-tomcat-9.0.85.tar.gz . 
+   # RUN tar -xzf /apache-tomcat-9.0.85.tar.gz -C /opt 
+   # COPY student.war /opt/apache-tomcat-9.0.85/webapps/
+   # WORKDIR /opt/apache-tomcat-9.0.85/
+   # CMD ["/opt/apache-tomcat-9.0.85/bin/catalina.sh","run"]
+
+     1.wget https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war ----------------------#download student.war in working directory
+     2.docker build -t ubuntu-tomcat .
+     3.docker images
+     4.docker run -d -p 8080:8080 (image_id)
+     5.docker ps
+     6.{public_ip:8080/student/}
+
+-----------------------------------------------------------------------------------------------------------------------
+
+## Image of httpd from base image centos ubuntu and amazon-linux ##
+
+A.create a Dockerfile
+  # FROM centos:7 
+  # RUN yum update -y 
+  # RUN yum install httpd -y
+  # EXPOSE 80
+  # CMD ["httpd", "-DFOREGROUND"]
+
+     1.docker build -t centos-httpd .
+     2.docker images
+     3.docker run -d -P (image_id)
+     4.docker ps
+     5.{public_ip:(port_no)}
+ 
+
+B.create a Dockerfile
+  # FROM amazonlinux:latest
+  # RUN yum update -y
+  # RUN yum install httpd -y
+  # RUN echo "hello" > /var/www/html/index.html ---------------------------#to add hello in index.html
+  # EXPOSE 80
+  # CMD ["/usr/sbin/httpd","-D","FOREGROUND"]
+
+     1.docker build -t amazon-httpd .
+     2.docker images
+     3.docker run -d -P (image_id)
+     4.docker ps
+     5.{public_ip:(port_no)}
+
+
+C.create a Dockerfile
+  # FROM ubuntu:latest
+  # RUN apt-get update -y 
+  # RUN apt-get install apache2 -y
+  # EXPOSE 80
+  # CMD ["apache2ctl", "-D", "FOREGROUND"]
+
+     1.docker build -t amazon-httpd .
+     2.docker images
+     3.docker run -d -P (image_id)
+     4.docker ps
+     5.{public_ip:(port_no)}
+
+-----------------------------------------------------------------------------------------------------------------------
+
+## Image of nginx from base image centos ubuntu and amazon-linux ##
+
+A.create a Dockerfile
+# FROM centos:7
+# RUN  yum update -y
+# RUN  yum install epel-release -y
+# RUN  yum install nginx -y
+# RUN  yum clean all
+# COPY nginx.conf /etc/nginx/nginx.conf
+# EXPOSE 80
+# CMD ["nginx", "-g", "daemon off;"]
+      
+      1.create a file nginx.conf and give the configuration
+      2.docker build -t ubuntu-tomcat .
+      3.docker images
+      4.docker run -d -p 80:80 --name tomcat1 (image_id)
+      5.docker ps
+      6.{public_ip:80}
+
+
+B.create a Dockerfile
+# FROM amazonlinux
+# RUN yum update -y 
+# RUN yum install nginx -y 
+# EXPOSE 80 
+# CMD ["nginx", "-g", "daemon off;"]
+
+     1.docker build -t amazon-nginx .
+     2.docker images
+     3.docker run -d -P (image_id)
+     4.docker ps
+     5.{public_ip:(port_no)}
+
+C.create a Dockerfile
+# FROM ubuntu:latest
+# RUN apt update -y
+# RUN apt install nginx -y 
+# EXPOSE 80 
+# CMD ["nginx", "-g", "daemon off;"]
+
+     1.docker build -t ubuntu-nginx .
+     2.docker images
+     3.docker run -d -P (image_id)
+     4.docker ps
+     5.d{public_ip:(port_no)}
+
+-------------------------------------------------------------------------------------------------------------------------------------------
+
+**05-02-2024**
+
+**MULTI STAGE DOCKERFILE**
+      generally used for reducing the size of the dockerfile
+
+**IN SERVER**
+  1.wget {https://downloads.apache.org/tomcat/tomcat-9/v9.0.85/bin/apache-tomcat-9.0.85.zip}
+  2.unzip {apache-tomcat-9.0.85.zip}
+  3.mv apache-tomcat-9.0.85 tomcat
+  3.yum update -y && yum install openjdk-11-jdk -y && yum install maven -y
+  4.git clone {https://github.com/Pritam-Khergade/student-ui.git}
+  5.cd student-ui
+  6.mvn clean package
+  7.ls
+    target
+  8.cd target
+  9.ls
+ 10.cd
+
+
+FROM amazonlinux
+RUN yum update && yum install openjdk-11-jdk -y && yum install maven -y -----------------------------------#1st run java then download maven
+COPY tomcat /opt/tomcat/ ----------------------------------------------------------------------------------#download tomcat in server 1st
+COPY student-ui /mnt/
+WORKDIR /mnt/
+RUN mvn clean package
+RUN mv target/*.war /opt/tomcat/webapps/student.war -------------------------------------------------------#snapshot.war===>artifact
+WORKDIR /opt/tomcat/
+RUN chmod 777 /opt/tomcat/bin/catalina.sh
+CMD ["./bin/catalina.sh","run"]
+
+
+  1.docker build -t student .
+  2.docker images
+  3.docker run -d -P student
+
+**artifact-------->it is nothing but the bundle of packages that build
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+**TO BUILD THE PACKAGE**=========>>USE MAVEN
+
+1.git clone {https://github.com/Pritam-Khergade/student-ui.git}
+2.yum update -y && yum install openjdk-11-jdk -y
+3.create a dockerfile
+
+FROM maven
+COPY student-ui /student-ui
+WORKDIR /student-ui
+RUN mvn clean package
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+**MULTI STAGE DOCKERFILE**
+
+1.git clone {https://github.com/Pritam-Khergade/student-ui.git}
+2.sudo yum update -y && sudo yum install openjdk-11-jdk -y
+3.create a dockerfile
+
+FROM maven as bobthebuilder
+COPY student-ui /student-ui
+WORKDIR /student-ui
+RUN mvn clean package
+
+FROM tomcat:8.5.93-jre11-temurin-focal
+COPY --from=bobthebuilder /student-ui/target/*.war webapps/student.war
+
+1.docker build -t student .
+2.docker images
+3.docker run -d -p 8080:8080 --rm --name tomcat1 {student}
+4.{public_ip}:(port_no)/student/
+  
+**PUSH TO DOCKERHUB:-
+   5.docker tag student mayurpandit25/student:latest 
+   6.docker login 
+   7.docker push mayurpandit25/student:latest 
+
+**PULL FROM DOCKERHUB and CREATE A CONTAINER:-
+   8.docker pull mayurpandit25/student:latest 
+   9.docker images
+  10.docker run -d -p 8080:8080 --rm --name tomcat1 mayurpandit25/student:latest 
+  11.docker ps
+  12.curl localhost:8080/student/
+  13.{publi_IP}:{8080}/student/
+
+**NOTE:-
+   1.docker stop $(docker ps -q) && docker rm $(docker ps -aq) -------------------------to remove all the containers including running containers
+   2.alpine image--------------->its a light weight image
+   3./usr/local/tomcat---------->present working directory of tomcat
+
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+**06-02-2024**
+
+**docker-compose:- 1.generally used for creating the mulitple containers at a same time. 
+                   2.also used for multiple components for scale up and scale down. 
+                  
+**task:-
+1.creating mysql-container with docker-compose
+
+#######################################################################################################################################################################
+                                                                        
+                                                                         KUBERNETES (k8s)====>
+**06-02-2024**
+
+1.kubernetes is free and open-source system for autoscaling,deployement and managing the containerized application
+2.generally used for managing the containerized applications
+3.pod:-
+    it is a smallest part of the kubernetes-its a container
+4.requirements:- 
+    t2.medium and about 20GB of ram in company environment
+5.it is develop by google in 2014 called as borg
+6.it works on master-node
+7.it also write as k8s
+8.it supports containerd
+9.it works on 443{https}
+
+**HISTORY:-
+1.google developed an internal system called borg for managing the workload of application beacuse many year ago there was a monolithic servers so the application code
+  is in one file so the servers we can use only one so the load on servers was high.beacause of these problem the microservices should form. In microservices the code
+  was build in different different files so every page we can attach a sepearate database and also the separate servers.and to manage these loads google developed borg
+  (later name as omega) to deploy and  manage thousands google application and services on their cluster.
+2.later google can give these tool to NIST (national institute of standards and technology) for managing the workloads of application.
+3.then NIST give these tool to linux foundation-CNCF for further modification and then later google and CNCF introduce Kubernetes (K8S) an open source platform which
+  is written in "GO language" and later donated to CNCF.(cloud native computing foundation).
+
+**online platform for K8S:-
+1.kubernates platform
+2.play with K8S.
+3.play with kubernetes classroom.
+
+**cloud-based K8S services:-
+1.GKE-------------google kubernates service
+2.AKS-------------azure kubernates service
+3.amazon EKS------elastic kubernates service
+
+**kubernates installation tool (on premises platform):-
+1.minicube
+2.kubeadm
+
+**problems with scaling up the containers:-
+1.containers can communicate with each other.
+2.autoscaling and load balancing was not possible.
+3.contianers had to be managed carefully.
+
+**features of kubernates:-
+1.orchestration (clustering of any no of container running on different nw)
+2.autoscaling (vertical or horizontal)
+3.auto-healing
+4.load balancing
+5.platform independant (cloud/physical/virtual)
+6.fault tolerance (node/pod failure)
+7.Rollback (going back to privious version)
+8.health monitoring of container
+9.batch execution (one time,sequential,parallel)
+
+------------------------------------------------------------------------------------------------------------------------------------------
+
+**KUBERNETES ARCHITECTURE:-
+
+**ARCHITECTURE OF K8S**
+
+cluster>>----nodes>>-------1.master node (control plane)------1.API server
+                                                              2.control manager
+                                                              3.kube scheldular
+                                                              4.etcd server (cluster)
+
+                           2.worker node ---------------------1.kube proxy
+                                                              2.kubelet
+                                                              3.container engine
+                                                              4.pods          
+
+**cluster:-
+  1.cluster is nothing but the group of nodes where there is master-node and worker-node
+  2.nodes generally refered as instance.
+
+1.MASTER-NODE-(control manager)
+  1.etcd
+     it can store all the metadata of nodes in key-value form
+  2.schedular
+     it can schedule the job 
+  3.controller
+     it can check the active_state=desired_state
+  4.api-server
+     generally used for communicating between the two servivces
+     it acts as a api to all the components
+
+2.WORKDER-NODE-
+  1.kubeproxy
+     it can assign ips to the pods 
+  2.kubelet
+     it can give all the related information of pod{like creating,deploying,existing} to the etcd server through api-server
+  3.pod
+     it is a smallest part of kubernetes-it runs the container
+  4.container-engine
+     used for managing of containers
+
+**working with kubernetes:-
+   1.we create a manifest (yaml). manifest is a yaml file format 
+   2.apply this to cluster (to master) to bring into desired state.
+   3.pod runs on node which is controlled by master.
+
+**role of master node:-
+   1.kubernetes cluster contains containers running on bare metal /vm instance/cloud instance/all mix
+   2.kubernetes designates one or more of these on master and all others as worker.
+   3.the master is now going to run set of K8s process.these processes will ensure smooth functioning of cluster these
+     process called "control plane".
+   4.can be multimaster for high availability.
+   5.master runs control plane to run cluster smoothly.
+
+**K8S ACHIEVES:-
+   1.container orchestration
+   2.scalabilty
+   3.load balancing
+   4.high availabilty
+   5.rollout and rollback
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**manifest:-
+
+1.Tha data that we write in yaml file --->{yaml--yet another markup language}
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mypod
+  labels:
+    app: myapp
+    env: devops
+spec: 
+  containers:
+  - name: my-container
+    image: nginx
+    ports:
+    - name: my-nginx-port
+      containerPorts: 80
+
+##bitnami-tomcat image have 2 ports
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**08-02-2024**
+
+**CREATING k8s CLUSTER IN A SIMPLEST WAY**
+
+1.create a instance
+   1.name---------server
+   2.machine------amazon-linux
+
+2.get ssh of these instance
+
+3.install kubectl via official docs {https://docs.aws.amazon.com/eks/latest/userguide/install-kubectl.html}
+    1.curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.29.0/2024-01-04/bin/linux/amd64/kubectl
+    2.chmod +x ./kubectl
+    3.mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$HOME/bin:$PATH
+    4.echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc
+    5.kubectl version --client
+
+4.create a role(ec2-admin)-----admin access and attach to the instance 
+
+5.installing eksctl {https://eksctl.io/installation/}
+  1.vim script
+
+   # for ARM systems, set ARCH to: `arm64`, `armv6` or `armv7`  
+   ARCH=amd64
+   PLATFORM=$(uname -s)_$ARCH
+
+   curl -sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$PLATFORM.tar.gz"
+
+   # (Optional) Verify checksum
+   curl -sL "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_checksums.txt" | grep $PLATFORM | sha256sum --check
+
+   tar -xzf eksctl_$PLATFORM.tar.gz -C /tmp && rm eksctl_$PLATFORM.tar.gz
+
+   sudo mv /tmp/eksctl /usr/local/bin
+
+
+ 2.bash script / ./script ---------------------------------------------------------------------------------#to run the script
+
+
+6.run the command
+ { eksctl create cluster --name demoeks --node-type t2.medium --nodes 2 --region us-east-2 }---------------#to create a cluster
+
+7.to view search cluster/stacks
+   1.demoeks
+
+8.{ eksctl delete cluster --name demoeks --region us-east-2 }----------------------------------------------#to delete the cluster
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+9.k8s-commands
+   1.kubectl get all   ------------------------#to get all the info
+   2.kubectl get nodes -o wide ----------------#to get all the nodes
+   3.kubectl get all -A -----------------------#to get all the nodes
+   4.kubectl get pods -o wide -----------------# get all the pods
+   
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**TYPES OF USERS IN CLUSTER IN K8S**
+
+Normal Users:-
+
+These are regular users who interact with the cluster to deploy and manage applications.
+Normal users typically have limited permissions and are not allowed to perform cluster-wide administrative tasks.
+
+Service Accounts:-
+
+Service accounts are used by applications running within pods to authenticate and interact with the Kubernetes API.
+They are associated with specific namespaces and provide a way for applications to access the API server securely.
+Additionally, it's essential to understand the concept of roles and role bindings in Kubernetes, which define the permissions granted to users or service accounts. Roles specify what actions are allowed within a namespace, while role bindings associate users or service accounts with those roles.
+
+=======================================================================================================================================================================
+
+TYPES OF SERVICES IN K8S:-
+
+1.clusterIP-------it is a static ip a command ip that provides the internal communication and its a default service in k8s
+2.NodePort--------it provides you the external connectivity
+3.LoadBalancer----it distributes traffic to the multiple pod also gives you the endpoint 
+
+also we can directly create and attach like
+
+1.kubectl run mypod --image=nginx --port=80  -----------------------------#creating pod
+2.kubectl expose pod mypod                    ----------------------------#expose pod on clusterip
+3.kubectl expose pod mypod --name=my-svc-node --type=NodePort  -----------#expose on nodeport
+4.kubectl expose pod mypod --name=my-svc-lb --type=LoadBalancer ----------#expose on loadbalancer
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.create a podsvc.yml 
+
+---
+apiVersion: v1 
+kind: Pod 
+metadata: 
+  name: mypod 
+  labels: 
+    app: myapp 
+spec: 
+  containers: 
+  - name: nginx 
+    image: nginx 
+    ports: 
+    - name: my-nginx 
+      containerPort: 80 
+---
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-svc
+  labels: 
+    app: my-svc 
+spec: 
+  type: { ClusterIP / NodePort / LoadBalancer }
+  selector: 
+    app: myapp 
+  ports: 
+  - name: myport 
+    protocol: TCP 
+    port: 80 
+    targetPort: 80 
+
+2.kubectl apply -f podsvc.yml 
+3.kubectl get all -o wide
+4.kubectl get svc -o wide
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+create a replicationcontroller.yml file
+
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: my-rc
+  labels:
+    app: my-replica
+spec:
+  replicas: 3
+  selector:
+    app: myapp
+  template:
+    metadata:
+      name: mypod
+      labels:
+        app: myapp
+        env: devops
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+        ports:
+        - name: myport
+          containerPort: 80
+...
+---
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: my-rc-node 
+  labels: 
+    app: my-rc-node 
+spec: 
+  type: NodePort 
+  selector: 
+    app: myapp 
+  ports: 
+  - name: myhttp 
+    protocol: TCP 
+    port: 80 
+    targetPort: 80 
+...
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+create a replicaset.yml file with nodeport service
+
+--- 
+apiVersion: apps/v1 
+kind: ReplicaSet 
+metadata: 
+  name: my-rset 
+  labels: 
+    app: my-replicas 
+spec: 
+  replicas: 3 
+  selector:   
+    matchLabels: 
+      app: my-app 
+  template: 
+    metadata: 
+      name: my-pod 
+      labels: 
+        app: my-app 
+        env: devops 
+    spec: 
+      containers: 
+      - name: httpd 
+        image: httpd:latest 
+        ports: 
+        - name: myporthttpd
+          containerPort: 80 
+--- 
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: rset-cip 
+  labels:  
+    app: rset-ip 
+spec: 
+  type: NodePort 
+  selector: 
+    app: my-app 
+  ports: 
+  - name: myhttp 
+    protocol: TCP 
+    port: 80 
+    targetPort: 80 
+... 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+create a deployment.yml file with clusterip service
+
+---
+apiVersion: apps/v1 
+kind: Deployment 
+metadata: 
+  name: my-deploy 
+  labels: 
+    app: mydeploy 
+spec: 
+  strategy:
+    type: RollingUpdate 
+    rollingUpdate: 
+      maxSurge: 3 
+      maxUnavailable: 1
+  replicas: 3 
+  selector: 
+    matchLabels:
+      app: web
+  template: 
+    metadata: 
+      name: my-pod2 
+      labels: 
+        app: web
+        env: devops 
+    spec: 
+      containers: 
+      - name: httpd 
+        image: httpd:latest 
+        ports: 
+        - name: myhttpdport 
+          containerPort: 80 
+--- 
+apiVersion: v1 
+kind: Service 
+metadata: 
+  name: deploy-ci 
+  labels: 
+    app: deploy-ci 
+spec: 
+  selector: 
+    app: web
+  ports: 
+  - protocol: TCP 
+    port: 80 
+    targetPort: 80 
+... 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**what are the policies in load balancer**
+
+Round Robin:
+Requests are distributed in a circular sequence among the servers.
+
+Least Connections:
+Traffic is directed to the server with the fewest active connections.
+
+Least Response Time:
+Requests are sent to the server with the lowest response time.
+
+IP Hash:
+Uses a hash function based on the client's IP address to determine which server to send the request to.
+
+Weighted Round Robin:
+Assigns weights to servers based on their capacity, distributing traffic proportionally.
+
+Weighted Least Connections:
+Similar to weighted round robin, but considers the number of active connections on each server.
+
+Session Persistence (Sticky Sessions):
+Directs a client's requests to the same server throughout their session.
+
+Content-Based Routing:
+Routes traffic based on the type or content of the request.
+
+Geographic-Based Routing:
+Directs traffic based on the geographic location of the client.
+
+Health Checks:
+Monitors server health and directs traffic only to healthy servers.
+
+Adaptive Load Balancing:
+Adjusts traffic distribution dynamically based on the current server loads.
+
+Chained Failover:
+Routes traffic to a secondary server if the primary server is unavailable.
+
+Source IP Affinity:
+Directs requests from the same source IP address to the same server.
+
+URL Hashing:
+Uses a hash function based on the request URL to determine the server for handling the request.
+
+Dynamic Weight Adjustment:
+Adjusts server weights dynamically based on factors like server health or load
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+difference between ssl and tls
+
+
+History and Development:
+
+SSL: SSL was developed by Netscape in the 1990s and had several versions (SSL 1.0, SSL 2.0, SSL 3.0).
+TLS: TLS was introduced as an improvement to SSL and was designed to address the vulnerabilities and weaknesses found in SSL. TLS 1.0 was introduced as an upgrade to SSL 3.0.
+
+Versions:
+SSL: SSL had multiple versions, with SSL 3.0 being the last official version.
+TLS: TLS has had several versions, with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3, and more recent versions.
+
+Security Improvements:
+TLS was developed to fix security vulnerabilities and weaknesses found in SSL. For example, vulnerabilities like POODLE (Padding Oracle On Downgraded Legacy 
+Encryption) affected SSL 3.0 but were addressed in TLS.
+
+Protocol Interoperability:
+TLS is designed to be backward compatible with SSL. However, due to security concerns, it is recommended to use the latest versions of TLS whenever possible.
+
+Cipher Suites:
+TLS introduces new cipher suites and removes insecure ones. It provides more options for secure cryptographic algorithms.
+
+Handshake Process:
+The TLS handshake process is similar to that of SSL, but there are improvements in the key exchange mechanisms and the authentication process.
+
+Renegotiation:
+TLS includes a more secure renegotiation process compared to SSL.
+
+Alerts:
+TLS has a different set of alert codes for communication issues or errors compared to SSL.
+
+Compatibility:
+Many modern systems and applications have moved away from SSL in favor of TLS due to its enhanced security features.
+
+Forward Secrecy:
+TLS promotes the use of forward secrecy, ensuring that even if a long-term secret key is compromised, past communications remain secure.
+In summary, TLS is an improved and more secure version of SSL. While the terms are often used interchangeably, it's important to note that using the latest version of TLS is recommended for secure communication. SSL should be avoided due to its known vulnerabilities.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CONFIGMAP** ----->setting up the variales
+
+1.generally used for setting up the variables
+2.as well as redirect the configuration to the container through config
+
+
+1.vim index.html
+  <h1> hello </h1>
+
+2.kubectl create cm --help
+3.kubectl create cm nginxcm --from-file=index.html --dry-run=client -o yaml >nginxcm.yaml ---------------------#to create a cm in a imperative way
+4.vim nginxcm.yaml
+5.kubectl describe cm 
+
+5.create a podnginx.yml file
+
+---
+apiVersion: v1 
+kind: Pod 
+metadata: 
+  name: nginxcm
+  labels: 
+    app: nginx-cm
+    env: devops
+spec: 
+  containers: 
+  - name: nginxcm
+    image: nginx:latest 
+    volumeMounts:
+    - name: nginxcm
+      mountPath: /usr/share/nginx/html/ -----------------------------#mount where where we can pass the configmap variable
+      readOnly: true 
+  volumes: 
+  - name: nginxcm
+    configMap:     
+      name: nginxcm -------------------------------------------------#to pass from configmap
+...
+
+6.kubectl apply -f podnginx.yml
+7.kubectl get pods -o wide
+8.kubectl exec -it nginx curl localhost -----------------------------#to run the container
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**SECRETS**
+
+1.it also used for passing the varibles in a encrypted form
+2.used for passing the variable as well as pass the configuration to the containers
+
+
+1.vim index.html
+  <h1> hello </h1>
+
+1.kubectl create secret generic --help
+2.kubectl create secret generic nginxsecret --from-file=index.html --dry-run=client -o yaml >nginxsecret.yaml ----------#to create a secret
+3.vim nginxsecret.yaml
+3.kubectl get secret
+4.kubectl describe secret  
+
+5.create a podsecret.yaml file
+
+---
+apiVersion: v1 
+kind: Pod
+metadata: 
+  name: nginxsecret
+  labels: 
+    app: nginx-secret 
+    env: devops
+spec: 
+  containers: 
+  - name: nginx-secret
+    image: nginx:latest  
+    volumeMounts:
+    - name: nginxsecret 
+      mountPath: /usr/share/nginx/html/ --------------------------#mountpath where we can pass the secret variable
+      readOnly: true 
+  volumes: 
+  - name: nginxsecret
+    secret:     
+      secretName: nginxsecret ------------------------------------#secret variable passes from these file
+...
+
+6.kubectl apply -f podsecret.yaml
+7.kubectl get pods -o wide
+8.kubectl get pods -w --------------------------------------------#for watching the pods
+9.kubectl describe pod nginxsecret -------------------------------#to describe the pod
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**PERSISTENT VOLUME**
+
+   persistent volume is a volume which is stored in a local machine means when the container should be stopped the volume should not be deleted.
+
+ { task:- node affinity --->Node affinity is a set of rules used by the scheduler to determine where a pod can be placed. The rules are defined using custom labels on 
+                            nodes and label selectors specified in pods. Node affinity allows a pod to specify an affinity (or anti-affinity) towards a group of nodes                     
+                            it can be placed on. }
+ 
+1.create a pv.yaml
+
+--- 
+apiVersion: v1 
+kind: PersistentVolume 
+metadata: 
+  name: my-pv 
+  labels: 
+    app: pv 
+spec: 
+  storageClassName: manual 
+  capacity: 
+    storage: 10Gi 
+  accessModes: 
+  - ReadWriteOnce 
+  hostPath:
+    path: "/mnt/data"
+... 
+
+2.kubectl get sc ----------------------------------------#to get storage-class
+3.kubectl apply -f pv.yaml
+4.kubectl get pv
+
+
+5.create a pvc.yaml
+
+---
+apiVersion: v1 
+kind: PersistenVolumeClaim 
+metadata: 
+  name: my-pvc 
+  labels: 
+    app: mypvc 
+spec: 
+  storageClassName: manual
+  accessModes:
+  - ReadWriteOnce
+  resources: 
+    requests: 
+      storage: 3Gi
+...
+  
+6.kubectl apply -f pvc.yaml
+7.kubectl get pvc
+
+  
+8.create a pvp.yaml
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-pvp
+  labels: 
+    app: mypvp
+    env: devops
+spec:
+  volumes:
+    - name: mypvp
+      persistentVolumeClaim:
+        claimName: mypvc
+  containers:
+    - name: nginx
+      image: nginx
+      ports:
+        - containerPort: 80
+          name: "http-server"
+      volumeMounts:
+        - mountPath: "/usr/share/nginx/html"
+          name: mypvp
+...
+  
+9.kubectl apply -f pvp.yaml
+10.kubectl get pods -o wide
+11.kubectl get pods -w
+
+12.kubectl describe pod my-pvp -----------------------#to describe the pod
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**KUBECTX**
+
+kubectx ====>connectivity/switching between two clusters
+
+1.kubectx install via github link ---->download three line command
+2.aws sts get-caller-identity
+3.aws eks update-kubeconfig --region us-east-2 --name ytnodes007 ---------#{cluster 1 name}
+4.kubectx 
+5.aws eks update-kubeconfig --region us-east-2 --name ytnodes  -----------#{cluster 2 name}
+6.kubectx
+6.kubectx {cluster-name} -------------------------------------------------#to switch between clusters
+7.kubectl get pods -o wide
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**DYNAMIC PERSISTENT VOLUME**
+
+--->follow documentaion---->aws ebs csi driver 
+
+1.create an iam role 
+    1.creating an iam oidc provider
+    2.crete a access key and secret key
+    3.aws configure
+    4.aws sts get-caller-identity ------------# to check who access 
+    5.mv ~/.aws/aws  -------------------------#to remove credentials
+    6.aws sts get-caller-identity
+    
+    7.aws-ebs-csi
+      vim {name}
+      paste policy 
+  
+    8.attch policy
+  
+2.aws eks describe-addon-versions --addon-name aws-ebs-csi-driver
+3.eksctl create addon --name aws-ebs-csi-driver --cluster my-cluster --service-account-role-arn arn:aws:iam::111122223333:role/AmazonEKS_EBS_CSI_DriverRole --force
+4.
+
+
+*Deploy a sample application
+1.git clone https://github.com/kubernetes-sigs/aws-ebs-csi-driver.git
+2.cd aws-ebs-csi-driver/examples/kubernetes/dynamic-provisioning/
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**TASKS**
+
+1.what is daemonset
+2.what is statefulset
+3.what is statelesset
+4.what is ingress
+5.what is hpa (horizontal pod autoscaler)
+6.what is helm-chart
+7.what is node-affinity
+8.what is nginx-ingress controller manager
+9.what is defference between public-hosted zone and private-hosted zone
+10.what is cloud-fair
+
+11.what is port and targetport
+    port is nothing but the listner that listen the request while the targetport is nothing but the target where we swith the traffic means expose the traffic
+
+12.what are events
+     events are nothing but the history the things that we create,delete,and modify recently
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+INGRESS:-
+
+1.it can expose the http and httpd ports from outside the cluster to the service within the cluster
+2.it works like a load balancer that generally distributes traffic to the evenyly pods and their services.
+
+3.helm its a tools that automates the creation and deployment of k8s application by combining them into a single reusable pakcage
+4.helm chart helps you to define,install,upgrade even the most complex k8s application
+
+4.it can generally two types of routing
+    1.host-base routing------>where we assign the domain 
+    2.path-base routing------>where we can give the specific path to route the traffic on the path
+
+3.two types of ingress
+      1.aws loadbalancer controller
+          its a aws load balancer which is only for the aws cloud
+      2.nginx-ingress controller 
+          its a open source load balancer which is running on every cloud.it basically creates the classic load balancer
+
+
+1.create a hosted zone
+2.kubectl create ns dev
+3.install kubens -------install three commands
+4.yum install git -y 
+5.install these 
+6.kubens dev ------------------------#to switch the namespace
+
+1.install helm----install bitanami---{ https://helm.sh/docs/intro/install/ }
+  $ curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+  $ chmod 700 get_helm.sh
+  $ ./get_helm.sh
+
+2.kubectl create ns nginx -----------#create a ns nginx
+3.helm install nginx oci://registry-1.docker.io/bitnami charts/nginx-ingress-controller -n nginx ---------------#install nginx-ingress-controller 
+4.kubectl get all -n nginx
+
+**easy way to create a deployment and service and ingress with a imperative way**
+1.kubectl create deployment nginx --image=nginx --replicas=2 --port=80 --dry-run=client -o yaml >nginx.yaml
+2.kubectl apply -f nginx.yaml
+2.kubectl expose deployment nginx --port=80 --type=LoadBalancer --dry-run=client -o yaml >service.yaml
+3.kubectl apply -f service.yaml
+4.kubectl get all -o wide
+5.kubectl edit svc nginx
+    edit---->loadbalancer----clusterIP
+6.kubectl get svc
+
+**TO CREATE A INGRESS**
+7.kubectl create ingress --help
+8.kubectl get events ------------------------------#to see all the history of recently used commands
+9.kubectl create ingress nginx-ingress --class=nginx --rule=(domain-name)/*=nginx:80  --dry-run=client -o yaml >ingress.yaml
+10.cat ingress.yaml
+11.kubectl get svc -o wide
+12.kubectl apply -f ingress.yaml
+12.kubectl get ingress
+
+=======================================================================================================================================================================
+
+                                                                       JENKINS====>
+
+jenkins is a automation server tool that automates the software development lifecycle stages like build,test,deployment and ci cd
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**INSTALLING**
+
+1.To install jenkins in amazon linux
+  run these script
+  #!/bin/bash
+  sudo yum install wget -y
+  sudo yum install git -y 
+  sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  sudo yum install java-11-openjdk -y 
+  sudo yum install jenkins -y
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+  sudo systemctl status jenkins
+
+2.yum install docker -y 
+3.systemctl start docker 
+4.systemctl enable docker
+5.sudo usermod -aG docker $USER
+6.sudo chmod 666 /var/run/docker.sock
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+TO BUILD THE IMAGE AND PUSH THE IMAGE ON THE ECR(Amazon Elastic Container Registry)
+
+1.create a role of admin as well as ecr full access and attach to the instance
+2.create a ecr and paste these push command in pipeline 
+3.create a pipeline and add these in job
+
+1.create a pipeline (tomcat)
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+               git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+		stage('docker build') {
+            steps {
+                sh '''
+                docker build -t demopipline .
+                '''
+            }
+        }
+		stage('docker push ') {
+            steps {
+                sh ''' 
+				aws ecr get-login-password --region ap-southeast-1 | docker login --username AWS --password-stdin 125932985618.dkr.ecr.ap-southeast-1.amazonaws.com
+				docker tag demopipline:latest 125932985618.dkr.ecr.ap-southeast-1.amazonaws.com/demopipline:${BUILD_NUMBER}-$(BUILD_TIMESTAMP)
+				docker push 125932985618.dkr.ecr.ap-southeast-1.amazonaws.com/demopipline:${BUILD_NUMBER}-$(BUILD_TIMESTAMP)
+				'''
+            }
+        }
+    }
+}
+
+
+9.build now
+
+1st stage===>(checkout)===>clone the repo
+2nd stage===>(build)======>build tomcat image
+3rd stage===>(docker push)===>push these image in ecr(elastic contianer server)
+   1.create a repo studentdemo
+   2.copy the ecr link
+   3.and paste in pipeline
+
+
+for runing the multiple command user '''
+for running the single command use '
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**TO BUILD THE IMAGE AND PUSH ON THE DOCKERHUB**
+
+1.create a role of admin and attach to the instance
+
+2.set the dockerhub credentials
+     1.manage jenkins---->credentials----->click on the stores scoped to jenkins----->click on the global----->add credentials------>choose kind as secret text
+       ----->enter your dockerhub passwd in the secret----->give the id (dockerhub-credentials-id) ----------->save
+
+3.change the docker.sock permission 
+  { chown jenkins:jenkins /var/run/docker.sock }
+
+3.create a pipeline and add these in the docker push block
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/demopipline:latest .
+                '''
+            }
+        }
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+4.create a job
+   1.name-----pipeline
+   2.select pipeline  
+   3.add these pipeline in the pipeline section
+   4.apply and save
+ 
+5.build now
+
+6.you can check your image on the dockerhub 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+TASK:1 ADDING THE DATE AND TIME PLUGIN
+
+1.add date and time plugin in jenkins
+
+2.go to manage jenkins----->available plugins----->data and time plugins
+
+3.set these time in system
+
+4.add date and time in pipeline in docker push stage :$(BUILD_TIMESTAMP)------add like these
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+TASK:2 ADDING THE STRING PARAMETER IN PIPELINE
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+TASK:3 ADDING THE BUILD_ID & BUILD_NUMBER IN PIPELINE 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+2.TYPES OF VARIABLES IN THE JENKINS
+
+1.Environment Variables:
+These are system-wide variables that can be accessed by various processes and jobs in Jenkins.
+Examples include PATH, HOME, or any other variables that are available at the operating system level.
+
+2.Global Variables:
+Jenkins provides some predefined global variables that can be used in pipeline scripts and freestyle projects.
+Examples include BUILD_NUMBER, JOB_NAME, and BUILD_URL.
+
+3.Parameters:
+These are user-defined variables that allow users to input values when triggering a build.
+Parameters can be of various types, such as string, boolean, choice, etc.
+
+4.Environment Files:
+Jenkins supports the use of environment files to define variables that should be available in the environment where a build runs.
+These files are sourced before the build starts.
+
+5.Credentials:
+Jenkins has a built-in credentials system that allows you to store sensitive information securely, such as usernames, passwords, or API tokens.
+Credentials can be used as variables in Jenkins jobs.
+
+6.Build-specific Variables:
+These are variables that are specific to a particular build or job and can be defined and used within the context of that build.
+They are often used in pipeline scripts or shell commands.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+3.TYPES OF PARAMETERS IN THE JENKINS
+
+   String Parameter: A simple text field where you can enter any string value.
+
+   Boolean Parameter: Represents a true or false value.
+
+   Choice Parameter: Allows you to select a value from a predefined list of choices.
+
+   File Parameter: Enables the user to upload a file as a parameter.
+
+   Password Parameter: Similar to a string parameter but hides the input for security reasons.
+
+   Text Parameter: Allows the user to enter a multi-line text.
+
+   Run Parameter: Represents a build from another project, allowing you to trigger one build from another.
+
+   Node Parameter: Specifies the name of a node (agent) where the build should be run.
+
+   Matrix Combinations Parameter: Useful for matrix projects, allowing you to specify axis values. 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+4.HOW TO CREATE A USER IN JENKINS AND ASSIGN ROLE
+
+1.go to manage jenkins
+    1.security----->users------>create a user----->mayur
+
+
+3.go to plugins
+    1.available-plugins------>search----->role base authorization strategy----->restart jenkins
+ 
+
+5.go to manage jenkins
+    1.security----->authorization----->role-base-strategy------->save
+
+6.go to manage jenkins
+    1.manage and assign roles
+          1.click on manage roles----->add role (dev)------->overall(read)-------->apply and save
+          2.click on assign role------>user-name(mayur)----->attach role(dev)----->apply and save
+
+7.then login with the mayur-user
+   1.you can only read the overall system page
+
+8.if u want to create a job
+   1.go to manage jenkins---->manage roles---->add permissions on the dev role---->apply and save
+
+9.login with the mayur user
+   1.try to create a job 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+5.STANDARD CI/CD FOR====>{ DEV-SECOPS }
+
+1.checkout-------------------->git clone stage
+2.gitleaks ------------------->checking the passwords on the repository
+3.if/maven-------------------->test cases in your code
+4.artifactory----------------->nexus,jfrog,s3
+5.sonarqubw code coverage----->represent your test cases code coverage
+6.docker build 
+7.docker image scan ---------->vulneberities checking--->sysdig secure,trivy,anchor
+8.docker images publish-------> ECR,ACR,GCR,dockerhub 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+IMPLEMENT THE WEBHOOK ON GITHUB
+
+1.go to the github
+2.create a repository(docker)
+3.go to that repository
+4.click on setting of the created repo
+5.click on webhook---->add webhook
+    1.payload URL----->http://54.254.51.208:8080/github-webhook
+    2.content type---->application/json
+    3.events---------->just push the event
+    4.active---------->click on active
+    5.add webhook
+
+2.go to jenkins
+   1.create a pipeline
+   2.name --------my-pipline
+   3.click on-----GitHub hook trigger for GITScm polling
+   4.pipeline from scm
+   5.script path---pipeline
+   6.apply and save
+
+3.add object on the docker repo it can automatically push the obejcts from the repository
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+DIFFERENCE BITWEEN THE BUILD PERIODICALLY AND POLL SCM
+
+1.BUID-PERIODICALLY:-
+    if suppose i create a script that the job can build on every one minute (* * * * *) so with the help of build-periodically function it can build the job on every one minute 
+
+2.POLL-SCM:-
+   in poll scm also we can give the cronjob but in poll scm it can only build the jobs when the objects are updated in the repository
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+STAGES EXPLANATION:-
+
+1.DevSecOps Pipeline: 
+    In software development, a pipeline is a series of automated steps that code goes through, from writing it to deploying it for users. DevSecOps is an approach that integrates security practices into this development pipeline to catch and fix security issues early on.
+
+2.gitleaks: 
+    Gitleaks is a specific tool used in the DevSecOps pipeline. It's designed to scan the code stored in a version control system (like Git) to find and flag sensitive information that might have been unintentionally exposed, such as passwords, API keys, or other confidential data.
+
+=======================================================================================================================================================================
+STEP-1:==>
+
+RUN JENKINS ON THE CONTAINER:-
+
+create a container of jenkins
+
+socket file path:---> { ls -al /var/run/docker.sock }
+
+1.yum install docker -y
+2.systemctl start docker
+3.systemctl enable docker
+
+1.chown -R ec2-user:docker /var/run/docker.sock ---------------------------#change the permission of docker.sock
+2.docker run -d -P -v jenkins_home:/var/jenkins_home -v /var/run/docker.sock:/var/run/docker.sock jenkins/jenkins --------#run the jenkins container
+3.docker ps
+4.{public_ip}:32768
+5.docker exec -it {cont_id} cat /var/jenkins_home/secretes/initialadminpassword --------------#to check the password
+6.docker exec -it -u root {cont_id} bash 
+    1.apt update -y
+    2.apt install docker.io -y --------------#to install the docker
+    3.installing the aws cli
+       apt-get install awscli
+    4.awsconfigure 
+        access key:-
+        secret key:-
+        region name:-
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STEP-2==>
+
+ADDING CREDENTIALS:-
+
+pass aws credentials to docker container
+
+1.add plugins------->aws credentials----->restart
+2.create a aws access key and secret key
+3.create a user----->give the admin permissions--->create a user
+4.manage jenkins---->global credentils---add----aws credentilas----ID--(dockerjenkins)-----access_id----(add)---secret key(add)----create cred
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+STEP-3==>
+
+STORE ARTIFACT ON S3
+
+1.create a pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git'
+                sh 'cp -r ~/aws .'
+            }
+        }
+
+        stage('docker create') {
+            steps {
+                sh ''' 
+                cat << EOF > Dockerfile
+                FROM maven:3-eclipse-temurin-11-alpine as builder
+                COPY . /app
+                WORKDIR /app
+                RUN mvn clean install
+                
+                FROM amazon/aws-cli
+                COPY aws /root/.aws
+                COPY --from=builder /app/target/studentapp-2.2-SNAPSHOT.war .
+                RUN aws s3 cp studentapp-2.2-SNAPSHOT.war s3://student-artifact-cdec
+                EOF
+                '''
+            }
+        }
+
+        stage('docker build') {
+            steps {
+                sh 'docker build -t mavenimage .'
+            }
+        }
+    }
+}
+----------------------------------
+
+2.docker ps
+3.docker exec -it -u root {cont_id} bash
+4.ls -al
+5.cp -rf .aws/ /var/jenkins_home/
+6.cd /var/jenkins_home
+7.chown -R jenkins: .aws/
+6.cd /
+7.exit
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+STORING ARTIFACT IN A SIMPLE WAY===>
+
+1.create a instance 
+2.To install jenkins in amazon linux
+  run these script
+  #!/bin/bash
+  sudo yum install wget -y
+  sudo yum install git -y 
+  sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  sudo yum install java-11-openjdk -y
+  yum install docker -y 
+  systemctl start docker
+  sudo usermod -aG docker $USER
+  sudo chmod 666 /var/run/docker.sock
+  sudo yum install jenkins -y
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+  sudo systemctl status jenkins
+
+2.yum install docker -y 
+3.systemctl start docker 
+4.systemctl enable docker
+5.sudo usermod -aG docker $USER
+6.sudo chmod 666 /var/run/docker.sock
+
+7.create a role of admin and attach to the instance
+8.create a s3 bucket---->{mayur-s3-bucket}
+
+8.Installation of maven on server
+     1.curl -O https://dlcdn.apache.org/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+     2.tar -xzf apache-maven-3.9.6-bin.tar.gz -C /opt/ -------------------#extract in /opt/
+     3.cd /opt/
+     4.cd apache-maven-3.9.6
+     5.cd bin/
+     6.ll {mvn command} --------------------------------------------------#these command we can use
+     7.cd 
+     8.vim ~/.bashrc
+        alias mvn='/opt/apache-maven-3.9.6/bin/mvn' ----------------------#make the alias of the path
+     9.source ~/.bashrc
+    10.mvn --version
+
+9.configure maven on system
+     1.manage jenkins------>tools------->maven installation------->add maven----->name(mvn)------>maven home----->{/opt/apache-maven-3.9.6/bin/mvn}
+
+10.create a pipeline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git'
+            }
+        }
+        
+        stage('build') {
+            steps {
+                sh '/opt/apache-maven-3.9.6/bin/mvn clean package'
+            }
+        }
+
+        stage('artifact push') {
+            steps {
+                sh 'aws s3 cp target/studentapp-2.2-SNAPSHOT.war s3://mayur-s3-bucket' ---------------#chnage the bucket name
+            }
+        }
+    }
+}
+
+11.build now
+12.to artifacts are stored on the s3 bucket in a simple way
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+TASK:-
+
+DOCKER===>
+
+1.create docker three tier architecture
+2.create two tier architecture using docker-compose
+3.create a multti-stage dockerfile in 1st-stage build artifact and in 2nd-stage push artifact on s3 and in 3rd-statge build tomcat image
+4.host sample redis application using docker-compose
+5.create s3 frontend with cloudfront and implement docker in the backend use our tomcat image
+6.create a docker image from runnng container
+7.create a docker image of tomcat which should be less than 300MB
+8.implement nginx as a proxy in containers
+9.implement nginx as a load balancer in containers
+10.implement ha-proxy container as a load balancer 
+11.change the port no of tomcat container to 80 in container
+12.explore docker in docker
+13.host windows container
+14.host nginx in windows container
+15.host windows nginx container use it as proxy and forward the traffic to linux tomcat
+16.mount s3 bucket on container--->{amazonlinux2/ubuntu}
+17.
+
+
+------------------------------------------------
+
+K8S===>
+
+1.k8s three tier architecture
+2.implement k8s cluster backup using velero
+3.restore the velero backup in same namespace
+4.restore the velero backup in different namespace 
+5.create users in k8s cluster
+6.deploy tomcat application in k8s cluster and host self manage database using statefulset-->{mariadb}
+7.deploy tomcat application in k8s cluster and host self manage database using statefulset-->{postgresql}
+8.deploy a sample application of redis in k8s using statefulset
+9.create s3 frontend with cloudfront and implement eks in the backend for database use rds
+10.implement jenkins in k8s cluster and create a standard pipeline (checkout,build,push)
+11.implement horizontal pod autoscaling in k8s
+12.create a deployment of tomcat using helm chart
+13.implement rolling update strategy in k8s cluster maxsurge=10 maxunavailable=10 
+14.create a deployment of tomcat using helm chart create a load balancer service {network load balancer} same IAAS service
+15.implement blue green deployment model in backend namespace
+16.what is vertical pod scaling and how to implement it
+17.implement resource cota in the namespace as well as on the deployment
+18.implement manaul scheduling in k8s cluster-->{node-affinity}
+19.implement memory and cpu monitoring of k8s cluster using promitheus and graphana
+20.implement liveness and rediness probe-->{use tomcat application as well as sample applicatin}
+21.explore startup probe in k8s----------->{only explore}
+22.implement bootstrapping of addtional node in k8s cluster cross region--->{node and cluster is in diffrent region}
+23.implement efs as a volume in k8s cluster 
+24.implement aws secret manager for secret managing in k8s
+25.explore hashicorp volt for secret management in k8s
+
+=======================================================================================================================================================================
+
+ADDING AGENT:-{CROSS ACCOUNT DEPLOYMENT USING CI/CD}
+
+ACCOUNT:-1
+
+1.create a instance---{slave}
+
+go to manage jenkins---->add node
+name------slave
+dir-------/home/ec2-user
+label-----worker
+usage-----use these mode as much as possible
+launch----ssh
+host-----{public_ip}
+
+credentials---kind----ssh
+id------------slave-key
+dest----------ssh key for slave node
+username------ec2-user
+private-key---enter directly
+add
+
+credentils-----our created 
+availability---as much as possible
+Host Key Verification Strategy--->non verifying verification strategy
+
+2.click on the slave instance
+     1.yum list | grep java17
+     2.yum install java-17-amazon-corretto-devel.x86_64
+
+3.go to jenkins
+    1.click on created node {slave}
+    2.relaunch agent
+
+4.create a pipeline
+
+pipeline {
+    agent {
+        label "worker"
+    }
+
+    stages {
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/demopipline:latest .
+                '''
+            }
+        }
+
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+}
+
+    
+5.build now
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CROSS ACCOUNT CI/CD===>
+
+ACCOUNT:-2
+1.create a user and create acces key and secret key of user on the another account
+2.create a eks cluster{k8spractice} 
+3.create a ecr repository{student}
+4.add created user in the cluster manually 
+   1.click on the created cluster{k8spractice}
+        1.access--------------->create access entry
+        2.IAM principle arn---->your created user---------->next
+        3.policy name---------->amazonEKSadmin policy
+        4.access scope--------->cluster---------->Next----->create 
+
+ACCOUNT:-1
+1.on the slave
+    aws configure
+      access key--->
+      secret key--->
+      region name-->
+
+2.yum install git -y
+3.yum install docker -y
+4.systemctl start docker
+5.chmod 666 /var/run/docker.sock
+6.download eks and kubectl on the slave
+  **download the kubectl**
+    1.curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.29.0/2024-01-04/bin/linux/amd64/kubectl
+    2.sha256sum -c kubectl.sha256
+    3.openssl sha1 -sha256 kubectl
+    4.chmod +x ./kubectl
+    5.mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$HOME/bin:$PATH
+    6.echo 'export PATH=$HOME/bin:$PATH' >> ~/.bashrc
+    7.kubectl version --client
+
+  **download the eks**
+    1.vim script
+       # for ARM systems, set ARCH to: `arm64`, `armv6` or `armv7`
+       ARCH=amd64
+       PLATFORM=$(uname -s)_$ARCH
+       curl - sLO "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_$PLATFORM.tar.gz"
+       # (Optional) Verify checksum
+       curl -sL "https://github.com/eksctl-io/eksctl/releases/latest/download/eksctl_checksums.txt" | grep $PLATFORM | sha256sum --check
+       tar -xzf eksctl_$PLATFORM.tar.gz -C /tmp && rm eksctl_$PLATFORM.tar.gz
+       sudo mv /tmp/eksctl /usr/local/bin
+    2.bash script
+
+7.eksctl get cluster
+8.aws eks update-kubeconfig --region us-east-2 --name k8spractice
+9.aws sts get-caller-identity
+10.add the ecr push commands on our pipeline
+
+11.create a pipeline on the jenkins
+   1.create a pipeline
+      1.name---->pipeline-1
+      2.click on the pipeline
+      3.add the pipeline
+ 
+pipeline {
+    agent {
+        label "worker"
+    }
+
+    stages {
+        stage('checkout') {
+            steps {
+               git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git' 
+            }
+        }
+		stage('docker build') {
+            steps {
+                sh '''
+                docker build -t student . 
+                '''
+            }
+        }
+		stage('docker push ') {
+            steps {
+                sh ''' 
+				aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin 905418022845.dkr.ecr.us-east-2.amazonaws.com
+				docker tag student:latest 905418022845.dkr.ecr.us-east-2.amazonaws.com/student:latest
+				docker push 905418022845.dkr.ecr.us-east-2.amazonaws.com/student:latest
+				'''
+            }
+        }
+    }
+}
+
+2.build now
+3.check the console output
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+ACCOUNT:-1
+
+1.create a eks cluster with a master node
+2.set up the slave instance and add these in the jenkins node
+3.get the access of slave
+  1.yum install docker -y
+  2.yum install git -y
+  3.chmod -R ec2-user /var/run/docker.sock
+  4.chmod 666 /var/run/docker.sock
+  4.install the kubectl and eksctl
+  5.cp kubectl /usr/bin/
+ 
+4.create a role and attach to the master as wel as slave
+
+Continous integration and continoues deployment:-
+
+1.create a folder ci-frontend
+  1.pipelie
+     1.checkout
+     2.build
+     3.push on ecr
+
+1st way:-
+2.create a folder cd-frontend
+  1.pipeline
+    1.checkout
+    2.build
+       sh''' kubectl create deploy nginx --image=nginx --port=80 --replicas=2 ---------------#imperative way to deploy the nginx pod
+       '''
+
+2nd way:-
+1.create a repo
+2.add the yaml on the repo as well as the pipeline
+   
+   1.checkout
+   2.build 
+     sh ''' kubectl apply -f .  ---------------------------#declarative way to deploy the yml
+     '''
+   
+=======================================================================================================================================================================
+
+                                                                            TERRAFORM====>
+
+1.terraform:-(IAC tool)
+   1.it is the managing and provisioning of infreastrure through code instead of manual process
+   2.it basically uses the hashicopy language
+   3.it was developed by mitchell hashimothe in 2014 where it can only support by aws and digital ocean at these time but later in 2017 microsoft tie up wiht the 
+   4.terraform to create resoruces(infrastruce wiht the help of terraform
+
+TERRAFORM LIFECYCLE:-
+   { tf init======>tf plan======>tf apply======>tf destroy }
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**HOW TO INSTALL TERRAFORM**
+
+1.curl -O https://releases.hashicorp.com/terraform/1.7.0/terraform_1.7.0_linux_amd64.zip ---------------#copy link of amd64 i.e zip package
+
+2.unzip terraform_1.7.0_linux_amd64.zip -------------#unzip the package
+
+3.mv terraform /bin/tf  -----------------------------#move to bin to run the command
+
+4.tf -version   -------------------------------------#to check the version of tf
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**HOW TO CREATE A INSTANCE**
+
+1.create a instance.tf 
+
+provider "aws" {
+    region = "ap-southeast-1"
+}
+
+resource "aws_instance" "my-instance" {
+    ami = "ami-07a6e3b1c102cdba8"
+    instance_type = "t2.micro"
+    key_name = "id_rsa"
+    count = "3"
+    tags = {
+        name = "amazon"
+    }
+}
+
+2.tf init
+3.tf plan 
+4.tf apply 
+5.tf destroy
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**HOW TO CREATE A AMI**
+
+1.create a ami.tf
+
+provider "aws" {
+    region = "ap-southeast-1"
+}
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  owners = ["099720109477"] # Canonical
+}
+
+resource "aws_instance" "web" {
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = "t2.micro"
+  key_name = "mainkey" 
+
+  tags = {
+    Name = "ubuntu"
+  }
+}
+
+1.tf init
+2.tf plan 
+3.tf apply
+4.tf destroy
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+*applying the tf init it can create a file {.terraform/.terraform.lock.hcl}
+  1.{.terraform}============>it can have the repository related to the provider
+  2.{.terraform.lock.hcl}===>it can lock the infrastrure for the user that hit the request 1st
+
+*applying the tf plan gives you the plan that you want to create 
+
+*applying the tf apply it can create a file {terraform.tfstate}
+  1.terraform.tfstate=======>it can have all the info about the infrastruce like their time data resources all the things related to the resource.
+
+*tf init -upgrade ==========>basically upgrade the provides
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**HOW TO CREATE A S3 BUCKET**
+
+1.create a s3.tf 
+
+provider "aws" {
+    region = "ap-southeast-1"
+}
+
+resource "aws_s3_bucket" "my-s3-bucket" {
+    bucket = "mayur-s3-bucket1"
+
+    tags = {
+      Name        = "My bucket for terraform"
+      Environment = "Devops"
+    }
+}
+
+2.tf init
+3.tf plan 
+4.tf apply
+5.tf destroy
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**HOW TO SET BACKEND FOR TERRAFORM.TFSTATE FILE**
+
+1.create a terraform-tfstate.tf file
+
+terraform {
+  backend "s3" {
+    bucket = "mayur-s3-bucket"
+    region = "ap-southeast-1"
+    key = "terraform.tfstate"    
+  }
+}
+
+provider "aws" {
+    region = "ap-southeast-1"
+}
+
+resource "aws_instance" "my-ec2" {
+    ami = "ami-07a6e3b1c102cdba8"
+    instance_type = "t2.micro" 
+    key_name = "mainkey"
+    tags = {
+        Name = "my-s3-bucket-for-terraform"
+    }
+}
+
+2.tf init
+2.tf plan 
+3.tf apply
+4.tf destroy
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+**CREATION OF SECURITY GROUP**
+
+1.create a sg.tf file
+
+provider "aws" {
+    region = "ap-southeast-1"
+}
+
+resource "aws_security_group" "my-sg" {
+    name        = "my-security-group"
+    description = "all httpd ports are allowed"
+
+    ingress {
+        from_port   = 80
+        to_port     = 80
+        protocol    = "tcp"
+        cidr_blocks = ["0.0.0.0/0"]
+    }
+
+    ingress {
+       from_port   = 22
+       to_port     = 22
+       protocol    = "tcp"
+       cidr_blocks = ["0.0.0.0/0"]
+    }
+
+    egress {
+       from_port   = 0
+       to_port     = 0
+       protocol    = -1
+       cidr_blocks = ["0.0.0.0/0"]
+    }
+}
+
+
+2.tf init
+3.tf plan 
+4.tf apply
+5.tf destroy
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**HOW TO CREATE A VPC**
+
+1.create a vpc.tf 
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+resource "aws_vpc" "my-vpc" {
+  cidr_block = "10.0.0.0/18"
+  
+  tags = {
+    Name = "my-vpc"
+  }
+}
+
+resource "aws_subnet" "public_subnet_1" {
+  vpc_id                  = aws_vpc.my-vpc.id 
+  cidr_block              = "10.0.0.0/20"
+  tags = {
+    Name = "my-public-subnet-1"
+  }
+  map_public_ip_on_launch = true
+}
+
+resource "aws_subnet" "public_subnet_2" {
+  vpc_id                  = aws_vpc.my-vpc.id 
+  cidr_block              = "10.0.16.0/20"
+  tags = {
+    Name = "my-public-subnet-2"
+  }
+  map_public_ip_on_launch = true
+}
+
+resource "aws_subnet" "private_subnet_1" {
+  vpc_id     = aws_vpc.my-vpc.id 
+  cidr_block = "10.0.32.0/20"
+  tags = {
+    Name = "my-private-subnet-1"
+  }
+}
+
+resource "aws_subnet" "private_subnet_2" {
+  vpc_id     = aws_vpc.my-vpc.id 
+  cidr_block = "10.0.48.0/20"
+  tags = {
+    Name = "my-private-subnet-2"
+  }
+}
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.my-vpc.id 
+
+  tags = {
+    Name = "my-igw"
+  }
+}
+
+resource "aws_eip" "nat_eip" {}
+
+
+resource "aws_nat_gateway" "my_nat_gateway" {
+  allocation_id = aws_eip.nat_eip.id
+  subnet_id     = aws_subnet.public_subnet_1.id
+}
+
+resource "aws_route_table" "my-public-rt" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = {
+    Name = "my-public-route"
+  }
+}
+
+resource "aws_route_table_association" "my-rt-ass1" {
+  subnet_id      = aws_subnet.public_subnet_1.id
+  route_table_id = aws_route_table.my-public-rt.id
+}
+
+resource "aws_route_table_association" "my-rt-ass2" {
+  subnet_id      = aws_subnet.public_subnet_2.id
+  route_table_id = aws_route_table.my-public-rt.id
+}
+
+resource "aws_route_table" "my-private-rt" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_nat_gateway.my_nat_gateway.id
+  }
+
+  tags = {
+    Name = "my-private-route"
+  }
+}
+
+resource "aws_route_table_association" "my-rt-ass3" {
+  subnet_id      = aws_subnet.private_subnet_1.id
+  route_table_id = aws_route_table.my-private-rt.id
+}
+
+resource "aws_route_table_association" "my-rt-ass4" {
+  subnet_id      = aws_subnet.private_subnet_2.id
+  route_table_id = aws_route_table.my-private-rt.id
+}
+
+resource "aws_security_group" "my-sg" {
+  name        = "my-security_group1"
+  description = "all httpd ports are allowed"
+  vpc_id      = aws_vpc.my-vpc.id 
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  } 
+}
+
+resource "aws_instance" "public_instance" {
+  ami                    = "ami-07a6e3b1c102cdba8"
+  instance_type          = "t2.micro"
+  key_name               = "id_rsa"
+  tags = {
+    Name = "public-instance"
+  }
+  vpc_security_group_ids = [aws_security_group.my-sg.id]
+  subnet_id              = aws_subnet.public_subnet_1.id 
+  
+  user_data = <<-EOF
+               #!/bin/bash
+               yum update -y
+               yum install httpd -y
+               systemctl start httpd.service
+               echo "hello world" > /var/www/html/index.html
+               systemctl restart httpd.service
+               systemctl enable httpd.service
+               EOF
+}
+
+resource "aws_instance" "private_instance" {
+  ami                    = "ami-07a6e3b1c102cdba8"
+  instance_type          = "t2.micro"
+  key_name               = "id_rsa"
+  tags = {
+    Name = "private-instance"
+  }
+  vpc_security_group_ids = [aws_security_group.my-sg.id]
+  subnet_id              = aws_subnet.private_subnet_1.id 
+}
+
+2.tf init
+3.tf plan 
+4.tf apply
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+How to add profile
+
+aws configure --profile dev
+access key---
+secret key---
+region------
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CREATION OF ROLE
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+resource "aws_iam_role" "iam_role" {
+  name = "my-role-for-tf"
+  assume_role_policy = <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "ec2.amazonaws.com"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}
+EOF
+}
+
+resource "aws_iam_instance_profile" "role_instance_profile" {
+  name = "instance-profile"
+  role = aws_iam_role.iam_role.name
+}
+
+resource "aws_iam_role_policy_attachment" "admin_policy_attachment" {
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+  role       = aws_iam_role.iam_role.name
+}
+
+resource "aws_instance" "my-instance" {
+  ami                  = "ami-001440bcc4ddffcf1"
+  instance_type        = "t2.micro"
+  key_name             = "id_rsa"
+  tags = {
+    Name = "my-instance"
+  }
+  iam_instance_profile = aws_iam_instance_profile.role_instance_profile.name
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CREATION OF IAM-USER**
+
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+resource "aws_iam_user" "iam_user" {
+  name = "mayur"
+}
+
+resource "aws_iam_user_policy_attachment" "s3_policy" {
+  user       = aws_iam_user.iam_user.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonS3FullAccess"
+}
+
+resource "aws_iam_user_policy_attachment" "rds_policy" {
+  user       = aws_iam_user.iam_user.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonRDSFullAccess"
+}
+
+resource "aws_iam_user_policy_attachment" "cloudwatch_policy" {
+  user       = aws_iam_user.iam_user.name
+  policy_arn = "arn:aws:iam::aws:policy/CloudWatchFullAccess"
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CREATION OF LOAD BALANCER WITH VPC**
+
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+resource "aws_vpc" "my-vpc" {
+  cidr_block = "10.0.0.0/18"
+  
+  tags = {
+    Name = "my-vpc"
+  }
+}
+
+resource "aws_subnet" "public_subnet_1" {
+  vpc_id                  = aws_vpc.my-vpc.id 
+  cidr_block              = "10.0.0.0/20"
+  tags = {
+    Name = "my-public-subnet-1"
+  }
+  map_public_ip_on_launch = true
+}
+
+resource "aws_subnet" "public_subnet_2" {
+  vpc_id                  = aws_vpc.my-vpc.id 
+  cidr_block              = "10.0.16.0/20"
+  tags = {
+    Name = "my-public-subnet-2"
+  }
+  map_public_ip_on_launch = true
+}
+
+resource "aws_subnet" "private_subnet_1" {
+  vpc_id     = aws_vpc.my-vpc.id 
+  cidr_block = "10.0.32.0/20"
+  tags = {
+    Name = "my-private-subnet-1"
+  }
+}
+
+resource "aws_subnet" "private_subnet_2" {
+  vpc_id     = aws_vpc.my-vpc.id 
+  cidr_block = "10.0.48.0/20"
+  tags = {
+    Name = "my-private-subnet-2"
+  }
+}
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.my-vpc.id 
+
+  tags = {
+    Name = "my-igw"
+  }
+}
+
+resource "aws_eip" "nat_eip" {}
+
+resource "aws_nat_gateway" "my_nat_gateway" {
+  allocation_id = aws_eip.nat_eip.id
+  subnet_id     = aws_subnet.public_subnet_1.id
+}
+
+resource "aws_route_table" "my-public-rt" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = {
+    Name = "my-public-route"
+  }
+}
+
+resource "aws_route_table_association" "my-rt-ass1" {
+  subnet_id      = aws_subnet.public_subnet_1.id
+  route_table_id = aws_route_table.my-public-rt.id
+}
+
+resource "aws_route_table_association" "my-rt-ass2" {
+  subnet_id      = aws_subnet.public_subnet_2.id
+  route_table_id = aws_route_table.my-public-rt.id
+}
+
+resource "aws_route_table" "my-private-rt" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_nat_gateway.my_nat_gateway.id
+  }
+
+  tags = {
+    Name = "my-private-route"
+  }
+}
+
+resource "aws_route_table_association" "my-rt-ass3" {
+  subnet_id      = aws_subnet.private_subnet_1.id
+  route_table_id = aws_route_table.my-private-rt.id
+}
+
+resource "aws_route_table_association" "my-rt-ass4" {
+  subnet_id      = aws_subnet.private_subnet_2.id
+  route_table_id = aws_route_table.my-private-rt.id
+}
+
+resource "aws_security_group" "sg" {
+  name        = "security_group_for_tf"
+  description = "Allow HTTP and SSH traffic"
+  vpc_id      = aws_vpc.my-vpc.id 
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  } 
+}
+
+resource "aws_instance" "my-instance1" {
+  ami                    = "ami-0123c9b6bfb7eb962"
+  instance_type          = "t2.micro"
+  key_name               = "id_rsa"
+  subnet_id              = aws_subnet.public_subnet_1.id 
+  vpc_security_group_ids = [aws_security_group.sg.id]
+
+  user_data = <<-EOT
+               #!/bin/bash
+               apt update -y
+               apt install unzip -y
+               apt install nginx -y
+               systemctl start nginx.service
+               wget https://www.free-css.com/assets/files/free-css-templates/download/page296/oxer.zip
+               unzip oxer.zip
+               mv ./oxer-html/* /var/www/html/
+               systemctl restart nginx.service
+               systemctl enable nginx.service
+             EOT
+
+  tags = {
+    Name = "my-instance1"
+  }
+}
+
+resource "aws_instance" "my-instance2" {
+  ami                    = "ami-0123c9b6bfb7eb962"
+  instance_type          = "t2.micro"
+  key_name               = "id_rsa"
+  subnet_id              = aws_subnet.public_subnet_2.id 
+  vpc_security_group_ids = [aws_security_group.sg.id]
+
+  user_data = <<-EOT
+               #!/bin/bash
+               apt update -y
+               apt install unzip -y
+               apt install nginx -y
+               systemctl start nginx.service
+               wget https://www.free-css.com/assets/files/free-css-templates/download/page296/spering.zip
+               unzip spering.zip
+               mv ./spering-html/* /var/www/html/
+               systemctl restart nginx.service
+               systemctl enable nginx.service
+             EOT
+
+  tags = {
+    Name = "my-instance2"
+  }
+}
+
+resource "aws_lb" "my-alb" {
+  name               = "my-alb"
+  internal           = false
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.sg.id]
+  subnets            = [aws_subnet.public_subnet_1.id, aws_subnet.public_subnet_2.id]
+}
+
+resource "aws_lb_target_group" "my-target-group" {
+  name     = "my-target-group"
+  port     = 80
+  protocol = "HTTP"
+  vpc_id   = aws_vpc.my-vpc.id
+}
+
+resource "aws_lb_listener" "my-listener" {
+  load_balancer_arn = aws_lb.my-alb.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.my-target-group.arn
+  }
+}
+
+resource "aws_lb_target_group_attachment" "attachment1" {
+  target_group_arn = aws_lb_target_group.my-target-group.arn
+  target_id        = aws_instance.my-instance1.id
+}
+
+resource "aws_lb_target_group_attachment" "attachment2" {
+  target_group_arn = aws_lb_target_group.my-target-group.arn
+  target_id        = aws_instance.my-instance2.id
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**PASSING USER_DATA IN INSTANCE**
+
+################################ FOR AMAZON-LINUX ######################################
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+resource "aws_security_group" "sg" {
+  name        = "mayur-sg-security1"
+  description = "Allow traffic on ports 22 and 80"
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "my-sg-for-terraform"
+  }
+}
+
+resource "aws_instance" "my-instance" {
+  ami           = "ami-001440bcc4ddffcf1"
+  instance_type = "t2.micro"
+  key_name      = "id_rsa"
+  vpc_security_group_ids = [aws_security_group.sg.id]
+
+  user_data = <<-EOT
+               #!/bin/bash
+               yum update -y
+               yum install wget -y
+               yum install unzip -y
+               yum install nginx -y
+               systemctl start nginx.service
+               wget https://www.free-css.com/assets/files/free-css-templates/download/page296/oxer.zip
+               unzip oxer.zip
+               rm -rf /usr/share/nginx/html/index.html
+               mv ./oxer-html/* /usr/share/nginx/html/
+               systemctl restart nginx.service
+               systemctl enable nginx.service
+             EOT
+
+  tags = {
+    Name = "my-instance"
+  }
+}
+
+############################ FOR UBUNTU #################################
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+resource "aws_security_group" "sg" {
+  name        = "mayur-sg-security1"
+  description = "Allow traffic on ports 22 and 80"
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "my-sg-for-terraform"
+  }
+}
+
+resource "aws_instance" "my-instance" {
+  ami           = "ami-0123c9b6bfb7eb962"
+  instance_type = "t2.micro"
+  key_name      = "id_rsa"
+  vpc_security_group_ids = [aws_security_group.sg.id]
+
+  user_data = <<-EOT
+               #!/bin/bash
+               apt update -y
+               apt install wget -y
+               apt install unzip -y
+               apt install nginx -y
+               systemctl start nginx.service
+               wget https://www.free-css.com/assets/files/free-css-templates/download/page296/oxer.zip
+               unzip oxer.zip
+               mv ./oxer-html/* /var/www/html/
+               systemctl restart nginx.service
+               systemctl enable nginx.service
+             EOT
+
+  tags = {
+    Name = "my-instance"
+  }
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**STORING TERRAFORM.TFSTATE ON THE CENTRALIZED LOCATION**
+
+
+terraform {
+  backend "s3" {
+    bucket = "mayur-s3-bucket121"
+    region = "ap-southeast-1"
+    key = "terraform.tfstate"    
+  }
+}
+
+provider "aws" {
+    region = "ap-southeast-1"
+}
+
+resource "aws_instance" "my-ec2" {
+    ami = "ami-07a6e3b1c102cdba8"
+    instance_type = "t2.micro" 
+    key_name = "id_rsa"
+    tags = {
+        Name = "my-s3-bucket-for-terraform"
+    }
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CREATION OF 10 S3-BUCKETS ON A SINGLE RESOURCE BLOCK**
+
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+variable "bucket_names" {
+  default = [
+    "mayur-s3-bucket1293",
+    "mayur-s3-bucket1234",
+    "mayur-s3-bucket1235",
+    "mayur-s3-bucket1201",
+    "mayur-s3-bucket1244",
+    "mayur-s3-bucket1234",
+    "mayur-s3-bucket1237",
+    "mayur-s3-bucket2123",
+    "mayur-s3-bucket8388",
+    "mayur-s3-bucket3410",
+  ]
+}
+
+resource "aws_s3_bucket" "buckets" {
+  count = length(var.bucket_names)
+
+  bucket = var.bucket_names[count.index]
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CREATION OF S3-BUCKETS **
+
+provider "aws" {
+    region = "ap-southeast-1"
+}
+
+resource "aws_s3_bucket" "my-s3-bucket" {
+    bucket = "mayur-s3-bucket121"
+
+    tags = {
+      Name        = "My bucket for terraform"
+      Environment = "Devops"
+    }
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CREATION OF VPC,LOAD BALANCER AND AUTOSCALING GROUP**
+
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+## CREATION OF VPC
+
+resource "aws_vpc" "my-vpc" {
+  cidr_block = "10.0.0.0/18"
+
+  tags = {
+    Name = "my-vpc"
+  }
+}
+
+resource "aws_subnet" "public_subnet_1" {
+  vpc_id                  = aws_vpc.my-vpc.id
+  cidr_block              = "10.0.0.0/20"
+  availability_zone       = "ap-southeast-1a"
+  tags = {
+    Name = "my-public-subnet-1"
+  }
+  map_public_ip_on_launch = true
+}
+
+resource "aws_subnet" "public_subnet_2" {
+  vpc_id                  = aws_vpc.my-vpc.id
+  cidr_block              = "10.0.16.0/20"
+  availability_zone       = "ap-southeast-1b"
+  tags = {
+    Name = "my-public-subnet-2"
+  }
+  map_public_ip_on_launch = true
+}
+
+resource "aws_subnet" "private_subnet_1" {
+  vpc_id     = aws_vpc.my-vpc.id
+  cidr_block = "10.0.32.0/20"
+  tags = {
+    Name = "my-private-subnet-1"
+  }
+}
+
+resource "aws_subnet" "private_subnet_2" {
+  vpc_id     = aws_vpc.my-vpc.id
+  cidr_block = "10.0.48.0/20"
+  tags = {
+    Name = "my-private-subnet-2"
+  }
+}
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  tags = {
+    Name = "my-igw"
+  }
+}
+
+resource "aws_eip" "nat_eip" {}
+
+resource "aws_nat_gateway" "my_nat_gateway" {
+  allocation_id = aws_eip.nat_eip.id
+  subnet_id     = aws_subnet.public_subnet_1.id
+}
+
+resource "aws_route_table" "my-public-rt" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = {
+    Name = "my-public-route"
+  }
+}
+
+resource "aws_route_table_association" "my-rt-ass1" {
+  subnet_id      = aws_subnet.public_subnet_1.id
+  route_table_id = aws_route_table.my-public-rt.id
+}
+
+resource "aws_route_table_association" "my-rt-ass2" {
+  subnet_id      = aws_subnet.public_subnet_2.id
+  route_table_id = aws_route_table.my-public-rt.id
+}
+
+resource "aws_route_table" "my-private-rt" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_nat_gateway.my_nat_gateway.id
+  }
+
+  tags = {
+    Name = "my-private-route"
+  }
+}
+
+resource "aws_route_table_association" "my-rt-ass3" {
+  subnet_id      = aws_subnet.private_subnet_1.id
+  route_table_id = aws_route_table.my-private-rt.id
+}
+
+resource "aws_route_table_association" "my-rt-ass4" {
+  subnet_id      = aws_subnet.private_subnet_2.id
+  route_table_id = aws_route_table.my-private-rt.id
+}
+
+## SECURITY GROUP
+
+resource "aws_security_group" "sg" {
+  name        = "security_group_for_tf"
+  description = "Allow HTTP and SSH traffic"
+  vpc_id      = aws_vpc.my-vpc.id
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+## LAUNCH TEMPLATE
+
+resource "aws_launch_template" "mynew_launch_template1" {
+  name          = "mynew-launch-template"
+  description   = "My Launch Template"
+  image_id      = "ami-0123c9b6bfb7eb962"
+  instance_type = "t2.micro"
+  key_name      = "id_rsa"
+
+  user_data = base64encode(<<-EOT
+               #!/bin/bash
+               apt update -y
+               apt install wget -y
+               apt install unzip -y
+               apt install nginx -y
+               systemctl start nginx.service
+               wget https://www.free-css.com/assets/files/free-css-templates/download/page296/oxer.zip
+               unzip oxer.zip
+               mv ./oxer-html/* /var/www/html/
+               systemctl restart nginx.service
+               systemctl enable nginx.service
+               EOT
+ )
+}
+
+## AUTOSCALING GROUP
+
+resource "aws_autoscaling_group" "my_asg" {
+  desired_capacity    = 1
+  max_size            = 1
+  min_size            = 1
+  vpc_zone_identifier = [aws_subnet.public_subnet_1.id, aws_subnet.public_subnet_2.id]
+  launch_template {
+    id = aws_launch_template.mynew_launch_template1.id
+  }
+}
+
+## LOAD BALANCING
+
+resource "aws_lb" "my_alb" {
+  name               = "my-alb"
+  internal           = false
+  load_balancer_type = "application"
+  security_groups    = [aws_security_group.sg.id]
+  subnets            = [aws_subnet.public_subnet_1.id, aws_subnet.public_subnet_2.id]
+}
+
+## TARGET GROUP
+
+resource "aws_lb_target_group" "my_target_group" {
+  name     = "my-target-group"
+  port     = 80
+  protocol = "HTTP"
+  vpc_id   = aws_vpc.my-vpc.id
+}
+
+resource "aws_lb_listener" "my-listener" {
+  load_balancer_arn = aws_lb.my_alb.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.my_target_group.arn
+  }
+}
+
+##ATTACHMENTS
+
+resource "aws_lb_target_group_attachment" "attachment1" {
+  target_group_arn = aws_lb_target_group.my_target_group.arn
+  target_id        = aws_autoscaling_group.my_asg.id
+}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CREATION OF VARIABLE WITHE A VPC**
+
+1.create a vpc.tf 
+
+provider "aws" {
+  region = "ap-southeast-1"
+}
+
+resource "aws_vpc" "my-vpc" {
+  cidr_block = var.vpc-cidr 
+  
+  tags = {
+    Name = "${var.project}-vpc"
+  }
+}
+
+resource "aws_subnet" "public_subnet_1" {
+  vpc_id                  = aws_vpc.my-vpc.id 
+  cidr_block              = var.public_subnet_1
+  tags = {
+    Name = "${var.project}-public-subnet-1"
+  }
+  map_public_ip_on_launch = true
+}
+
+resource "aws_subnet" "public_subnet_2" {
+  vpc_id                  = aws_vpc.my-vpc.id 
+  cidr_block              = var.public_subnet_2
+  tags = {
+    Name = "${var.project}-public-subnet-2"
+  }
+  map_public_ip_on_launch = true
+}
+
+resource "aws_subnet" "private_subnet_1" {
+  vpc_id     = aws_vpc.my-vpc.id 
+  cidr_block = var.private_subnet_1
+  tags = {
+    Name = "${var.project}-private-subnet-1"
+  }
+}
+
+resource "aws_subnet" "private_subnet_2" {
+  vpc_id     = aws_vpc.my-vpc.id 
+  cidr_block = var.private_subnet_2
+  tags = {
+    Name = "${var.project}-private-subnet-2"
+  }
+}
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.my-vpc.id 
+
+  tags = {
+    Name = "${var.project}-igw"
+  }
+}
+
+resource "aws_eip" "nat_eip" {}
+
+resource "aws_nat_gateway" "my_nat_gateway" {
+  allocation_id = aws_eip.nat_eip.id
+  subnet_id     = aws_subnet.public_subnet_1.id
+}
+
+resource "aws_route_table" "my-public-rt" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.igw.id
+  }
+
+  tags = {
+    Name = "${var.project}-public-rt"
+  }
+}
+
+resource "aws_route_table_association" "my-rt-ass1" {
+  subnet_id      = aws_subnet.public_subnet_1.id
+  route_table_id = aws_route_table.my-public-rt.id
+}
+
+resource "aws_route_table_association" "my-rt-ass2" {
+  subnet_id      = aws_subnet.public_subnet_2.id
+  route_table_id = aws_route_table.my-public-rt.id
+}
+
+resource "aws_route_table" "my-private-rt" {
+  vpc_id = aws_vpc.my-vpc.id
+
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_nat_gateway.my_nat_gateway.id
+  }
+
+  tags = {
+    Name = "${var.project}-private-rt"
+  }
+}
+
+resource "aws_route_table_association" "my-rt-ass3" {
+  subnet_id      = aws_subnet.private_subnet_1.id
+  route_table_id = aws_route_table.my-private-rt.id
+}
+
+resource "aws_route_table_association" "my-rt-ass4" {
+  subnet_id      = aws_subnet.private_subnet_2.id
+  route_table_id = aws_route_table.my-private-rt.id
+}
+
+resource "aws_security_group" "my-sg" {
+  name        = "${var.project}-my-sg"
+  description = "all httpd ports are allowed"
+  vpc_id      = aws_vpc.my-vpc.id 
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "TCP"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  } 
+
+  tags = {
+    Name = "${var.project}-my-security-group-for-tf"
+  }
+}
+
+resource "aws_instance" "public_instance" {
+  ami                    = var.instance_id
+  instance_type          = var.instance_type
+  key_name               = var.key_name 
+  tags = {
+    Name = "${var.project}-public-instance"
+  }
+  vpc_security_group_ids = [aws_security_group.my-sg.id]
+  subnet_id              = aws_subnet.public_subnet_1.id 
+  
+  user_data = <<-EOF
+               #!/bin/bash
+               yum update -y
+               yum install httpd -y
+               systemctl start httpd.service
+               wget https://www.free-css.com/assets/files/free-css-templates/download/page296/oxer.zip
+               unzip oxer.zip
+               mv ./oxer-html/* /var/www/html/
+               systemctl restart httpd.service
+               systemctl enable httpd.service
+               EOF
+}
+
+resource "aws_instance" "private_instance" {
+  ami                    = var.instance_id
+  instance_type          = var.instance_type
+  key_name               = var.key_name
+  tags = {
+    Name = "${var.project}-private-instance"
+  }
+  vpc_security_group_ids = [aws_security_group.my-sg.id]
+  subnet_id              = aws_subnet.private_subnet_1.id 
+}
+
+-------------------------------------------------------------------
+
+2.create a var.tf file
+
+variable "vpc-cidr" {
+    default = "10.0.0.0/18"
+}
+
+variable "project" {
+    default = "cloudblitz"
+}
+
+variable "public_subnet_1" {
+    default = "10.0.0.0/20"
+}
+
+variable "public_subnet_2" {
+    default = "10.0.16.0/20"
+}
+
+variable "private_subnet_1" {
+    default = "10.0.32.0/20"
+}
+
+variable "private_subnet_2" {
+    default = "10.0.48.0/20"
+}
+
+variable "instance_id" {
+    default = "ami-001440bcc4ddffcf1"
+}
+
+variable "instance_type" {
+    default = "t2.micro"
+}
+
+variable "key_name" {
+    default = "id_rsa"  
+}
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

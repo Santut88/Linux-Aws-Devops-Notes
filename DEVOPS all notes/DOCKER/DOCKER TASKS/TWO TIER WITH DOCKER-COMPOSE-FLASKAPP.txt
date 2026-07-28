@@ -1,0 +1,46 @@
+							**TWO-TIER APPLICATION DEPLOYMENT WITH DOCKER-COMPOSE**
+
+=======================================================================================================================================================================
+
+
+1.git clone https://github.com/mayurpandit25/two-tier-flask-app.git
+2.cd two-tier-flask-app
+3.rm -rf docker-compose
+
+4.vim docker-compose.yaml
+
+version: '3'
+services:
+  
+  backend:
+    image: mayurpandit25/flaskapp:latest
+    ports:
+      - "5000:5000"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+      MYSQL_DB: mydb
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:5.7
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: admin
+    volumes:
+      - ./message.sql:/docker-entrypoint-initdb.d/message.sql   # Mount sql script into container directly
+      - mysql-data:/var/lib/mysql 				# Mount the volume for MySQL data storage
+
+volumes:
+  mysql-data:
+
+
+5.docker-compose up -d
+
+=======================================================================================================================================================================

@@ -1,0 +1,49 @@
+Implement manaul scheduling in k8s cluster-->{node-affinity}
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.give the labels to the nodes 1st
+{ kubectl label nodes node1 hardware=t2.medium }
+
+2.create a deployment.yml 
+ 
+---
+apiVersion: apps/v1
+kind: Deployment 
+metadata: 
+  name: my-deploy 
+  labels: 
+    app: dev
+    evn: Devops
+spec: 
+  strategy: 
+    type: RollingUpdate
+    rollingUpdate: 
+      maxSurge: 3 
+      maxUnavailable: 1
+   replicas: 3
+   selector:   
+     matchLabels: 
+       app: dev
+   template: 
+     metadata: 
+       name: deployment-pod
+       labels: 
+         app: dev
+         env: deovps
+     spec: 
+       containers:
+       - name: nginx
+         image: nginx:latest 
+         ports:
+         - name: myport 
+           containerPort: 80
+       nodeSelector: 
+         hardware: t2.medium 
+...
+
+3.kubectl apply -f deployment.yml
+4.kubectl get pods -o wide
+5.kubectl get nodes --show-labels
+6.kubectl get nodes -l hardware=t2.medium
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

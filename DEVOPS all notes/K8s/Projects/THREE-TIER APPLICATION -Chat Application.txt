@@ -1,0 +1,359 @@
+THREE-TIER APPLICATION DEPLOYMENT ON K8S --> Chat Application
+
+ON-Minikube:-
+
+Repo-URL:- { https://github.com/mayurpandit25/full-stack_chatApp.git }
+======================================================================================================================================================================
+
+1.Install Minikube on Local-Ubuntu
+	
+install docker ====>>>
+sudo apt update -y && sudo apt upgrade -y
+sudo apt install -y ca-certificates curl gnupg lsb-release apt-transport-https
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt update -y
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl start docker && sudo systemctl enable docker
+sudo usermod -aG docker $USER
+
+installing minikube ====>>>
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+minikube start --driver=docker --force
+minikube version
+
+installing kubectl ====>>>
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+chmod +x kubectl
+sudo mv kubectl /usr/local/bin/
+kubectl version --client --output=yaml
+
+------------------------------------------------------------------------------------
+
+#Git clone
+  1.git clone https://github.com/mayurpandit25/full-stack_chatApp.git
+  2.cd full-stack_chatApp
+  3.rm -rf k8s
+
+------------------------------------------------------------------------------------
+
+DOCKER-IMAGES:-
+
+#Frontend
+  1.cd frontend
+  2.docker build -t mayurpandit25/chatapp-frontend:latest .
+  3.docker push mayurpandit25/chatapp-frontend:latest 
+
+#Backend 
+  1.cd backend
+  2.docker build -t mayurpandit25/chatapp-backend:latest .
+  3.docker push mayurpandit25/chatapp-backend:latest 
+
+#Database
+  Mongo-db we can directly get from dockerhub into manifest
+
+------------------------------------------------------------------------------------
+
+K8S-MANIFESTS:-
+  1.mkdir k8s 
+  2.cd k8s
+
+#Namespace
+
+1.vim namespace.yml
+  apiVersion: v1
+  kind: Namespace
+  metadata: 
+    name: chat-app
+
+2.kubectl apply -f namespace.yml
+
+------------------------------------------------------------------------------------
+
+#FRONTEND-DEPLOYMENT-ReactApp
+
+1.vim frontend-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  namespace: chat-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      name: frontend-pod
+      namespace: chat-app
+      labels: 
+        app: frontend
+    spec:
+      containers:
+      - name: chatapp-frontend
+        image: mayurpandit25/chatapp-frontend:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: NODE_ENV
+          value: production
+          
+2.vim frontend-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: chat-app
+spec:
+  selector:
+    app: frontend
+  ports:
+  - port: 80
+    targetPort: 80
+
+3.kubectl apply -f frontend-deployment.yml
+4.kubectl apply -f frontend-service.yml
+
+------------------------------------------------------------------------------------
+
+#BACKEND-DEPLOYMENT-NodeJs
+
+1.vim secrets.yml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: chatapp-secrets
+  namespace: chat-app
+type: Opaque
+data:
+  jwt: ZXlKaGJHY2lPaUpJVXpJMU5pSjkuZXlKU2IyeGxJam9pUVdSdGFXNGlMQ0pKYzNOMVpYSWlPaUpKYzNOMVpYSWlMQ0pWYzJWeWJtRnRaU0k2SWtwaGRtRkpibFZ6WlNJc0ltVjRjQ0k2TVRjek5EUXpPREEyTml3aWFXRjBJam94TnpNME5ETTRNRFkyZlEuY0t6NXYzNm9yZ05HMlNIYTVKRHZwOU5ENXA2SUJKeTJKS1RtOGpQOUdkUQ==
+
+{ Note:-
+  1.on browser
+  2.search ---------> jwt secret key generator
+  3.click on any ---> create and copy
+  4.encrypt your jwt key with base64 & paste into secrets }
+
+2.vim backend-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: chat-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      name: backend-pod
+      namespace: chat-app
+      labels: 
+        app: backend
+    spec:
+      containers:
+      - name: chatapp-backend
+        image: mayurpandit25/chatapp-backend:latest
+        ports:
+        - containerPort: 5001
+        env:
+        - name: NODE_ENV
+          value: production
+        - name: MONGODB_URI
+          value: "mongodb://mongoadmin:secret@mongodb:27017/dbname?authSource=admin"
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: chatapp-secrets
+              key: jwt 
+        - name: PORT
+          value: "5001"
+
+3.vim backend-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: chat-app
+spec:
+  selector:
+    app: backend
+  ports:
+  - port: 5001
+    targetPort: 5001
+
+4.kubectl apply -f secrets.yml
+5.kubectl apply -f backend-deployment.yml
+6.kubectl apply -f backend-service.yml
+
+------------------------------------------------------------------------------------
+
+#DATABASE-MongoDB
+
+1.vim mongodb-pv.yml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: mongodb-pv
+  namespace: chat-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 5Gi
+  hostPath:
+    path: /data
+
+2.vim mongodb-pvc.yml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mongodb-pvc
+  namespace: chat-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+3.vim mongodb-deployment.yml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb-deployment
+  namespace: chat-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      name: mongodb-pod
+      namespace: chat-app
+      labels: 
+        app: mongodb
+    spec:
+      containers:
+      - name: chatapp-mongodb
+        image: mongo:latest
+        ports:
+        - containerPort: 27017
+        env:
+        - name: MONGO_INITDB_ROOT_USERNAME
+          value: mongoadmin
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          value: secret
+      volumes:
+      - name: mongo-data
+        persistentVolumeClaim:
+          claimName: mongodb-pvc   
+
+4.vim mongodb-service.yml
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  namespace: chat-app
+spec:
+  selector:
+    app: mongodb
+  ports:
+  - port: 27017
+    targetPort: 27017
+
+5.kubectl apply -f mongodb-pv.yml
+6.kubectl apply -f mongodb-pvc.yml
+7.kubectl apply -f mongodb-deployment.yml
+8.kubectl apply -f mongodb-service.yml
+
+------------------------------------------------------------------------------------
+
+#Run The Application
+
+1.kubectl port-forward service/backend -n chat-app 5001:5001 &
+2.sudo -E kubectl port-forward service/frontend -n chat-app 80:80 &
+
+{localhost:5001} ------> backend
+{localhost:80} --------> frontend
+
+------------------------------------------------------------------------------------
+
+#Run Application On Domain
+
+1.vim /etc/hosts
+  127.0.0.1  chat-mayur.com
+
+2.http://chat-mayur.com
+
+------------------------------------------------------------------------------------
+  
+#Run Application On Ingress
+
+1.vim ingress.yml
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: chatapp-ingress
+  namespace: chat-app
+  labels:
+    name: chatapp-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  rules:
+  - host: chat-mayur.com
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: frontend
+            port: 
+              number: 80
+      - pathType: Prefix
+        path: "/api"
+        backend:
+          service:
+            name: backend
+            port: 
+              number: 5001
+
+2.kubectl apply -f ingress.yml
+
+#Enable the ingress
+1.minikube addons enable ingress
+
+1.kubectl get ns
+2.kubectl get svc -n ingress-nginx
+3.sudo -E kubectl port-forward svc/ingress-nginx-controller -n ingress-nginx 80:80 &
+
+{ Note:-1.the ingress not forwarding the port because the frontend already running on the 80 port
+        2.so you can run on the another port like - 81:80...otherwise }
+
+#Delete all the manifests
+ 1.kubectl delete -f .
+
+#Create all the manifests
+  1.kubectl apply -f namespace.yml
+  2.kubectl apply -f mongodb-pv.yml
+  3.kubectl apply -f mongodb-pvc.yml
+  4.kubectl apply -f .
+
+sudo -E kubectl port-forward svc/ingress-nginx-controller -n ingress-nginx 80:80 &
+
+{ http://chat-mayur.com }
+{ http://chat-mayur.com/api }
+
+7.to delete the port-forwarding on port 
+  pkill -f "kubectl port-forward"
+
+=======================================================================================================================================================================

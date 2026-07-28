@@ -1,0 +1,88 @@
+JENKINS WITH FLASKAPP
+
+
+{ repository URL:- https://github.com/mayurpandit25/two-tier-flask-app.git }
+=======================================================================================================================================================================
+
+STEP-1:-Create the credentials for the dockerhub
+
+go to dockerhub -> setting -> access-token -> create a token
+
+STEP-2:- Go to Jenkins
+
+1.go to Jenkins -> manage Jenkins -> global credentials -> add credentials -> choose secret text -> {paste the copied token} -> ID - > dockerhub-credentials-id
+
+------------------------------------------------------------------
+
+1.create a instance 
+
+2.To install jenkins in amazon linux
+  #!/bin/bash
+  sudo yum install wget -y
+  sudo yum install git -y 
+  sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  sudo yum install java-11-openjdk -y
+  yum install docker -y 
+  systemctl start docker
+  sudo usermod -aG docker $USER
+  sudo chmod 666 /var/run/docker.sock
+  sudo yum install jenkins -y
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+
+3.create a role of admin and attach to the instance
+
+4.create a pipeline 
+
+pipeline {
+    agent any
+    
+    stages {
+        
+        stage("Code") {
+            steps {
+                git url: "https://github.com/LondheShubham153/two-tier-flask-app.git", branch: "jenkins"
+            }
+        }
+
+        stage("Build & Test") {
+            steps {
+                sh "docker build . -t mayurpandit25/demopipline:latest"
+            }
+        }
+
+        stage('Approval') {
+            steps {
+                script {
+                    // Ask for manual approval before pushing the image
+                    input message: 'Do you want to proceed with Docker push?', submitter: 'admin'
+                }
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+
+        stage("Deploy") {
+            steps {
+                sh "docker-compose down && docker-compose up -d"
+            }
+        }
+    }
+}
+
+5.build now
+6.check the website
+  { public_ip:5000 }
+
+======================================================================================================================================================================

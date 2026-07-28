@@ -1,0 +1,198 @@
+implement blue green deployment model in backend namespace
+
+=======================================================================================================================================================================
+
+refer the docs---->{ https://medium.com/@bubu.tripathy/blue-green-deployment-using-kubernetes-be994df956b4 }
+
+Step 1: Create a Namespace
+kubectl create namespace blue-green
+
+------------------------------------------------------------
+
+Step 2: Create Deployments
+
+Next, we need to create two deployments, one for the blue environment and the other for the green environment. Both deployments should be identical except for the label, which identifies the deployment as either blue or green. Here’s an example of a deployment manifest:
+
+*vim blue-deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-blue
+  labels:
+    app: myapp
+    env: blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: myapp
+      env: blue
+  template:
+    metadata:
+      labels:
+        app: myapp
+        env: blue
+    spec:
+      containers:
+      - name: myapp
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+
+kubectl apply -f blue-deployment.yaml -n blue-green
+
+*vim green-deployment.yaml
+
+# green-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-green
+  labels:
+    app: myapp
+    env: green
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: myapp
+      env: green
+  template:
+    metadata:
+      labels:
+        app: myapp
+        env: green
+    spec:
+      containers:
+      - name: myapp
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+
+kubectl apply -f green-deployment.yaml -n blue-green
+
+------------------------------------------------------------
+
+step 3: Create a Service
+
+Now, we need to create a service that will expose our application to the outside world. The service should use the label selector to route traffic to either the blue or green deployment. Here’s an example of a service manifest:
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-service
+spec:
+  selector:
+    app: myapp
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+  type: LoadBalancer
+
+kubectl apply -f service.yaml -n blue-green
+
+------------------------------------------------------------
+
+Step 4: Verify Deployment
+
+kubectl get service myapp-service -n blue-green
+
+This command will output the external IP address of the service. Use this IP address to access the application in a web browser. You should see the application running in the blue environment.
+
+------------------------------------------------------------
+
+Step 5: Perform Blue-Green Deployment
+
+Now that we have both blue and green deployments running, we can perform the Blue-Green Deployment by routing traffic from the blue deployment to the green deployment.
+
+------------------------------------------------------------
+
+Step 6: Update the Green Deployment
+
+First, we need to update the green deployment with the new version of the application. To do this, update the image field in the green deployment manifest with the new version of the Docker image and save it as green-deployment-v2.yaml
+
+vim green-deployment-v2.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-green
+  labels:
+    app: myapp1
+    env: green
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: myapp1
+      env: green
+  template:
+    metadata:
+      labels:
+        app: myapp1
+        env: green
+    spec:
+      containers:
+      - name: myapp1
+        image: mayurpandit25/student:latest
+        ports:
+        - containerPort: 80
+
+Apply the updated green deployment using the following command:
+
+kubectl apply -f green-deployment-v2.yaml -n blue-green
+
+------------------------------------------------------------
+
+Step 7: Update the Service
+
+Next, we need to update the service to route traffic to the green deployment. To do this, update the label selector in the service manifest to select the green deployment.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-service
+spec:
+  selector:
+    app: myapp1
+    env: green
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+  type: LoadBalancer
+
+kubectl apply -f service.yaml -n blue-green
+
+------------------------------------------------------------
+
+Step 8: Verify Deployment
+
+Finally, we need to verify that the deployment was successful. To do this, get the external IP address of the service using the kubectl get service command as before, and access the application in a web browser. You should see the updated version of the application running in the green environment.
+
+------------------------------------------------------------
+
+Step 9: Rollback
+
+If something goes wrong during the deployment, we can easily roll back to the previous version of the application by simply updating the label selector in the service manifest to select the blue deployment and reapplying the service manifest.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-service
+spec:
+  selector:
+    app: myapp
+    env: blue
+  ports:
+  - name: http
+    port: 80
+    targetPort: 80
+  type: LoadBalancer
+Apply the updated service using the following command:
+
+kubectl apply -f service.yaml -n blue-green
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,54 @@
+**REPLICATION CONTROLLER:-
+
+=======================================================================================================================================================================      
+
+replication controller is the oldest version of creating the replicas of a pod.
+
+1.with these we create multiple replicas of a pod
+2.it works on the equality based selectors
+3.it is a old version of creating the replicas of a pod (v1)
+
+1.create a rc.yml file in vs-code
+
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: my-rc
+  labels:
+    app: nginx
+spec:
+  replicas: 3        # Correct key is "replicas" (plural)
+  selector:
+    app: nginx
+  template:
+    metadata:
+      name: my-rc-pod
+      labels:
+        app: nginx
+        env: devops
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - name: http
+          containerPort: 80 
+
+2.git add .
+  git commit -m "rc.yml"
+  git push origin main
+
+3.go to killerkoda
+     1.git clone (paster link of repo)------------------to clone repo
+     2.cd k8s
+     3.ls
+     4.kubectl apply -f rc.yml--------------------------to create a replica
+     5.kubectl get all ---------------------------------to check all    
+
+4.to scale the pods
+   kubectl scale --replicas=5 rc -l app=my-app2
+
+5.to delete the yaml file
+   kubectl delete -f rc.yaml
+
+=======================================================================================================================================================================      

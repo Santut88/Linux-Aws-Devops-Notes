@@ -1,0 +1,19 @@
+IMPLEMENT JENKINS WORKSPACE CLEAUP METHOD
+
+1.create a job (freestyle)
+    1.name------> cleanup-job
+    2.execute shell
+ 
+    #!/bin/bash
+    # Define the directory where Jenkins stores workspaces
+    WORKSPACES_DIR="/var/lib/jenkins/workspace"
+
+    # Remove workspaces older than X days 
+    find "$WORKSPACES_DIR" -maxdepth 1 -type d -mtime +2 -exec rm -rf {} \;
+
+    # Optional: Print a message
+    echo "Workspace cleanup completed."
+
+2.build the job
+3.check on the jenkins-server
+   ls /var/lib/jenkins/workspace

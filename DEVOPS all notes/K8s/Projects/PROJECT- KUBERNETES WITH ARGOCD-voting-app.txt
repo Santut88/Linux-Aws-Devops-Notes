@@ -1,0 +1,167 @@
+PROJECT-> KUBERNTES WITH ARGOCD
+
+{ Project_URL:- https://github.com/mayurpandit25/k8s-kind-voting-app.git }
+
+=====================================================================================
+ 
+1.create a ec2-instance of t2.large-ubuntu
+
+#Installation of docker
+
+  1.apt update -y
+  2.apt install docker.io
+  3.sudo usermod -aG docker $USER
+  4.sudo chmod 777 /var/run/docker.sock
+
+-------------------------------------------------------------------------------------
+
+#Installation of kind_cluster
+
+1.vim install_kind.sh
+
+[ $(uname -m) = x86_64 ] && curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.20.0/kind-linux-amd64
+chmod +x ./kind
+sudo cp ./kind /usr/local/bin/kind
+rm -rf kind
+
+2.chmod +x install_kind.sh
+3../install_kind.sh
+
+4.vim config.yml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+
+nodes:
+- role: control-plane
+  image: kindest/node:v1.30.0
+- role: worker
+  image: kindest/node:v1.30.0
+- role: worker
+  image: kindest/node:v1.30.0
+
+5.kind create cluster --config config.yml --name my-cluster
+
+-------------------------------------------------------------------------------------
+
+#Installation of kubectl
+
+1.vim install_kubectl.sh
+
+#!/bin/bash
+# Variables
+VERSION="v1.30.0"
+URL="https://dl.k8s.io/release/${VERSION}/bin/linux/amd64/kubectl"
+INSTALL_DIR="/usr/local/bin"
+# Download and install kubectl
+curl -LO "$URL"
+chmod +x kubectl
+sudo mv kubectl $INSTALL_DIR/
+kubectl version --client
+# Clean up
+rm -f kubectl
+echo "kubectl installation complete."
+
+2.chmod +x install_kubectl.sh
+3../install_kubectl.sh
+
+4.kubectl get nodes
+
+-------------------------------------------------------------------------------------
+
+#Installation of ArgoCD
+
+1.kubectl create namespace argocd
+2.kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+3.kubectl get pods -n argocd
+4.kubectl get svc -n argocd
+5.kubectl patch svc argocd-server -n argocd -p '{"spec": {"type": "NodePort"}}'
+6.kubectl get svc -n argocd
+7.kubectl port-forward -n argocd service/argocd-server 8443:443 &
+
+{ public_ip:8443 }
+
+TO GET THE PASSOWRD:-
+kubectl get secret -n argocd argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d && echo
+
+1.username:-admin
+2.password:-paste_password
+
+-------------------------------------------------------------------------------------
+
+Deploy the Application With ArgoCD UI:-
+
+1.applications ---> new app
+  1.application_name: voting-app
+  2.project_name: default
+  3.sync_policy: Automatic
+  4.sync_options: untick all
+  5.repo_url: https://github.com/mayurpandit25/k8s-kind-voting-app.git
+  6.revision: main
+  7.path: k8s-specifications
+  8.dest_cluster: https://kubernetes.default.svc
+  9.Namespace: default
+ 10.create
+
+ON GITHUB:-
+1.change the replicas in vote-deployment.yml
+  replicas: 2 to replicas: 1
+
+ON ArgoCD:-
+1.refresh
+2.you see the pods are scaling automatically
+
+FORWARD THE PORTS:-
+1.kubectl get svc
+2.kubectl port-forward svc/vote 5000:5000 --address=0.0.0.0 &
+3.kubectl port-forward svc/result 5001:5001 --address=0.0.0.0 &
+
+< public_ip:5000 > --------> voting_app
+< public_ip:5001 > --------> results
+
+-------------------------------------------------------------------------------------
+
+CREATION OF KUBERNETES_DASHBOARD ===>>>
+
+#CREATE_USER
+
+1.vim dashboard.yml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: admin-user
+  namespace: kubernetes-dashboard
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admin-user
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: admin-user
+  namespace: kubernetes-dashboard 
+
+4.kubectl apply -f dashboard.yml
+
+#CREATE_NAMESPACE
+kubectl create namespace kubernetes-dashboard
+
+#INSTALLING K8S_DASHBOARD
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.7.0/aio/deploy/recommended.yaml
+
+#CREATE_TOKEN
+kubectl -n kubernetes-dashboard create token admin-user
+
+#FORWARD THE PORT
+1.kubectl get svc -n kubernetes-dashboard
+2.kubectl port-forward svc/kubernetes-dashboard -n kubernetes-dashboard 8080:443 --address=0.0.0.0 &
+
+< https://public_ip:8080 > 
+
+token:- paste_token
+
+==========================================================================================================================================================
+

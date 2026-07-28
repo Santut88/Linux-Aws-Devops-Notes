@@ -1,0 +1,176 @@
+MAVEN WITH JENKINS:-
+
+     maven is a build automation tool used primarily for java projects.   
+
+TASK:- create a Jenkins pipeline to create the artifact and push it on s3 bucket:-
+
+#######################################################################################################################################################################
+
+1.create a instance (amazon linux)
+
+2.To install jenkins in amazon linux
+  run these script
+  #!/bin/bash
+  sudo yum install wget -y
+  sudo yum install git -y 
+  sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+  sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+  sudo yum install java-11-openjdk -y
+  yum install docker -y 
+  systemctl start docker
+  sudo usermod -aG docker $USER
+  sudo chmod 666 /var/run/docker.sock
+  sudo yum install jenkins -y
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+  sudo systemctl status jenkins
+
+3.create a role for ec2 and attach to the instance
+  role:-AmazonS3FullAccess
+
+4.create a s3 bucket---->{amzon-mayur-s3-bucket}
+
+---------------------------------------------------------------------------------------
+
+5.Installation of maven on server
+     1.wget https://dlcdn.apache.org/maven/maven-3/3.9.6/binaries/apache-maven-3.9.6-bin.tar.gz
+     2.tar -xzf apache-maven-3.9.6-bin.tar.gz -C /opt/  
+     3.vim ~/.bashrc
+        alias mvn='/opt/apache-maven-3.9.6/bin/mvn'
+     4.source ~/.bashrc
+     5.mvn --version
+
+6.configure maven on system
+     1.manage Jenkins -> tools -> maven installation -> add maven -> name(mvn) -> maven home -> /opt/apache-maven-3.9.6
+
+                                                               OR
+DIRECTLY INSTALLING FROM THE JENKINS
+
+1.manage Jenkins -> tools -> maven installations -> add maven -> 
+  Name: mvn
+  ☑ Install automatically
+  Version: 3.9.6
+
+2.save
+
+---------------------------------------------------------------------------------------
+
+7.create a pipeline
+
+pipeline {
+    agent any
+
+    tools {
+        maven 'mvn'
+    }
+
+    environment {
+        S3_BUCKET  = 'amzon-mayur-s3-bucket'
+        ARTIFACT   = 'studentapp-2.2-SNAPSHOT.war'
+        AWS_REGION = 'ap-southeast-1'
+    }
+
+    stages {
+
+        stage('Checkout Code') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git'
+            }
+        }
+
+        stage('Build Artifact') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Upload Artifact to S3') {
+            steps {
+                sh '''
+                aws s3 cp target/${ARTIFACT} \
+                s3://${S3_BUCKET}/${ARTIFACT} \
+                --region ${AWS_REGION}
+                '''
+            }
+        }
+    }
+}
+
+
+8.build now
+9.Artifact uploads successfully to S3
+
+=======================================================================================================================================================================
+
+Scenario 	      Jenkins Setup
+Local machine	------> AWS credentials
+EC2 without role -----> AWS credentials
+EC2 with IAM role ----> NO credentials ✅
+
+HOW TO SETUP AWS CREDENTIALS:-
+1.sudo apt install awscli -y
+2.aws --version
+
+1.In ubuntu
+  aws configure
+   access_key:-
+   secret_key:-
+
+2.On Jenkins
+  Manage Jenkins → Credentials → System → Global credentials (unrestricted) → Add Credentials
+  Kind -------------> AWS Credentials
+  ID ---------------> aws-creds
+  Access_key -------> AKIAxxxx
+  Secret_key -------> xxxx
+  Save
+
+=======================================================================================================================================================================
+
+IN LOCAL WITH AWS CREDENTIALS:-
+
+pipeline {
+    agent any
+
+    tools {
+        maven 'mvn'
+    }
+
+    environment {
+        S3_BUCKET  = 'amzon-mayur-s3-bucket'
+        ARTIFACT   = 'studentapp-2.2-SNAPSHOT.war'
+        AWS_REGION = 'ap-southeast-1'
+    }
+
+    stages {
+
+        stage('Checkout Code') {
+            steps {
+                git 'https://github.com/Pritam-Khergade/student-ui.git'
+            }
+        }
+
+        stage('Build Artifact') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Upload Artifact to S3') {
+            steps {
+                withCredentials([
+                    [$class: 'AmazonWebServicesCredentialsBinding',
+                     credentialsId: 'aws-creds']
+                ]) {
+                    sh '''
+                    aws s3 cp target/${ARTIFACT} \
+                    s3://${S3_BUCKET}/${ARTIFACT} \
+                    --region ${AWS_REGION}
+                    '''
+                }
+            }
+        }
+    }
+}
+
+=======================================================================================================================================================================

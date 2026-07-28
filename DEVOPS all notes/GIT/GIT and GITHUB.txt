@@ -1,0 +1,731 @@
+
+                                                                         **git and github** (2.51.0)
+
+=======================================================================================================================================================================
+
+**source code management:-
+    it is used to manage all the codes and their versions.
+
+**there are two types of method to manage:-
+   1.centralised version control system
+   2.distributed version control system
+
+**centralised version control system:-(CVCS)
+   1.In centralised version control system the coders commit their code on central location i.e on repository.
+   2.when code commit on the repo we can update the code means the another user can access these code.
+   3.repository is a central location where we can store the code.
+
+**Drawbacks:-
+   1.it is not locally available meaning you always need to be connected to the network to perform any action.since everything is centralised,if central server gets 
+     failed,you will lose the entire code that you can commit on the repository.
+     eg.SVM tool
+   2.Single point of failure
+   3.Limited offline access
+   4.Slow performance
+   5.Limited branching and merging capabilities
+   6.dependency on the central server
+   7.Limited scalability
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Distributed version control system:-(DVCS)
+   1.In distributed version control system the users can commit their data on the local repo first.
+   2.then push the data on central server.
+   3.so that the users have two copies of the code whether the centrl location should be down or not accessing we can access code in our local repo.
+   4.In disrtibuted version control system every contributor has a local copy or clone of the main repository i.e. everyone maintained local repository of their own 
+     which contains all the files and metadata present in main repository.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT:-
+
+   1.it is a open source and distributed version control system where it can store all the different  types of codes and maintain their versions.
+   2.Git is a free and open-source distributed version control system designed to handle everything from small to very large projects with speed and efficiency.
+   3.it was designed by linus toravald in 2005 and has one of the most widely used version control systems in the software development in industry.
+   
+
+**GIT architecture:-
+  
+   1.Working Directory:
+       1.This is the directory on the developer's local machine where the files of the codebase are stored and where the developer makes changes.
+       2.it also a directory where we can create a code and save the code.
+       3.then with the help of git add we can add the code on the staging area.
+
+   2.Staging Area:-
+       1.Also known as the index, this is an intermediate area between the working directory and the repository.
+       2.it is area where we can review the code and also check the code whether it is running or not and do the modification also.
+       3.then with the help of git commit we can commit the code to the local repository.
+
+   3.Local Repository: 
+       1.it is a directory or folder on the developers machine where all our codes are stored.
+       2.we can access these local repo without the internet also.
+       3.when we add the code/file on the local repo their unique id should be created on the local repo means creates their versions.
+       4.and then with the help of git push we can push the code on the server means on the central repository.
+
+   4.Remote Repository:-
+       1.it is central repository where all the coders push their files.
+       2.so that other users can also see these files and pull the files from server to their local repo with the help of git pull.
+       
+                                                                           
+       (working space)====>>git add====>>(staging area)====>>git commit====>>(local repository)====>>git push====>>(remote repo)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ **commit:-
+      1.stores change in repository you will get one commit-ID
+      2.it is 40 alpha-numeric character.
+      3.it uses SHA-1 checksum concept.
+      4.even if you change one dot commit ID will get change.
+      5.it actually helps you to track the changes.
+      6.commit is also named as SHA-1 hash.
+      
+ **commit ID/version-ID/version:-
+      1.reference to identify each change.
+      2.with the help of commit ID we can identify which user can create these file.
+
+ **Tags:-
+      1.tags assign a meaningful name with a specific version on the repository once a tag is create for a particular save, even if you create a new commit be updated.
+
+ **snapshot:-
+      1.represent some data of particular time.
+      2.it is always incremental i.e it stores the changes (appended data) only not entire copy.
+
+ **push:-
+      1.it is a command which we can used to push the file/code permanently from local repo to the remote repo.
+      2.but it can push the file/code in the form of copies.
+
+ **pull:-
+      1.pull is a command which we can used to pull the file/code from remote repo to the local repo.
+
+ **Branch:-
+      1.product is same , so one repository but different task.
+      2.each task has one separate branch.
+      3.finally merges (Code) all branches.
+      4.useful when you want to work parallelly
+      5.can create one branch on the basis of another branch.
+      6.changes are personal to that particular branch.
+      7.default branch is "master".
+      8.files created in workspace will be visible in any of the branch until you commit. once you commit, then that files belongs to that particular branch.
+      9.when we create a newbranch ,data of existing branch is copied to new branch.
+ 
+**How to create a branch:-
+   1.git branch ------------------------------to chek available branches
+   2.git branch (branch name) ----------------to create a newbranch
+   3.git checkout (branch name) --------------to switch to the branch
+   4.git merge (branch name) -----------------to merge the branches in master
+   5.git branch -d (branch name) -------------to delete the branch
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Advantages of GIT:-
+
+  1.free and open source:-
+     it can be available free we should not purchase it from anywhere.
+   
+  2.fast and small:-
+     as most of the operation are performed locally,therefore it is fast.
+
+  3.security:-
+     git uses a common cryptographic hash function called secure hash function (SHA1) to name and identify objoect 
+     within its database.
+ 
+  4.easier branching:-
+     if we create a new branch it will copy all the codes to new branch.
+
+  5.no need of powerful hardwares.
+  
+  6.Offline Access:-
+     Because every developer has their own local copy of the repository, Git allows for offline access to code.
+     This is especially useful for developers who work in areas with limited or unreliable internet connectivity.
+
+  7.Integration with Other Tools:-
+     Git integrates with a wide range of other tools, including code editors, continuous integration systems, and more.
+     This makes it easy to incorporate Git into your existing development workflow.
+
+  8.Speed and Performance:-
+     Git is designed to be fast and efficient, even with large repositories. This makes it a great choice for projects of
+     any size.
+      
+  9.Version Control:-
+     Git allows developers to track changes to code over time. This makes it easy to roll back to previous versions of code 
+     if necessary, and also helps with debugging and troubleshooting.
+
+ 10.Distributed Version Control:-
+     Git is a distributed version control system, which means every developer has their own local copy of the repository. 
+     This allows for easier collaboration and faster development.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Types of repository:-
+
+A. Bare repositories (central repo):-
+    1.store and share only
+    2.all central repositories are bare repo.
+
+B. Non-bare repositories (local repo):-
+    1.where you can modify the files.
+    2.all local repositories are non bare repo.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Difference between github, gitlab, bitbucket
+
+**GITHUB:-
+  1.it is owned by microsoft
+  2.we can host repo on their servers
+  3.offers free and paid plans with varying features.
+  4.simple and inititive user interface.
+  5.offers a wide range of intergrations with other tools and services.
+  6.robust sercurity feature such as two factor authentification (2FA) code scanning and vulnerability alerts.
+  7.provide various third party integration for continous integration and continous delivery work.
+  8.it having the most user-friendly interface.
+
+**GITLAB:-
+  1.it is independant company.
+  2.it provides both cloud-hosted and self-hosted version.
+  3.offers free and open-source community edition as well as paid plans with more advance feature and support.
+  4.more feature rich and customizable interface.
+  5.built in continous integration and delivery (CI/CD) system.
+  6.offers built in container scanning and dependancy scanning for added security.
+  7.offers its own pre-built continous integration and continous delivery support.
+  8.it has a steeper learning curves.
+
+**BITBUCKET:-
+  1.it is a cloud-based repo hosting services that is owned by atlassion.
+  2.bitbucket offers free plans for small teams and paid plans for larger teams.
+  3.bitbucket has more built in tolls for project management and issue tracking.
+  4.bitbucket integrate seamlessily with other atlassion tools such as JIRA and confluence.
+  5.it also offers security features.
+  6.it also having the most user-friendly interface.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+HOW TO GET THE SSH FROM THE REPOSITORY =====>>>
+
+1.On server create the keys (private & public keys)
+  1.ssh-keygen
+    ( id_rsa / id_rsa.pub )
+  2.cd .ssh/
+  3.cat id_rsa.pub
+    { copy the whole file }
+
+2.go to repo -----> settings--------> ssh & gpg keys -----------> create ssh ---------> authentication -------> paste the copy text ---------> create 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+NOTE:-
+1.when u are in the local it means u have the ----> master branch
+2.when u are in the remote repo u have the -------> main branch
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Practical ====>>>
+
+ 1.To initialize the repository
+   git init
+
+ 2.to create a file
+   echo "hiii" > mayur
+
+ 3.How to add file in staging area and check the file
+   git add .    -------------------------- # to add all the files
+   git add (file name) ------------------- # to add only a single file
+   git status 
+
+ 3.How to commit file in local-repository and check the file
+   git commit -m "(message)"
+   git log --oneline
+
+ 4.How to push the file to remote-repository
+   git push master (paster the repo url) --set-upstream
+ 
+ 5.How to create alias
+   git remote add origin (paster the repo url)
+
+----------------------------------------------------------------------
+
+ 6.How to clone the file
+   git clone (url of repo)
+
+ 7.How to pull the file
+   git pull origin master / git pull (paste the url here)
+
+ 8.How to remove files from staging area
+   git rm --cached (file name)
+   git reset (file name)
+   git reset ---hard ---------------------------# it can remove and delete the hole while
+
+ 9.How to remove file from local repo
+   git revert (commit id) ----------------------# roll back to previous version
+
+10.How to show the file contents
+   git show (file_name/commit_id)
+
+11.How to check our created alias
+   git remote 
+
+12.how to add file direct from workspace to local repo
+   git commit -am "(message)"
+
+13.how to check the commited files
+   git log --oneline 
+
+14.how to check contents of commited file
+   git show (commit_id)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT Ignore ====>>
+
+   git ignore is used to ignore specific files or folders so that Git does not track them or add them to the staging area.
+
+Example:-
+
+1.vim .gitignore
+   *.log
+   *.csv
+   
+2.git add .
+3.git commit -m "ignore log & csv files"
+
+4.touch file.txt file2.log file3.csv
+
+5.git add .
+
+6.git status
+  file.txt
+ 
+{ it only shows the txt file because git can ignore the log and csv file }
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT branch ====>>>
+
+      1.product is same , so one repository but different task.
+      2.each task has one separate branch.
+      3.finally merges (Code) all branches.
+      4.useful when you want to work parallelly.
+      5.can create one branch on the basis of another branch.
+      6.changes are personal to that particular branch.
+      7.default branch is "master" if we create in the local and if the branch created in the remote repo then the default branch is "main".
+      8.files created in workspace will be visible in any of the branch until you commit. once you commit, then that files belongs to that particular branch.
+      9.when we create a newbranch ,data of existing branch is copied to new branch.
+  
+**How to create a branch:-
+   1.git branch ------------------------------ to chek available branches
+   2.git branch (branch name) ---------------- to create a newbranch
+   3.git checkout (branch name) -------------- to switch to the new branch
+   4.git merge (branch name) ----------------- to merge the new branche in master/main.
+   5.git branch -d (branch name) ------------- to delete the branch
+
+Practical:-
+
+1.git branch
+  master
+
+1.git branch mayur
+
+2.git branch
+  mayur
+ *master -----------------------> (*) it means our default branch is master branch
+
+3.git checkout mayur
+
+4.git branch
+ *mayur
+  master
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT conflicts ====>>>
+
+  1.when same file having different content in different branches, if you do merge, conflicts occurs.
+  2.conflicts occurs when you merge branches.
+
+**steps:-
+ A. In master branch
+    1.vim file
+      hii mayur
+    2.git add .
+    3.git commit -m "(message)"
+
+ B. In newbranch 
+    1.vim file
+      hiii pranay
+    2.git add .
+    3.git commit -m "(message)"
+
+ A. Go to master branch
+    1.git merge newbranch
+      (merge conflict in file)
+    2.vim file
+       set the file according to you
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT stashing:-
+
+  1.suppose you are implementing a new feature for your product. your code is in progress and suddenly a customer escalution comes because of this, you have to keep 
+    aside your new feature work for few hours. 
+  2.you cannot commit your partial code and also cannot throw away your changes.so you need some temporary storage when you can store your partial changes and later on
+    commit it.
+  3.to stash an item (only applies to modified files not new files)
+
+**Steps:-
+   1.git stash ------------------------ to stash all the files 
+   2.git stash push file1.txt --------- to stash a single file
+   2.git stash list ------------------- to show stash items
+   3.git stash apply (stash @{0})------ to apply stash item
+   4.git stash clear ------------------ to clear the stash folder
+   5.git stash pop -------------------- to pull all stash items
+
+WORKFLOW:-
+
+CREATE A FILE
+ 1.echo "hello" > file1.txt
+
+ADD THE FILE IN STAGING-AREA
+ 1.git add .
+
+ADD THE FILE IN THE STASHING-AREA
+ 3.git stash 
+
+TO LIST ALL THE FILES IN STASHING AREA
+ 4.git stash list or git ls-tree -r stash@{0}
+
+TO RETRIVE FILES FROM STASHING-AREA
+ 5.git stash pop or git stash apply (stash@{0})
+
+TO CHECK THE FILE
+ 6.git status 
+  
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT Reset ====>>>
+   
+    git reset is used to undo changes in the staging area (index) — that means it unstages files that were added using git add, without deleting or modifying the actual file content in your working directory.
+
+1.echo "hello" > file
+2.git add .
+3.git reset .
+
+NOTE"-
+  But if u run the { git reset --hard } git delete your file 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT Revert =====>>> 
+   
+    Safe Undo with History
+
+1.git revert creates a new commit that undoes the changes made by a previous commit.
+2.It’s safe for shared branches because it doesn’t rewrite history — it adds a reversal commit.
+
+CREATE A FILE
+1.echo "hello" > file
+2.git add .
+3.git commit -m "v1"
+
+MODIFY THE FILE
+1.echo "heymayur" >> file
+2.git add .
+3.git commit -m "v2"
+
+CHECK THE COMMITS
+1.git log --oneline
+  z9y8x7w v2
+  a1b2c3d v1
+
+I WANT ONLY TO ROLL-BACK FROM V2 TO V1
+1.git revert z9y8x7w
+2.git log --oneline
+  v2 revert
+  v2
+  v1
+
+CHECK THE FILE U ONLY GET THE V1 CONTENT
+1.cat file
+  hello
+
+
+OR 
+
+IF WE DID THE WRONG COMMIT =====>>> TO ROLLBACK INTO PREVIOUS VERSION
+
+1.git reset --hard HEAD^
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT Restore ====>>>
+
+   To update the file into the previous version if u made any wrong changes.
+
+CREATE A FILE AND COMMIT:-
+ 1.echo "new content" > file.txt
+ 2.git add .
+ 3.git commit -m "file.txt"
+ 4.git push
+
+ADD THE CONTENT INTO THE EXISTING-FILE:-
+ 5.echo "hello" >> file.txt
+ 6.git add .
+
+RESTORE FILE FROM STAGING-AREA:-
+ 7.git restore --staged file.txt 
+         or 
+   git reset file.txt
+
+UPDATE FILE OR GO BACK INTO THE PRIVIOUS VERSION
+  8.git restore file.txt  ----------------------------# This discards the changes in working directory and resets file.txt to the last committed version
+  9.cat file.txt
+    new content
+
+=======================================================================================================================================================================
+
+**CHERRY-PICK ====>>>
+
+    git cherry-pick copies a specific commit from one branch and applies it to another branch, without merging the whole branch.
+
+{ Git cherry-pick copies a specific commit from one branch and applies it to another branch. It’s used when you want only one commit—not the whole branch—like applying a hotfix created elsewhere.}
+
+
+EXAMPLE:-
+
+1.I HAVE TWO BRANCH:-
+git branch 
+ main
+ feature
+
+You created three commits in feature:-
+Commit ID	Message
+c1	    Added login UI
+c2	    Fixed login bug
+c3	    Added logout feature
+
+THEN I ONLY WANT ONE-COMMIT:-
+✔ The login bug fix (c2) is urgent and we want only these commit in main branch.
+
+SWITCH TO MAIN-BRANCH
+  git checkout main
+  git cherry-pick c2
+
+✔ This will create a new commit on main
+✔ The changes from commit c2 are applied
+✔ No other commits (like UI or logout) are included
+
+-------------------------------------------------------------
+
+🔍 BEFORE CHERRY-PICK:-
+
+main branch commits:
+A --- B --- C   (main)
+
+feature-login commits:
+D --- E(c2) --- F   (feature-login)
+
+🔍 AFTER CHERRY-PICK:-
+
+main branch becomes:
+A --- B --- C --- E'   (main)
+
+NOTE:-
+  The new commit has a different ID (E') because Git creates a fresh commit with the same changes.
+
+=======================================================================================================================================================================
+
+DIFFERNCE BETWEEN THE GIT-REVERT AND GIT-RESTORE ====> 
+
+GIT RESTORE:-
+- Undo local changes → Discards modifications in the working directory, restoring files to last committed state.
+- Unstage files → With --staged, removes files from staging area but keeps changes locally.
+- Workspace-focused → Operates on files in your working directory or staging area, not on commit history.
+- Modern replacement → Clearer alternative to older commands like git reset HEAD <file> or git checkout -- <file>.
+
+GIT REVERT:-
+- Undo commits safely → Creates a new commit that reverses the changes of a previous commit.
+- History preserved → Doesn’t delete or rewrite commits, just adds a reversal commit.
+- Collaborative safe → Ideal for shared branches (main, develop) since history remains intact.
+- Commit-level operation → Works on commits in the repository history, not just local files
+
+In simple words:-
+1.git revert ---> git revert works on the repository level.
+                  git revert creates a new commit where they show what we deleted/edit in the file or reverses the changes of a previous commit.
+
+2.git restore---> git restore works on the working directory
+                  git restore only undo the changes and update the file into the previous version.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+DIFFERNCE BETWEEN THE GIT-FETCH & GIT-PULL:-
+
+GIT FETCH:- 
+   - git fetch only downloads changes from the remote repository into your local repository’s remote-tracking branches — it does not update your working directory.
+   - retrieves commits, branches, and tags from the remote repository.
+   - Safe way to see what others have pushed before merging.
+   - example:-
+       git fetch origin
+       git log origin/main
+
+GIT-PULL:-
+  - git pull is essentially git fetch + git merge (or rebase), meaning it both downloads changes and immediately integrates them into your current branch.
+  - Quick way to sync your branch with remote, but can cause merge conflicts if your local work diverges. 
+  - example:- 
+      git pull origin main
+
+
+git pull download only the code that should be added into the repo as well as
+git pull is a combination of git fetch + git rebase + git merge
+
+git fetch can downloads the update from the remote branch but i can not directly merge into the working dir.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**GIT TAGS ====>>>
+
+1. Git tags are used to mark specific commits as important (like a version release).
+2. They act like bookmarks in your repository history, often used for software versioning (v1.0, v2.0, etc.).
+3. Tags are not branches — they don’t move forward with new commits.
+4. Commonly used for releases (v1.0, v2.1, etc.).
+
+
+1.CREATE A FILE & COMMIT
+  echo "hello" > app.txt
+  git add .
+  git commit -m "initial commit"
+
+2.ADD TAG TO THE COMMIT
+  git tag v1.0
+
+3.TO VIEW TAGS
+  git tag
+  V1.0
+
+4.PUSH TAGS TO REMOTE
+  git push origin v1.0
+
+-------------------------------------------------
+
+5.ADD TAGS TO THE OLD COMMITS
+  git tag -a v1 <commit-id>
+
+=======================================================================================================================================================================
+
+**GIT FORK & PULL REQUEST =====>>>
+
+GIT FORK:-
+
+FORK = Your own copy of someone else’s repository.
+  1.You fork when the repo is not yours (ex: open-source project).
+  2.It creates a separate copy under your GitHub account.
+  3.You can modify your fork freely.
+
+
+PULL REQUEST:-
+
+PR = Asking the original repo owner to merge your changes.
+  1.After making changes in your fork → commit → push → then you send a PR.
+  2.Owner reviews → approves → merges if correct.
+
+=======================================================================================================================================================================
+
+**GIT CLEAN =====>>>
+
+    git clean basically used for removing the untracked files from the working directory.
+
+
+TO CHECK WHICH FILES ARE DELETED:-
+ git clean -n  
+
+TO DELETE ALL UNTRACKED FILES:-
+ git clean -f
+
+TO DELETE UNTRACKED DIRECTORIES:-
+ git clean -fd
+
+TO DELETE IGNORED FILES:-
+ git clean -f -X
+
+TO DELETE IGNORED + UNTRACKED FILES:-
+ git clean -f -x
+
+TO CLEAN ONLY SPECIFIC FILES OR DIRECTORIES:-
+ git clean -f <filename>
+ git clean -fd <directory>
+
+=======================================================================================================================================================================
+
+OTHER COMMANDS =======>>>
+
+TO SEE THE DIFFERENCES:-
+
+- git diff → Show changes in working directory vs last commit.
+- git diff --staged → Show changes that are staged vs last commit.
+- git diff commit1 commit2 → Compare two commits directly.
+
+
+TO WORK WITH LOGS:-
+
+- git log --graph --oneline --decorate → Visualize commit history with branches.
+- git log -p → Show commit history with actual code changes (patch view).
+- git shortlog -sn → See commit count per author (great for team stats).
+- git blame (file_name) -> to see whos change the each line of file.
+
+
+BRANCH MANAGEMENT:-
+
+- git switch <branch> → Modern alternative to git checkout for switching branches.
+- git branch -m old new → Rename a branch.
+- git push origin --delete <branch> → Delete a branch on remote.
+- git checkout -b feature-branch -> create a new branch and switch to that branch
+
+
+TAG MANAGEMENT:-
+
+- git tag -d v1.0 → Delete a local tag.
+- git push origin :refs/tags/v1.0 → Delete a tag from remote.
+- git show v1.0 → Show details of a tag (commit, author, message).
+
+
+STASH (ADVANCED):-
+
+- git stash show -p stash@{0} → Show patch of stashed changes.
+- git stash apply stash@{0} → Apply a specific stash without dropping it.
+- git stash drop stash@{0} → Delete a specific stash entry
+
+
+RESET VARIENTS:-
+
+- git reset --soft HEAD~1 → Undo last commit but keep changes staged.
+- git reset --mixed HEAD~1 → Undo last commit and unstage changes (default).
+- git reset --hard HEAD~1 → Undo last commit and discard changes completely.
+
+
+REMOTE MANAGEMENT:-
+
+- git remote -v → Show remote URLs.
+- git remote set-url origin <new-url> → Change remote repo URL.
+- git fetch --all --prune → Update all remotes and remove deleted branches.
+
+
+REBASE:-
+
+- git rebase <branch> → Replay commits from current branch onto another branch.
+- git rebase -i HEAD~3 → Interactive rebase (squash, edit, reorder commits).
+- git rebase --abort → Cancel a rebase in progress.
+
+
+CHERRY-PICK
+
+- git cherry-pick <commit-id> → Apply a specific commit from another branch.
+- Useful for pulling in a single fix without merging the whole branch
+
+
+CLEAN WORKSPACE
+
+- git clean -f → Remove untracked files.
+- git clean -fd → Remove untracked files and directories.
+- git clean -n → Dry run (see what would be deleted).
+
+
+=======================================================================================================================================================================
+

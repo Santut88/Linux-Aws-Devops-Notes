@@ -1,0 +1,95 @@
+IMPLEMENT NGINX AS A LOAD BALANCER IN CONTAINERS
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.mkdir nginx-loadbalancer
+  cd nginx-loadbalancer
+
+2.create a docker-compose.yml
+
+version: '3'
+
+services:
+  tomcat1:
+    image: tomcat:8.5.93-jre11-temurin-focal
+    container_name: tomcat1-container
+    expose:
+      - "8080"
+    networks:
+      - app-network
+
+  tomcat2:
+    image: tomcat:9.0.56-jre11-temurin-focal
+    container_name: tomcat2-container
+    expose:
+      - "8080"
+    networks:
+      - app-network
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-container
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - tomcat1
+      - tomcat2
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+
+3.mkdir nginx
+4.cd nginx
+
+5.vim nginx.conf
+
+worker_processes 2;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    upstream tomcat_backend {
+        server tomcat1:8080;
+        server tomcat2:8080;
+    }
+
+    server {
+        listen 80;
+        server_name localhost;
+
+        location / {
+            proxy_pass http://tomcat_backend;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        error_page 500 502 503 504 /50x.html;
+        location = /50x.html {
+            root /usr/share/nginx/html;
+        }
+    }
+}
+
+
+5.cd ..
+6.docker-compose up -d
+
+7.docker ps
+
+8.curl localhost
+Tomcat/8.5.93
+Tomcat/9.0.56
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+

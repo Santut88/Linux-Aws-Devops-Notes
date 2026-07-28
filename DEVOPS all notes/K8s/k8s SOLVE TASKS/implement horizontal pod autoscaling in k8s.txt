@@ -1,0 +1,107 @@
+IMPLEMENT HORIZONTAL POD AUTOSCALING IN K8S
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.create a folder (autoscaling)
+2.create a hpauto.yml
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: myapp
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: myapp
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 50
+
+3.git add .
+4.git commit -m "htauto.yml
+5.git push origin main
+
+
+6.create a deploy.yml 
+
+apiVersion: apps/v1 
+kind: Deployment
+metadata:
+  name: myapp
+  labels:
+    name: myapp
+spec:
+  selector: 
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+    spec:
+      containers:
+      - name: myapp
+        image: httpd
+        resources:
+          limits: 
+            memory: "128Mi"
+            cpu: "500m"
+          requests: 
+            cpu: "300m"
+            memory: "100Mi"
+        ports:
+        - containerPort: 80
+
+7.git add .
+8.git commit -m "deploy" 
+9.git push origin main
+
+10.go to server
+11.git clone (paste repo) ------------------------------#To clone the repo
+13.cd autoscaling
+
+14.kubectl apply -f hpauto.yml -------------------------#To apply hpa file
+15.kubectl apply -f deploy.yml -------------------------#To apply deployment file
+
+16.kubectl get pods -o wide
+17.kubectl get all -o wide
+
+18.kubectl exec -it myapp -- bash -----------------------#To enter in container
+
+19.minikube addons list | grep metrics-server -----------#To check metric server
+20.minikube addons list
+
+21.minikube addons enable metrics-server ---------------#To enable metric server
+
+22.kubectl top pod myapp -------------------------------#To check cpu-utilization of pod
+
+23.wget http://archive.ubuntu.com/ubuntu/pool/universe/s/stress/stress_1.0.4-6_amd64.deb --------------------#To install stress/ubuntu
+
+24.kubectl cp (package) myapp:/opt ---------------------#To copy package in container
+
+25.kubectl exec -it myapp -- bash ----------------------#To enter in container
+26.cd /opt
+27.ls
+28.dpkg -i (package name) ------------------------------#Installing ubuntu package
+29.ls 
+
+30.stress                                          
+31.stress --cpu 80 --io 4 --vm 2 --vm-bytes 128m --timeout 10M -------#Add stress
+
+check the pods can autoscale or note
+32.create a duplicate terminal/instance
+33.kubectl get pods -o wide
+34.kubectl top pod myapp
+35.kubectl get all -o wide
+       1.myapp
+       2.myapp
+       3.myapp
+  creating three pods
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

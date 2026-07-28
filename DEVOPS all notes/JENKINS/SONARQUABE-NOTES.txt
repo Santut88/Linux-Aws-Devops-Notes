@@ -1,0 +1,158 @@
+                                                                             **SONARQUBE**
+
+=======================================================================================================================================================================
+Installation:-
+
+1. For test (Sonarqube) :
+     -> Launch instance for sonarqube (t2.large)
+     -> Go to server and access
+ 
+a. Install database
+     -> rpm -ivh http://repo.mysql.com/mysql57-community-release-el7.rpm
+     -> rpm --import http://repo.mysql.com/RPM-GPG-KEY-mysql-2022
+     -> yum install mysql-server -y 
+     -> mysql --version
+     -> systemctl start mysqld 
+     -> systemctl status mysqld 
+     -> systemctl enable mysqld
+     -> grep 'temporary password' /var/log/mysqld.log -----------------------------------------#to get temp password for database
+     -> mysql -u root -p'h3W;aIput(,C' --------------------------------------------------------#access to database
+     -> exit
+     -> mysql_secure_installation 
+          -> give temporary pass
+          -> then add new pass 
+          -> enter all
+
+b. Install JAVA
+      -> yum install wget epel-release -y
+      -> wget https://download.bell-sw.com/java/11.0.4/bellsoft-jdk11.0.4-linux-amd64.rpm
+      -> yum install java -y
+      -> rpm -ivh bellsoft-jdk11.0.4-linux-amd64.rpm
+      -> java -version
+
+c. Configure linux system for sonarqube
+     -> echo 'vm.max_map_count=262144' >/etc/sysctl.conf
+     -> sysctl -p
+     -> echo '* - nofile 80000' >>/etc/security/limits.conf
+     -> sed -i -e '/query_cache_size/ d' -e '$ a query_cache_size = 15M' /etc/my.cnf
+     -> systemctl restart mysqld
+
+d. Configure database for sonarqube
+     -> mysql -u root -p'Admin@123'
+     -> create database sonarqube;
+     -> create user 'sonarqube'@'localhost' identified by 'Admin@123';
+     -> grant all privileges on sonarqube.* to 'sonarqube'@'localhost';
+     -> flush privileges;
+     -> exit
+
+e. Install Sonarqube
+     -> wget https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-7.9.1.zip
+     -> yum install unzip -y
+     -> cd /opt
+     -> unzip ~/sonarqube-7.9.1.zip 
+     -> ls 
+     -> cd sonarqube-7.9.1 
+     -> ls 
+     -> cd bin/ 
+     -> cd linux-x86-64 -> you got sonar.sh ----------------------------------#get sonar.sh file for start or stop 
+     -> cd 
+     -> cd /opt/ 
+     -> mv sonarqube-7.9.1 sonar ---------------------------------------------#change name to sonar
+
+f. Configure Sonarqube
+     -> sed -i -e '/^sonar.jdbc.username/ d' -e '/^sonar.jdbc.password/ d' -e '/^sonar.jdbc.url/ d' -e '/^sonar.web.host/ d' -e '/^sonar.web.port/ d'          
+        /opt/sonar/conf/sonar.properties
+     -> sed -i -e '/#sonar.jdbc.username/ a sonar.jdbc.username=sonarqube' -e '/#sonar.jdbc.password/ a sonar.jdbc.password=Admin@123' -e '/InnoDB/ a 
+        sonar.jdbc.url=jdbc.mysql://localhost:3306/sonarqube?useUnicode=true&characterEncoding=utf&rewriteBatchedStatements=true&useConfigs=maxPerformance' -e '/
+        #sonar.web.host / a sonar.web.host=0.0.0.0 /opt/sonar/conf/sonar.properties ---------------------#change ur password in password field 
+     -> useradd sonar 
+     -> ll
+     -> chown sonar:sonar /opt/sonar/ -R
+     -> sed -i -e '/^#RUN_AS_USER/ c RUN_AS_USER=sonar' /opt/sonar/bin/linux-x86-64/sonar.sh
+
+g. Start Sonarqube
+     -> cd /opt/sonar/bin 
+     -> cd linux-x86-64 
+     -> ./sonar.sh start 
+     -> ./sonar.sh status
+     -> public IP:9000
+            username----admin 
+            password----admin
+
+
+=======================================================================================================================================================================
+
+INSTALL SONARQUBE ON DOCKER CONTAINER
+
+1.docker run -d --name sonar -p 9000:9000 -v sonarqube_data:/opt/sonarqube/data sonarqube
+2.docker ps
+3.docker images
+
+4.(public_ip):9000
+
+=======================================================================================================================================================================
+
+SONARQUBE ARCHITECTURE:-
+
+basically in sonarqube architecture there are three common things.
+
+SonarQube Server:
+The SonarQube server is the central component of the architecture. It hosts the web application and provides the user interface for interacting with the platform.
+The server handles HTTP requests from users and serves the SonarQube UI, dashboards, project metrics, and reports.
+It orchestrates the analysis process, manages project configurations, and coordinates data storage and retrieval with the database.
+
+SonarQube Database:
+The SonarQube database is an essential component that stores various types of data required for code analysis and reporting.
+It stores configuration settings, project metadata, analysis results, quality metrics, code issues, and other relevant information.
+SonarQube supports multiple relational database management systems (RDBMS) such as PostgreSQL, MySQL, Microsoft SQL Server, and Oracle.
+
+SonarQube Scanner:
+The SonarQube scanner is a command-line tool used to analyze source code and upload analysis results to the SonarQube server.
+It scans code repositories, identifies code issues, computes quality metrics, and generates reports based on predefined quality profiles and rules.
+The scanner integrates with the SonarQube server to submit analysis data, which is then processed and displayed in the SonarQube UI.
+
+=======================================================================================================================================================================
+
+Usage:-
+
+1.SonarQube is widely used by development teams, software engineers, quality assurance (QA) professionals, and project managers in various industries and  
+  organizations.
+2.It helps teams maintain code quality, reduce technical debt, improve software maintainability, and enhance overall development productivity.
+
+=======================================================================================================================================================================
+
+WHAT IS SONARQUBE:-
+
+SonarQube is an open-source platform for continuous inspection of code quality. It helps developers and development teams maintain high-quality code by identifying and fixing code issues, bugs, vulnerabilities, and code smells early in the development lifecycle
+
+SonarQube is a powerful tool for code quality management and continuous inspection, enabling development teams to deliver high-quality software products efficiently and effectively.
+
+=======================================================================================================================================================================
+
+KEY FEATURES:-
+
+Static Code Analysis: SonarQube performs static code analysis to identify issues and enforce coding standards.
+
+Code Quality Metrics: It provides metrics and dashboards for tracking code quality over time, including code duplication, code coverage, complexity, maintainability, 
+                      and security vulnerabilities.
+
+Issue Tracking: SonarQube tracks code issues, assigns severity levels, and provides detailed explanations and recommendations for fixing them.
+
+Security Vulnerability Detection: It scans code for security vulnerabilities, such as SQL injection, Cross-Site Scripting (XSS), and sensitive data exposure.
+
+Code Duplication Detection: SonarQube identifies duplicated code fragments and helps refactor code to eliminate redundancy.
+
+Integration with CI/CD Pipelines: SonarQube seamlessly integrates with Continuous Integration (CI) and Continuous Delivery (CD) pipelines to automate code analysis and 
+                                  ensure that quality checks are performed at every stage of the development process.
+
+=======================================================================================================================================================================
+
+
+
+
+
+
+
+
+
+

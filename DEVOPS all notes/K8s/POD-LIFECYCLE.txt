@@ -1,0 +1,65 @@
+**POD-LIFECYCLE**
+
+phases:-
+
+pending =========>> Running ========>> succeded ========>> failed =======>> completed =======>> unknown
+
+
+1. Pending
+
+1.Pod is created but not yet running.
+2.Kubernetes is scheduling the Pod on a node.
+3.Images are being downloaded (pulled).
+4.Still waiting for required resources (CPU, memory, etc.).
+
+2. Running
+
+1.Pod is scheduled on a node and containers are started.
+2.At least one container is still running or starting/restarting.
+3.Pod is in an active state
+
+3. Succeeded
+
+1.All containers in the Pod have successfully completed.
+2.Containers exited with exit code 0 (no error).
+3.Pod does not restart automatically.
+4.Usually happens in batch jobs or one-time tasks.
+
+4. Failed
+
+1.One or more containers terminated with an error.
+2.Exit code is non-zero, or Pod was killed.
+3.Pod does not restart unless policy allows it.
+4.You can check the reason using:
+   ===>> kubectl describe pod <pod-name> <<=====
+
+5. Completed
+
+1.All containers finished their work successfully.
+2.No errors occurred (exit code 0).
+3.Pod won’t restart again unless configured to do so.
+4.Common in Job or CronJob Pods (one-time tasks).
+
+6. Unknown
+
+1.The Pod status cannot be determined.
+2.Usually due to network or node communication issues.
+3.Kubernetes can’t reach the node where the Pod was running.
+4.It’s a temporary state until connectivity is restored.
+
+=======================================================================================================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

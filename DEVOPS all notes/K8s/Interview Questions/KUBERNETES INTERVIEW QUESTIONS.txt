@@ -1,0 +1,454 @@
+**KUBERNETES INTERVIEW QUESTIONS**
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**TYPES OF USERS IN CLUSTER IN K8S**
+
+Normal Users:-
+
+These are regular users who interact with the cluster to deploy and manage applications.
+Normal users typically have limited permissions and are not allowed to perform cluster-wide administrative tasks.
+
+Service Accounts:-
+
+Service accounts are used by applications running within pods to authenticate and interact with the Kubernetes API.
+They are associated with specific namespaces and provide a way for applications to access the API server securely.
+Additionally, it's essential to understand the concept of roles and role bindings in Kubernetes, which define the permissions granted to users or service accounts. Roles specify what actions are allowed within a namespace, while role bindings associate users or service accounts with those roles.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+TYPES OF SERVICES IN K8S:-
+
+1.clusterIP-------it is a static ip a command ip that provides the internal communication and its a default service in k8s
+2.NodePort--------it provides you the external connectivity
+3.LoadBalancer----it distributes traffic to the multiple pod also gives you the common endpoint 
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**what are the policies in load balancer**
+
+Round Robin:
+Requests are distributed in a circular sequence among the servers.
+
+Least Connections:
+Traffic is directed to the server with the fewest active connections.
+
+Least Response Time:
+Requests are sent to the server with the lowest response time.
+
+IP Hash:
+Uses a hash function based on the client's IP address to determine which server to send the request to.
+
+Weighted Round Robin:
+Assigns weights to servers based on their capacity, distributing traffic proportionally.
+
+Weighted Least Connections:
+Similar to weighted round robin, but considers the number of active connections on each server.
+
+Session Persistence (Sticky Sessions):
+Directs a client's requests to the same server throughout their session.
+
+Content-Based Routing:
+Routes traffic based on the type or content of the request.
+
+Geographic-Based Routing:
+Directs traffic based on the geographic location of the client.
+
+Health Checks:
+Monitors server health and directs traffic only to healthy servers.
+
+Adaptive Load Balancing:
+Adjusts traffic distribution dynamically based on the current server loads.
+
+Chained Failover:
+Routes traffic to a secondary server if the primary server is unavailable.
+
+Source IP Affinity:
+Directs requests from the same source IP address to the same server.
+
+URL Hashing:
+Uses a hash function based on the request URL to determine the server for handling the request.
+
+Dynamic Weight Adjustment:
+Adjusts server weights dynamically based on factors like server health or load
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+difference between ssl and tls
+
+History and Development:
+
+SSL: SSL was developed by Netscape in the 1990s and had several versions (SSL 1.0, SSL 2.0, SSL 3.0).
+TLS: TLS was introduced as an improvement to SSL and was designed to address the vulnerabilities and weaknesses found in SSL. TLS 1.0 was introduced as an upgrade to SSL 3.0.
+
+Versions:
+SSL: SSL had multiple versions, with SSL 3.0 being the last official version.
+TLS: TLS has had several versions, with TLS 1.0, TLS 1.1, TLS 1.2, TLS 1.3, and more recent versions.
+
+Security Improvements:
+TLS was developed to fix security vulnerabilities and weaknesses found in SSL. For example, vulnerabilities like POODLE (Padding Oracle On Downgraded Legacy 
+Encryption) affected SSL 3.0 but were addressed in TLS.
+
+Protocol Interoperability:
+TLS is designed to be backward compatible with SSL. However, due to security concerns, it is recommended to use the latest versions of TLS whenever possible.
+
+Cipher Suites:
+TLS introduces new cipher suites and removes insecure ones. It provides more options for secure cryptographic algorithms.
+
+Handshake Process:
+The TLS handshake process is similar to that of SSL, but there are improvements in the key exchange mechanisms and the authentication process.
+
+Renegotiation:
+TLS includes a more secure renegotiation process compared to SSL.
+
+Alerts:
+TLS has a different set of alert codes for communication issues or errors compared to SSL.
+
+Compatibility:
+Many modern systems and applications have moved away from SSL in favor of TLS due to its enhanced security features.
+
+Forward Secrecy:
+TLS promotes the use of forward secrecy, ensuring that even if a long-term secret key is compromised, past communications remain secure.
+In summary, TLS is an improved and more secure version of SSL. While the terms are often used interchangeably, it's important to note that using the latest version of TLS is recommended for secure communication. SSL should be avoided due to its known vulnerabilities.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+node affinity --->Node affinity is a set of rules used by the scheduler to determine where a pod can be placed. The rules are defined using custom labels on 
+                            nodes and label selectors specified in pods. Node affinity allows a pod to specify an affinity (or anti-affinity) towards a group of nodes                     
+                            it can be placed on. 
+
+affinity-------->affinity is used to create and deploy the pods besides to the another pod
+
+antiaffinity---->antiaffinity is used to create and deploy the pods that these pod should not be create besides to the another pod
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**KUBECTX**
+
+kubectx ====>connectivity/switching between two clusters
+
+1.kubectx install via github link ---->download three line command
+2.aws sts get-caller-identity
+3.aws eks update-kubeconfig --region us-east-2 --name ytnodes007 ---------#{cluster 1 name}
+4.kubectx 
+5.aws eks update-kubeconfig --region us-east-2 --name ytnodes  -----------#{cluster 2 name}
+6.kubectx
+6.kubectx {cluster-name} -------------------------------------------------#to switch between clusters
+7.kubectl get pods -o wide
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**what are events**
+     events are nothing but the history the things that we create,delete,and modify recently
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**what is kubernetes**
+
+1.kubernetes basically a free and open source system for autoscaling , deployment, scaling and management of the containerized applicatioon written in a go language also called as k8s
+2.it a tool used for managing the containers
+3.it is basically wokrs on the ssh{443} 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+To manage the containerised applications we have three tools
+
+1.kubernetes
+2.docker swarm
+3.apache marathon
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Why we used container orchestration
+
+1.configuring and sheduling of containers
+2.provisioning and deployments of containers
+3.availibity of containers
+4.scaling of containers to equally balance application workloads accross infrastructure
+5.allocation of resources between containers
+6.load balancing,traffic routing and service discovery of containers
+7.health monitoring of containers
+8.securing the interactions between containers
+9.auto-healing
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+why we managed the containerized application
+
+for
+1.deploying
+2.sheduling
+3.load balancing
+4.batch execution
+5.rollbacks
+6.monitoring
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is the difference between k8s and docker swarm
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+explaination of kubernetes architecture
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**how to use api server as a command line**
+
+ans:- with the help of kubectl command
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 
+what is difference between affinity and antiaffinity
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is the difference between kubec controller manager and the cloud controller manager
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+types of cloud-controller-manager
+
+1.node controller---for checking the cloud provider to determine if a node has been detected in the cloud after it stops responding
+
+2.route controller---responsible for setting up network routes on your cloud
+
+3.service controller---responsible for load balancer on your cloud against services of type load balancer
+
+4.volume controller----for creating,attaching and mounting volumes and interacting with the cloud provider to archestrate volume
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is stateful and stateless applications
+
+1.stateful application are those application that have their own state for storing the data like their perisistnt volume means suppose if the container should be down the data is remain in a particular state that and we can easily retrive the data that application are called as statefulset applications 
+basically that appliation have the databases to store the data
+
+ +
+2.stateless applications are those applications that neither read nor stores information about its state from one time that it is run to next.
+facebook is a stateless application.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**what are the problems that are solve by the kubernetes**
+
+1.in kuberentes we can use ingress as a load balancer to distribute the traffic to the multiple pods through the services.
+
+2.also in kuberentes the autoscaling is possible. if the traffic on the applications are high the pods are automatically scale up and scale down according to the application need.
+
+3.there is also the autoscaling feature in kubernetes which means that if the pods are down with any reason these pods should be automatically recreted because of their autohealing or replication objective on the k8s.
+
+4.also the entreprises support available in k8s like the k8s security features load balancing ,firewalls etc 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+by default kubernetes does not supports the adavanced load balancing it can only supports the basic load balancing like round robin it basically uses the ingress for load balancing in kubernetes that distributes the traffic to the pods through services and provides the common endpoint to all the services
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**ARCHITECURE OF K8S**
+
+WHAT ARE THE COMPONENT OF MASTER NODE
+
+cluster:-
+  it a collection of nodes where there is a master node and others are the worker nodes.
+
+1.api-server
+  api-server works like the mediater.it can used for communicating between the two or more services.
+
+2.kube-schedular
+  kube schedular schedule the jobs for creation of pod.it can only checks the resource where the resources are free and creats the pods on that particular node.In kube schedular there is a node affinity should be works which is type of shecular that tells the shedular to create a job on that specified node.
+   
+3.controll-manager
+   controll manager can check the desired state equals to active state means if suppose user heat the request for two pods and the only the one pod is running another pod is getting with any reason so the controll manager can get these information of desired state and active state from the etcd server and call the schedular to shedule the jobs for creation of pod beacuse the pods are not matches the desired state.
+
+4.etcd service
+   it a database that stores all the data of the cluster.it can stores the data in the form of key-value.generally kebelet stores the data in the etcd through api-server later then controller manager can access these information through api-server
+
+5.cloud-controller manager
+  
+
+WHAT ARE THE COMPONENTS OF THE WORKER NODE
+
+1.kubeproxy
+   kubeproxy basically responsible for providing the networking like assign the ip addresses to the pods
+
+2.kubelet
+   it is basically resposible for running and managing your pod it can have all the information about the nodes and in nodes it can store all the information about the pods like creation of pod deleting of pod and these information generally stores in the etcd server through the api-server
+
+3.container engine
+   container engine is responsible for providing the environment to create the container.
+
+4.pods
+  pods are the smallest unit of kubernetes. generally the pods have the multiple container but it is recommended that to create a one container on the pods because pods are basically mutually connected with each other so if one pod is down it can affects on the multiple containers also.basically its a wrapper on the container.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is the difference between pod container and deployment
+
+
+
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is the difference between deployment and replicaset
+
+REPLICASET:-
+1.replicaset basically its a upgraded version of replication controller that uses to create multiple replicas of a pod
+3.it supports both the deployment and testing
+3.as well as it supports the equality based and set-based selector.
+4.the deployment uses the replicaset to deploy the updates means to rollout the updates on the pods through the replicaset.
+
+DEPLOYMENT:-
+1.deployment is also uses for the its autohealing and rollout update features.
+2.it works on the strategies that we attach to the deployment like the rolling update strategy ,recreation stretegy, blue green deployment strategy and many more but mainly uses the rollingupdate and recrete strategy 
+3.with the help of this strategies it can roll out the updates on the pods throgh the replicaset
+4.it also supports the equality based and set-based selector and supports the development as well as testing 
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+SERVICE IN THE K8S
+
+1.CLUSTER-IP
+   cluster-ip service is a static service where we can asssoicated our pod to these service so whenever i create the multiple pods with the same name we can directly access these pods throgh the cluster-ip service.these service use when if you want only people or the devops engineer can access the kubernetes cluster network then we create cluster-ip service
+
+2.NODEPORT-SERVICE
+    nodeport service basically use when the people inside your orgnization or the people have to access the vpc your nodes then we create the service called as nodeport.with the help of these service we can easily access the pods throgh the nodes.
+
+3.LOAD-BALANCER
+    load balancer basically use for providing the external connectivity it can distributes the traffic to the pods throgh the services.it provides the common endpoint. we can say provides the external ip addresse to access the service from the internet.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is the difference between the docker and kubernetes
+
+1.docker is a platform as a service that uses the os-level virtulization to create deploy and run the application on the container
+2.it basically uses the docker engine to create the containerization environemnt to create the multiple containers on the single host 
+4.container are ephemeral in nature means that have the short life,die and revive anytime.
+3.but in docker we cant scale up the container if the traffic on the application is high 
+4.as well as it does not provide the auto healing feature where the container is automatically create after it has been down if any reason
+5.also we cant distribute the traffic to the multiple containers as it doesnt provides the entrerprises support where we can balance the load as well as adding the firewalls and add more security
+
+while 
+
+1.kubernetes is a free and open source orchestration platfom for autoscaling, load balancing,deployment,scaling and managing the containerised applications 
+2.k8s offers you the autohealing,autoscaling,clustering and enterprise level support like load balancing , firewalls and security.
+
+
+IN SHORT:-
+docker is a container platform  where as kuberntes is a container orchestration environment that offers capabilities like auto healing,auto scaling,clustering and enterprise level support like load balancing.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what are the main differences between the docker swarm and kubernetes
+
+===>
+1.docker swarm is a docker based solution and it is easy to install as well as easy to use and supports in the samall organizatons
+
+2.kuberenets is better suited for large organizations as it offers more scalability,networking capabilities like policies and huge third party ecosystem support.
+
+
+docker swarm is a docker based tool that generally used for creating the multiple containers as well as it supports the load balancing like ingress that distributes the load to the multiple containers basically it uses in the small organizations
+
+while
+
+kubernetes is a free and open source tool that supports multiple tools like the podman,rocket,docker and have the more resources that basically saves our cost also provides the high level obejcts like the deployment replicaset statefulset and it basically uses in the large orgaizations.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is the difference between docker container and a kubenetes pod
+
+===>
+
+docker container basically a instance that holds the entire package to run the application whereas the pod basically a kubernetes runtime specification of a container in docker. a pod provides more declarative way of defining using yaml and you can run more than one container in a pod also say its a wrapper on the container.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is a namespace in kuberenetes
+
+===>
+in kubernetes namespace is a logical isolation of resorces,network policies,rbac and everything.
+for example:- there are two projects using same k8s cluster.one project can use ns1 and other project can use ns2 without any overlap and authentication problems.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is the role of kubeproxy
+
+===>
+kubeproxy basically provides the networking for the pods like say it can assigns the ip addresses to the pods.it is a essential component of a kubernetes cluster,as it ensures that services can communicate with each other.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is the role of kubelet
+
+====>
+1.kubelet is a component of worker node that manages the containers that are scheduled to run on that node.it ensures that the containers are running and healthy,and that the resources they need are available.
+2.it basically store all the information related to pods like deploying,creating,deleting these things kubelet can update on the etcd server through api server later that controller manager should works on that.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+day to day activities on kubernetes
+
+===>
+as part of the devops engineer role we managed the kubernetes cluster for our organization and we also ensures that the are application deploy on the kubenetes cluster and there are no issues with the applications so we have setup monitoring on the kubernetes cluster we ensure that whenever there are bugs on the kubernetes cluster for example the developer are not able to troubleshoot some issue with respect to the pods developers are not able to troubleshoot issue wiht respect to the services as well as they are not able to route the trafic inside the k8s cluster so in such cases as subject matter expertise on the k8s cluster we come in to picture and solve the problems but apart from that we also do some maintaince activities in the k8s.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+IF I USE THE LOAD BALANCER SERVICE THEN WHY I AM USING THE INGRESS SERVICE
+
+====>
+
+1.ingress comes with the more customisable options than the normal classic load balancer.
+2.basically ingress can exposes http and https routes from outside the cluster to the service within the cluster.
+3.it also defines the routing for your specific services like your path based routing , name based routing , cookies , session based.
+
+architecture:-
+
+         ingress managed
+client---------------------> ingress---->routing rule------->services--------->pods
+         load balancer
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+what is hashicorp volt in k8s
+
+===>
+HashiCorp Vault is a popular tool for secret management, and it can be seamlessly integrated with Kubernetes to enhance security in containerized environments.
+
+Secret Management in Kubernetes:
+Vault can be used to manage sensitive data such as API keys, passwords, and certificates in Kubernetes.
+
+Kubernetes Secrets Engine:
+HashiCorp Vault provides a Kubernetes Secrets Engine that allows dynamic creation of Kubernetes secrets.
+
+Authentication and Authorization:
+Vault supports various authentication methods, such as Kubernetes Service Account, which allows Kubernetes entities to authenticate with Vault.
+
+Path-based Secret Management:
+Vault organizes secrets using paths, making it easy to manage and organize different types of secrets.
+
+TLS Certificate Management:
+Vault can manage TLS certificates, ensuring secure communication within the Kubernetes cluster.
+
+High Availability and Disaster Recovery:
+Vault can be configured for high availability and disaster recovery to ensure the availability of secrets even in case of failures.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+

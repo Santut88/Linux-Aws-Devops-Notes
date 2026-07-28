@@ -1,0 +1,1222 @@
+                                                                               **DOCKER** (28.5.0)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**VIRTUALIZATION:-
+
+   it is a technique of splitting physical resource into as many as logical resource as we want.
+                               or
+   or its a technique that transform hardware into software.
+
+
+**physical machine setup:-
+   
+     Hardware------->> operating system-------->> middleware-------->> applications
+
+**when we create virtual environment:-
+     
+     Hardware---->> host os---->> hypervisor---->> guest os1------->>bin/lab---->>application
+                                                   guest os2------->>bin/lab---->>application
+                                                   guest os3------->>bin/lab---->>application
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**CONTAINARIZATION:-
+
+1.Containerization is a technology that packages an application and all its dependencies into a single lightweight unit called a container.
+2.containarization is a method of creating the containerization environment where we deploy the multiple containers on the same host os without creating the multiple   
+  virtual machine.
+3.Each container shares the same OS kernel, which makes containers faster, lightweight, and portable.
+
+    hardware----->> operating system----->> docker engine------>> bin/lab------>> application
+                                                                  
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+   **docker container                                     **virtual machine
+
+1.it is a os based virtualizaton                        1.it is a hardware base virtualization
+2.it is a lightwight                                    2.it is a heavyweight
+3.native performance                                    3.it has limited performance
+4.all container share the same host o.s                 4.each vm runs in its own o.s
+5.o.s based virtualization                              5.hardware based virtualization
+6.process-level isolation possibly less secure          6.fully isolated and hence more secure
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**MONOLITHIC SERVICES:-
+   In the monolithic application all the functionalitis of a project should exist in single codebase (means in a single file) then that application is known as 
+   monolithic application.
+  
+ ex.flipkart application
+    all the files in a application like the pages i.e home page,mobile page,laptop page or other pages all the pages code should be build in a single file and its 
+    database also.so the problem is that when we modify the mobile page code all the file should be modified because of these the server should temporarily down and
+    site is in maintainance. also one problem is that the code can affect in the another pages because of these the microservice should be used.
+
+**points:-
+ 1.monolithic architecture is build as one large system and is usually one code-base
+ 2.it is not easy to scale based on demand
+ 3.it has shared database
+ 4.large code base makes IDE slow and build time gets increase.
+ 5.it extemely difficult to change technology or language or framework because everything is tighly coupled and depend on each other.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**MICROSERVICES:-
+    it is a software architecture pattern where an application is built as a collection of small, independant services.
+
+ ex.flipkart application:-
+    In the flipkart application all the code like home page code,mobile page code,laptop page code should be build in smaller containers and it is build independant
+    from each other.so when we modify the home page we can not modify/update the whole file it only update the home page and the page should be in under the maintaince
+    for several hours so that the site server should not be down.
+
+**points:-
+ 1.microservices architecture is build as small independant module based on business functionality
+ 2.it is easy to scale based on demand
+ 3.each project and module has their own database.
+ 4.each project is independant and small in size.so overall build and development time gets decrease.
+ 5.easy to change technology or framework because every module and project is independant.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    
+ **DOCKER**
+
+     docker is a platform as a service that uses the os-level virtualization to deliver the software packages called container.
+                                                           OR
+     docker is a free and open source platform as a service model that uses the os-level virtualization to create, deploy and run the application in a single host os
+     without creating the fully virtual machine.
+
+   
+**History:-
+    1.it was first release in march 2013 and it is developed by solomon hykes and sebastian pahl.
+    2.it is a platform as a service model that uses os-level virtualization.
+    3.whereas vm uses hardware level virtulization.
+
+**what is docker architecture and container:-
+    1.it is a open-source centralised platform designed to create, deploy and run application.
+    2.docker uses container on host o.s to run applications.it allows applicatios to use the same linux kernal as a system on the host computer rather than creating a 
+      whole virtual o.s
+    3.we can install docker on any o.s but docker engine runs natively on linux distribution.
+    4.docker written in 'go' language.
+    5.docker is a tool that performs o.s level virtualization also known as containarization. 
+    6.before docker, many users faces the problem that a particular code is running in developer system but not in users system.
+
+**advantages of docker:-
+   1.no allocation of ram
+   2.CI efficiency---docker enables you to build a container image and use that same image accross every step of the deployement process.
+   3.less cost
+   4.its a light weight
+   5.it can run on physical hardware/virtual hardware or on cloud.
+   6.you can re-use the image 
+   7.it took very less time to create a container.
+
+**Disadvantages of docker:-
+   1.docker is not a good solution for application that requires rich GUI.
+   2.difficult to manage large amount of container
+   3.docker does not provide cross platform compatibility means if an application is designed to run in a docker container on windows that it cant run on linux or 
+     vice-versa.
+   4.docker is suitable when the development o.s and testing o.s same.if the o.s is different,we should use VM.
+   5.no solution for data recovery and backup.
+
+********************************************************************************************************************
+
+🐳 DOCKER ARCHITECTURE
+
+    Docker Client → Docker Daemon (Engine) → Docker Registry
+                             ↓
+                      Images ↔ Containers
+
+
+“Docker architecture is a client–server model where the Docker Client sends commands to the Docker Daemon, which manages containers and images, and interacts with a Docker Registry to pull or push images.”
+
+
+what's the difference between the docker daemon / docker cli / docker engine / docker client
+
+docker engine ---> docker engine which is responsible for running the containers creating the containers and build the containers  while 
+
+docker daemon ---> A background service that helps us to manage the containers, images, volumes, networks.
+
+docker cli ------> that runs the commands of docker like docker ps docker images docker stop
+
+docker client ---> docker client connects with api (application programmable interface) that helps us to communicate with the docker engine 
+
+
+***********************************************************************************************************************************************************************
+
+DOCKER IMAGE LIFECYCLE:-
+                                        
+   developer -------->> Docker file ---------->> Image -------->> container ------>> (commit to image) ------->> dockerhub
+                                           
+
+1️⃣ Developer Creates a Dockerfile
+2️⃣ Build Image from Dockerfile
+3️⃣ Run Container from Image
+4️⃣ Commit Container to Create a New Image
+5️⃣ Push Image to DockerHub
+
+    “Docker image lifecycle starts from a Dockerfile, builds an image, runs a container, optionally commits the container to create a new image, and finally pushes the image to DockerHub.”
+
+********************************************************************************************************************
+
+DOCEKR CONTAINER LIFECYCLE:-
+
+   "A Docker container moves from Created → Running → Paused/Restarting → Exited → Removed. Rarely it may enter a Dead state if Docker fails to clean up."
+
+< Image → Created → Running → (Paused) → Stopped → Removed → Dead (rare) >
+
+1.created 
+   container is created from an image using docker create or internally docker run
+   example:- docker create nginx
+
+2.running
+   containers is actively executing its main process
+   example:- docker run -d nginx
+
+3.paused
+   all container processes are frozen using cgroups.
+   useful during updated and debugging
+   example:- docker pause <container>
+
+4.stopped/exited
+   the main process inside the container has stopped
+   container exists on disk but isn't running.
+   example:- docker stop <container>
+
+5.restarting
+   container is restarting due to --restart policy or manul restart
+   example:- docker restart <container>
+
+6.removing
+   container is deleted from the system.
+   example:- docker rm <container>
+
+7.dead
+   docker daemon could not properly remove the container
+   usually happens when the daemon crashesh
+   example:- docker inspect <container>
+
+********************************************************************************************************************
+
+**COMPONENTS OF DOCKER:-
+
+1.docker daemon:-
+     1.it runs on host o.s
+     2.it is responsible for running container to manages docker services.
+     3.it can communicate with other daemons.
+
+2.docker client:-
+     1.docker user can interact with dockers through client
+     2.docker client uses commands and rest API to communicate with docker daemon.
+     3.when a client runs any server command on the docker client terminal,the client terminal sends these docker command to docker daemons.
+     4.it is possible for docker client to communicate with more than one daemon.
+
+3.docker host:-
+     1.it is used to provide an environment to execute and run applicaton it contains the docker daemons, images, containers, network and storage.
+
+4.docker hub/registry:-
+    it can manages and stores docker images.
+   
+   a)public registry:-
+       it is open to all means anyone can pull images from these registry also known as docker hub.
+   
+   b)private registry:-
+       it is used to share images within the enterprise.
+
+**Docker images:-
+     1.docker images are the read only binary template used to create docker container.
+                                  or
+     2.docker image is a template that have the dependencies and the configuration required to run the container.
+
+**ways to create an image:-
+     1.take image from docker hub
+     2.create image from docker file
+     3.create image from existing docker container.
+
+**Docker container:-
+    1.container hold the entire package that is needed to run the application
+                            or 
+    2.In other words,we can say that the image is a template and the container is a copy of that template.
+    3.Its like a virtual machine
+    4.images become container when they run on docker engine.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**DOCKER COMMANDS:-
+ 
+ 1.docker ps -------------------------------to check the running containers
+ 2.docker ps -a  ---------------------------to check the running as we as existed containers
+ 3.docker images ---------------------------to check the created images
+ 4.docker image ls -------------------------to check the images
+ 5.docker search httpd ---------------------to search the image in dockerhub
+ 6.docker pull (httpd) ---------------------to pull the image from dockerhub
+ 7.docker run (httpd) ----------------------the container run in foreground
+ 8.docker run -d (httpd) -------------------the container run in background
+ 9.docker attach (container name) ----------to check the real time logs in foreground
+10.docker exec -it (cont.ID) bash ----------to enter into container
+11.docker run -it (httpd) /bin/bash --------pull the image, create a container and enter into the container
+12.docker kill (container ID) --------------to kill the container
+13.docker image rm (httpd) -----------------to delete image
+14.docker inspect (container ID) -----------to give the full info about container (default ip range==>> 172.17.0.2)
+15.curl (IP of container) ------------------to check wheather container running or not
+16.docker run -d -p (httpd) ----------------to run the container and give the manual port to container
+17.docker run -d -P (httpd) ----------------to run the container and give the random port to container
+18.docker container prune ------------------to remove all the containers existed
+19.docker container prune -f ---------------to forcefully remove all the containers existed
+20.docker stop (container ID) --------------to stop the container
+21.docker start (container ID) -------------to start the container
+22.systemctl start docker ------------------to start the docker
+23.systemctl enable docker -----------------to enable the docker
+24.cat /etc/os-release ---------------------to check the o.s
+25.docker commit (container ID) (tagname) --to create a image of the running container 
+26.docker rename (1st name) (2nd name)------to rename a container
+27.docker tag (privious image name) (new name):v1 ----------to give tag to a image
+28.docker stats -----------------------------to check the cpu utilization of every container
+29.docker save (image name) > (name.tar) ---to save the image in archive form so that we can easily share these image
+30.docker top (container ID)----------------to give container related process related information
+31.docker port (container ID) --------------to check the port of container
+32.docker logs (container ID) --------------to check the logs of a container
+33.docker exec -it (conta.ID) env ----------to check the env of a container
+34.docker stop $(docker ps -q) -------------to stop all the running containers
+35.docker rm $(docker ps -aq) --------------to remove all the existed container
+36.docker rmi $(docker images -q) ----------to remove all the images
+38.docker rmi -f $(docker images -q) -------to remove images forcefully
+
+-------------------------------------------------------------------------------------------------------------------------
+
+1.To save the docker image in archive form (.tar) for backup
+  
+Format:- docker save -o (.tar) (image_name)
+
+example:-
+
+TO SAVE THE IMAGE:-
+ docker save -o backup.tar multistage:v1
+
+TO EXTRACT THE IMAGE:-
+ docker load -i backup.tar
+
+-------------------------------------------------------------------------------------------------------------
+
+2.To check the CPU utilization of every container
+
+-----> docker stats
+
+-------------------------------------------------------------------------------------------------------------
+
+3.To give container related process information
+    
+-----> docker top (container ID)
+
+-------------------------------------------------------------------------------------------------------------
+
+4.To check the port of container
+
+-----> docker port (container ID)
+
+------------------------------------------------------------------------------------------------------------
+
+5.when we run the docker run -P command what port we get and whats the range
+
+----> docker run -d -P httpd
+
+    port_no:- 32768
+    range:- 32768 - 65535
+
+------------------------------------------------------------------------------------------------------------
+
+6.HOW TO REDIRECT LIVE LOGS INTO THE FILE
+
+----> 
+
+1.docker run -d -p 8081:80 --name nginx nginx
+
+2.docker logs -f nginx > app.log 2>&1 &
+
+3.cat app.log
+
+------------------------------------------------------------------------------------------------------------
+
+7.CONTENTS ON DOCKER INSPECT:-
+
+1.id
+2.created
+3.state
+4.image
+5.networks
+6.name
+7.mounts
+8.ips
+
+------------------------------------------------------------------------------------------------------------
+
+CONTAINER IP:-
+
+DEFAULT Ip of CONTAINER:- 172.17.0.2
+
+when created in bridge network:- 172.18.0.2
+
+------------------------------------------------------------------------------------------------------------
+
+***EXTRA COMMANDS***
+
+1.To stop all the running container:-
+   docker stop $(docker ps -aq)
+
+2.to kill all the stop containers:-
+   docker rm $(docker ps -aq)
+   docker container prune -f
+
+3.To remove all the docker images:- 
+   docker rmi $(docker images -aq)
+
+4.To remove all the docker networks:-
+   docker network prune -f
+
+5.To remove all docker volumes:-
+   docker volume prune
+
+6.To create a image of that container
+   docker commit (container ID) (Tag)
+
+
+ where, it---------insert and terminal
+        rm---------remove
+        P----------to give random port to container
+        p----------to give manual port to container
+        d----------detach
+        
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+ **Create a httpd container:-
+      1.docker pull (httpd)
+      2.docker run -d -P (httpd)
+      3.docker ps 
+      4.docker inspect (container ID)
+      5.curl (IP of container)
+      6.then copy the public IP of ec2 and check the container 
+          (public IP):(random port) -----------not found
+      7.then add the random IP in the security group 
+      8.then again check 
+          (public IP):(random port)
+
+**To create a image of that container
+     1.docker commit (container ID) (TAG)
+
+------------------------------------------------------------------------
+
+**create a nginx container:-
+     1.docker pull nginx
+     2.docker run -d -p 8081:80 --name nginxserver nginx
+     3.docker ps
+     4.docker inspect (contianer ID)
+     5.(public ip):8081
+
+  *if suppose if you have to add index.html page
+     1.create a index.html page
+     2.docker cp ./index.html (container ID):/usr/share/nginx/html
+     3.(public IP):(port no)
+
+
+------------------------------------------------------------------------
+
+ **create a container and give them a manual port:-(TOMCAT)
+     1.docker pull tomcat
+     2.docker run -d -p 8080:8080 tomcat
+     3.docker ps
+     4.docker inspect (container ID)
+     5.curl (IP of container)
+     6.then check on browser
+        (public IP):(8080)
+     7.then add these port into security group --(8080)
+     8.then it works
+     9.to resolve these issue of not found 
+    10.go to the container
+        (docker exec -it (container ID) bash)
+    11.ls webapps.dist/
+    12.then move all the file of webapps.dist in webapps
+        (mv ./host-manager/  examples/  docs/  manager/  ROOT/  ./webapps) or (mv ./webapps.dist/* ./webapps)
+    13.then chech on browser 
+        (Public IP):(8080)
+
+------------------------------------------------------------------------------------
+
+**create a container and create a customized index.html page:-
+    1.docker pull httpd
+    2.docker run -d -p 8081:80 --name httpd1 httpd
+    3.docker ps
+    4.docker inspect httpd1
+    5.curl (container IP)
+        (it works)
+   
+    7.yum install vim -y
+    8.vim index.html
+        [<h1> welcome to cloudblitz </h1>]
+        [<h2> Hello world </h2>]
+    9.docker ps
+   10.docker cp index.html httpd1:/usr/local/apache2/htdocs/index.html
+   11.docker inspect httpd1
+   12.curl (container IP):8081
+        welcome to cloudblitz
+        Hello world
+   13.(public IP):8081
+
+              OR
+
+    1.docker exec -it (container ID) bash
+    2.echo "<h1> this is mayur </h1>" > /usr/local/apache2/htdocs/index.html
+  
+
+=======================================================================================================================================================================
+
+**PERSISTANT VOLUME ====>>>
+
+👉 Docker Volume = Storage that doesn’t get deleted when the container is deleted.
+
+1.A Docker volume is used to store data permanently outside the container’s writable layer.
+2.This means that even if the container stops, is removed, or recreated, the data stored in the volume remains safe.
+3.we can allocate a single volume to multiple containers to share the data
+4.we can not allocate or create a volume from the existing container only we can allocate while creating.
+5.volume will not be included when you update an image.
+6.we can mapped volume in two ways
+      1.container <-------> container
+      2.host <------------> container
+
+Benefits of volume:-
+1.volume not delete even if the container is deleted
+2.share volume to multiple containers
+3.attach volume to containers
+
+example:-
+ { docker run -v mydata:/app/data nginx }
+
+**How to create a persistant volume ====>>>
+   1.docker volume create hostname
+   2.docker volume ls
+         or
+   3.ls /var/lib/docker/ -------------------------to see about docker isnfo/files
+   4.ls /var/lib/docker/volumes/  ----------------to see all the volumes 
+
+
+**How to create manual directory and assign it as volume ====>>>
+   1.mkdir volume
+   2.docker run -d -v volume:/var/lib/httpd --name httpdvolume httpd
+                      source--destination
+   3.ls /var/lib/docker/volume/
+   4.docker inspect (container ID) 
+   5.check the volume that you assign
+
+**create a manual volume and assign to a mysql container
+   1.docker run -d -e MYSQL_ROOT_PASSWORD=admin123 -v mydata:/var/lib/mysql --name mysql2 mysql
+   2.docker ps 
+   3.ls /var/lib/docker/volume/
+   4.docker exec -it (container ID) bash
+   5.mysql -u root -padmin123
+   6.show databases;
+   7.create database student_data;
+   8.use student_data;
+   9.create table student_info (name varchar(10),roll_no int,status varchar(10));
+  10.describe student_info;
+  11.insert into student_info values ('user1',100,'fail');
+  12.insert into student_info values ('user2',101,'pass');
+  13.insert into student_info values ('user3',102,'fail');
+  14.select * from student_info;
+  15.select * from student_info where status='fail';
+  15.control+D
+  16.then you can check in ls /var/lib/docker/volumes/
+
+--------------------------------------------------------------------------------------
+
+1st method =====>>> Creating volume from Dockerfile
+
+1.vim Dockerfile
+  FROM ubuntu
+  VOLUME ["/myvolume"]
+
+2.docker build -t ubuntu .
+
+3.docker run -it --name container1 -P ubuntu /bin/bash
+  / cd myvolume
+  / touch file{1..10}
+  / ls
+
+--------------------------------------------------------------------------------------
+
+2nd method ====>>> single volumes to multiple containers
+
+1.docker run -it --name container1 -P -v /volume ubuntu /bin/bash
+  cd volume/
+  touch file{1..10}
+  exit
+
+2.docker run -it --name container2 --privileged=true --volumes-from container1 ubuntu /bin/bash
+  cd volume/
+  ls
+  file1 file2 file3 file4 file5 file6 file 7 file8 file9 file10
+
+--------------------------------------------------------------------------------------
+
+Bind Mount Volume:-
+
+3rd method =====>>> Host to container
+
+1.docker run -it --name hostcontainer -v /root:/mayurvolume --privileged=true ubuntu /bin/bash
+  ls
+  cd mayurvolume/
+
+=======================================================================================================================================================================
+
+**DOCKER FILE:-
+     it is a test document that contains all the commands a user could call on command line to assembles an image.
+                                     OR
+     it is a text document that contains the set of instructions to create a image.
+
+
+**Dockerfile-1:-(HTTPD)
+
+1.create a server
+2.install docker (yum install docker -y)
+3.then install git (yum install git -y)
+4.then go to the vscode and create a dockerfile
+5.run these script to create a httpd image
+   
+   FROM httpd:2.4
+   COPY index.html /usr/local/apache2/htdocs/
+
+6.get a new terminal on vscode
+7.git add .
+8.git commit -m "httpd"
+9.git push origin master
+
+10.go to server
+11.yum install git -y
+12.git init .
+13.git clone (copy code of repo)
+14.ls
+15.cd (directory)
+15.create index.html file (vim index.html) and add data---- <h1> hey cloudblitz </h1>
+16.cat Dockerfile
+17.docker build -t httpd .
+18.docker images
+19.docker run -d -p 8080:80 --name httpd1 (image ID)
+20.docker ps
+
+21.then push image on dockerhub
+22.docker login on server
+23.docker tag (httpd) (mayurpandit25/student):latest
+24.docker push mayurpandit25/student:latest
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Difference between ADD and COPY
+
+ADD:--if you want to download some objects from the internet
+COPY:-if you have to send some data from host machine in container then you can use COPY instructions
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Difference between CMD and ENTRYPOINT
+
+CMD:-
+   cmd basically used for starting the process but if we add the commands on the docker cli then docker cli can overwrites the cmd arguments while
+
+ENTRYPOINT:-
+   so in entrypoint if pass any argument in the entryoint and add also the commands in the docker cli then that time entrypoint can overwrites the docker cli 
+   commands as well as docker cmd command.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Dockerfile-2:-(TOMCAT)
+
+1.create a server
+2.then go to visual code (VS) and create a file (Dockerfile)
+3.run these script
+   
+   FROM centos:7
+   RUN  yum install java-openjdk -y
+   ADD  https://dlcdn.apache.org/tomcat/tomcat-8/v8.5.88/bin/apache-tomcat-8.5.88.tar.gz ./
+   RUN tar -xzf /apache-tomcat-8.5.88.tar.gz -C /opt
+   WORKDIR /opt/apache-tomcat-8.5.88
+   RUN ls /opt/apache-tomcat-8.5.88/
+   EXPOSE 8080
+   CMD ["/opt/apache-tomcat-8.5.88/bin/catalina.sh", "run"]
+
+4.git add .
+5.git commit -m "dockerfile"
+6.git log --oneline
+7.git push origin master
+
+8.go to server
+9.yum install git -y
+10.git init
+11.git clone (copy code of repo)
+12.ls
+13.cd (directory)
+14.cat dockerfile
+15.docker build -t tomcat .
+16.docker images
+17.docker run -d -p 8080:8080 --name web1 (image_ID)
+18.docker ps
+
+19.go to dockerhub
+20.create a account
+
+21.go to server
+22.change the tags
+   docker tag tomcat (mayurpandit25/devops-b5):latest
+23.docker images
+24.docker login -u mayurpandit25
+25.docker push mayurpandit25/devops-b5:latest
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Dockerfile-3:-hosting student.war application
+
+1.create a server
+2.then go to visual code (VS) and create a file (Dockerfile)
+3.run these script
+
+   FROM centos:7
+   RUN yum install java-openjdk -y
+   ADD https://dlcdn.apache.org/tomcat/tomcat-8/v8.5.93/bin/apache-tomcat-8.5.93.tar.gz .
+   RUN tar -xvf apache-tomcat-8.5.93.tar.gz -C /opt
+   COPY student.war /opt/apache-tomcat-8.5.93/webapps/
+   WORKDIR /opt/apache-tomcat-8.5.93/bin
+   EXPOSE 8080
+   CMD ["./catalina.sh","run"]
+
+4.git add .
+5.git commit -m "dockerfile"
+6.git log --oneline
+7.git push origin master
+
+8.go to serverr
+9.yum install git -y
+10.git init
+11.git clone (copy code of repo)
+12.ls
+13.cd devops
+14.cat dockerfile
+15.curl -O https://s3-us-west-2.amazonaws.com/studentapi-cit/student.war ----------#installing student.war
+16.docker build -t web1:v2 .
+17.docker images
+18.docker run -d -p 8080:8080 --name mayur web1:v2
+19.docker ps
+20.{public_ip:8080/student/}
+
+20.go to server
+21.docker tag web1:v2 mayurpandit25/devops-b5:newest -------------------------------#changing the tags
+22.docker login
+23.docker push  mayurpandit25/devops-b5:newest -------------------------------------#push the image in container
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+**2nd way to create a dockerfile of tomcat**
+
+**IN server**
+  1.wget {link of tomcat}
+  2.unzip {tomcat}
+  3.yum update && yum install -y java-1.8.0-amazon-corretto && yum install -y maven-----download these in server 1st
+  4.git clone {paste repo pritamkhairagde/student.ui}
+  5.cd student-ui
+  6.mvn clean package
+  7.ls
+    target
+  8.cd target
+  9.ls
+ 10.cd
+
+
+FROM amazonlinux
+RUN yum update && yum install -y java-1.8.0-amazon-corretto && yum install -y maven
+COPY tomcat /opt/tomcat/ 
+COPY student-ui /mnt/
+WORKDIR /mnt/
+RUN mvn clean package
+RUN mv target/*.war /opt/tomcat/webapps/student.war
+WORKDIR /opt/tomcat/
+RUN chmod 777 /opt/tomcat/bin/catalina.sh
+CMD ["./bin/catalina.sh","run"]
+
+
+  1.docker build -t student .
+  2.docker images
+  3.docker run -d -P student
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**Dockerfile:-4-(NGINX)
+
+1.create a folder in DESKTOP (nginx)
+2.then go to vscode
+3.and open nginx folder in vscode
+4.create a (Dockerfile)
+   
+   FROM nginx:latest
+   COPY . /usr/share/nginx/html 
+
+4.git init .
+5.git add .
+6.git commit -m "dockerfile"
+7.git push origin master
+8.git pull origin master
+
+9.then go to web and search free html template
+10.download one template and extract all files in nginx folder
+               or
+11.you can also create index.html folder in nginx folder  so that you can easily redirect these path
+
+11.docker ps
+12.docker images
+13.docker build -t nginx . --------------------------------------for building image
+14.docker images
+15.docker run -d -p 8081:80 --name nginx1 nginx -----------------for running the container
+
+16.localhost:8081-----------------------------------------------hit these to check nginx working or not
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+## Image of tomcat on centos7 / ubuntu / amazon-linux ##
+
+# FROM quay.io/centos/centos:stream9
+# RUN yum install java-openjdk -y 
+# ADD https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.85/bin/apache-tomcat-9.0.85.tar.gz . 
+# RUN tar -xzf /apache-tomcat-9.0.85.tar.gz -C /opt 
+# COPY student.war /opt/apache-tomcat-9.0.85/webapps/
+# WORKDIR /opt/apache-tomcat-9.0.85/
+# CMD ["/opt/apache-tomcat-9.0.85/bin/catalina.sh","run"]
+
+# FROM amazonlinux 
+# RUN yum update -y && yum install java-11-openjdk -y
+# ADD https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.85/bin/apache-tomcat-9.0.85.tar.gz . 
+# RUN tar -xzf /apache-tomcat-9.0.85.tar.gz -C /opt 
+# COPY student.war /opt/apache-tomcat-9.0.85/webapps/
+# WORKDIR /opt/apache-tomcat-9.0.85/
+# CMD ["/opt/apache-tomcat-9.0.85/bin/catalina.sh","run"]
+
+# FROM ubuntu:latest
+# RUN apt update -y && apt install default-jdk tar -y
+# ADD https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.85/bin/apache-tomcat-9.0.85.tar.gz . 
+# RUN tar -xzf apache-tomcat-9.0.85.tar.gz -C /opt 
+# COPY student.war /opt/apache-tomcat-9.0.85/webapps/
+# WORKDIR /opt/apache-tomcat-9.0.85/
+# CMD ["/opt/apache-tomcat-9.0.85/bin/catalina.sh","run"]
+
+
+## Image of httpd on centos9 / ubuntu / amazon-linux ##
+
+# FROM quay.io/centos/centos:stream9
+# RUN dnf update -y && dnf install httpd -y && dnf clean all
+# COPY index.html /var/www/html/index.html
+# EXPOSE 80
+# CMD ["/usr/sbin/httpd", "-D", "FOREGROUND"]
+
+# FROM amazonlinux:latest
+# RUN yum update -y
+# RUN yum install httpd -y
+# RUN echo "hello" > /var/www/html/index.html
+# EXPOSE 80
+# CMD ["/usr/sbin/httpd","-D","FOREGROUND"]
+
+# FROM ubuntu:latest
+# RUN apt-get update -y 
+# RUN apt-get install apache2 -y
+# EXPOSE 80
+# CMD ["apache2ctl", "-D", "FOREGROUND"]
+
+
+## Image of nginx from base image centos ubuntu and amazon-linux ##
+
+# FROM quay.io/centos/centos:stream9
+# RUN  yum update -y
+# RUN  yum install epel-release -y
+# RUN  yum install nginx -y
+# RUN  yum clean all
+# COPY nginx.conf /etc/nginx/nginx.conf
+# EXPOSE 80
+# CMD ["nginx", "-g", "daemon off;"]
+
+# FROM amazonlinux
+# RUN yum update -y 
+# RUN yum install nginx -y 
+# EXPOSE 80 
+# CMD ["nginx", "-g", "daemon off;"]
+
+# FROM ubuntu:latest
+# RUN apt update -y
+# RUN apt install nginx -y 
+# EXPOSE 80 
+# CMD ["nginx", "-g", "daemon off;"]
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+MULTI-STAGE DOCKERFILE:-
+   
+   multi stage dockefile basically used for creating the light weight image as much as possible. we create the dockerfile into the multiple stages.
+
+1.git clone git@github.com:mayurpandit25/student-ui.git
+2.yum install java-openjdk -y / {apt install default-jdk -y}
+3.yum install maven -y / {apt install maven -y}
+
+# STAGE 1: Build WAR using Maven
+FROM maven:latest AS bobthebuilder
+COPY student-ui /student-ui
+WORKDIR /student-ui
+RUN mvn clean package
+
+
+# STAGE 2: Deploy WAR on Tomcat
+FROM tomcat:jre25-temurin-noble
+COPY --from=bobthebuilder /student-ui/target/*.war /usr/local/tomcat/webapps/student.war
+EXPOSE 8080
+CMD ["catalina.sh", "run"]
+
+  1.docker build -t student .
+  2.docker images
+  3.docker run -d -p 8080:8080 --name tomcat1 student
+  4.{public_ip:8080/student/
+
+##docker stop $(docker ps -q) && docker rm $(docker ps -aq) -------------------------to remove all the containers including running containers
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**DOCKER-COMPOSE.YAML:-
+
+    Docker Compose is a tool that was developed to help define and share multi-container applications. With Compose, we can create a YAML file to define the services
+    and with a single command, can spin everything up or tear it all down.
+                                           or
+    it is a service that launch multiple containers at the same time
+
+
+**what is difference between docker and docker compose:-
+   1.The key difference between docker run versus docker-compose is that docker run is entirely command line based, 
+     while docker-compose reads configuration data from a YAML file. 
+   2.The second major difference is that docker run can only start one container at a time, while docker-compose will
+     configure and run multiple
+
+**What are the benefits of Docker compose?
+   1.Single host deployment - This means you can run everything on a single piece of hardware.
+   2.Quick and easy configuration - Due to YAML scripts.
+   3.High productivity - Docker Compose reduces the time it takes to perform tasks
+
+**What is the drawback of Docker compose?
+   1.Unfortunately, docker run and docker-compose won't re-create containers that failed a built-in health check.
+     You can't replace a container without downtime.
+   2.No rolling updates are available. Docker Compose fails to prove itself on reboots
+
+**Is Kubernetes better than Docker Compose?
+   1.Kubernetes excels in managing large-scale deployments and provides advanced features for scalability, high availability, 
+     and production-grade deployments.
+   2.Docker Compose, on the other hand, simplifies local development and testing and is suitable for smaller deployments on a
+     single host.
+ 
+**What are the 3 types of Docker volumes?
+  1.host, anonymous, and, named
+
+**What is an image in docker?
+  1.A Docker image is a file used to execute code in a Docker container. 
+  2.Docker images act as a set of instructions to build a Docker container, like a template. 
+  3.Docker images also act as the starting point when using Docker.
+  4.An image is comparable to a snapshot in virtual machine (VM)
+
+**What is a network in Docker?
+  1.Docker Networking is way in which Docker containers connect to other containers on the same host or on different hosts and 
+    also to the outside world, i.e., the internet. 
+  2.Docker's networking subsystem is pluggable using drivers. Several drivers exist by default and provide core networking 
+    functionality
+
+**Why Kubernetes is used over Docker?
+  1.Kubernetes is open-source orchestration software that provides an API to control how and where those containers will run.
+  2.It allows you to run your Docker containers and workloads and helps you to tackle some of the operating complexities when 
+    moving to scale multiple containers, deployed across multiple servers.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**docker-compose.yaml file:-1
+
+1.create a instance
+2.create file on vscode
+
+version: '3'
+services:
+  webserver:
+    image: mayurpandit25/devops:latest
+    ports:
+      - 8080:8080
+  appserver:
+    image: httpd:latest
+    ports:
+      - 80:80
+  dbserver:
+    image: mysql:latest
+    ports:
+      - 3306:3306
+    environment:
+      - MYSQL_ROOT_PASSWORD=admin123
+
+3.git add .
+4.git commit -m "dockercompose.yml"
+5.git push origin master
+
+6.go to server
+7.git clone (paste the link of repo)
+8.cd (directory)
+9.docker compose up
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**docker-compose.yml:-2
+
+version: '3.9'
+services:
+  nginx-server:
+    image: nginx:latest  
+    ports:
+      - "80:80"  
+    volumes:
+      - ./nginx-config:/etc/nginx/conf.d  ------------------------Mount a local directory containing Nginx configuration files
+      - ./nginx-html:/usr/share/nginx/html  ----------------------Mount a local directory containing static website files
+    restart: always  -------------------------------------------- Always restart the container if it stops for any reason
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**docker-compose.yml:-3---nginx
+
+version: '3.9'
+services:
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8081:80" 
+    volumes:
+      - ./nginx-config:/etc/nginx/conf.d  
+    depends_on:
+      - database
+
+  database:
+    image: mysql:latest 
+    environment:
+      - MYSQL_ROOT_PASSWORD=your_root_password  
+      - MYSQL_DATABASE=your_database_name      
+    volumes:
+      - ./database-data:/var/lib/mysql       
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**docker-compose.yml:-3--tomcat
+
+version: '3.9'
+services:
+  tomcat:
+    image: tomcat:latest
+    ports:
+      - "8080:8080"  
+    volumes:
+      - ./webapps:/usr/local/tomcat/webapps  
+    environment:
+      - JAVA_OPTS=-Xmx512m 
+ 
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+**docker-compose.yml:-4-----To run all the containers
+
+version: '3.9'
+services:
+  httpd:
+    image: httpd:latest
+    ports:
+      - "80:80" 
+    volumes:
+      - ./httpd-config:/usr/local/apache2/conf  
+
+  tomcat:
+    image: tomcat:latest
+    ports:
+      - "8080:8080"  
+    volumes:
+      - ./webapps:/usr/local/tomcat/webapps 
+    environment:
+      - JAVA_OPTS=-Xmx512m  
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "8000:80"  
+    volumes:
+      - ./nginx-config:/etc/nginx/conf.d  
+
+  mysql:
+    image: mysql:latest
+    ports:
+      - "3306:3306"  
+    environment:
+      - MYSQL_ROOT_PASSWORD=your_root_password  
+    volumes:
+      - ./mysql-data:/var/lib/mysql 
+
+=======================================================================================================================================================================
+
+**DOCKER NETWORKING:-
+
+    Docker networking is a way to connect containers to each other and to the host system so they can communicate easily.  
+
+example:- docker network connect <network_name> <container_name>
+
+
+**Network drivers:-
+    Docker’s networking subsystem is pluggable, using drivers. Several drivers exist by default, and provide core networking functionality:
+
+-------------------------------------------------------------------------
+
+bridge: 
+1.Creates an internal network on the same host.
+2.Containers can talk to each other on that host only.
+3.Best for local container-to-container communication.
+
+example:- 1.docker network create my_bridge
+          2.docker run -d -P --name container1 --network my_bridge nginx
+
+-------------------------------------------------------------------------
+
+Host: 
+1.No isolation → container uses host’s network directly.
+2.Container shares host IP and ports.
+3.Faster networking but less secure.
+
+example:- 1.docker run -d --name container1 --network host nginx
+
+-------------------------------------------------------------------------
+
+Overlay:
+1.Connects containers across multiple Docker nodes (Swarm).
+2.Creates a virtual network over hosts.
+3.Used for distributed or cluster apps.
+
+example:- 1.docker swarm init
+          2.docker network create -d overlay my_overlay
+	  3.docker service create --name web --network my_overlay nginx
+
+-------------------------------------------------------------------------
+
+Ipvlan: 
+1.Gives full control of IP addressing.
+2.Each container gets an IP from parent interface.
+3.Good for underlay network integration.
+
+example:-1.docker network create -d ipvlan \
+           --subnet=192.168.1.0/24 \
+           --gateway=192.168.1.1 \
+           -o parent=eth0 \
+           my_ipvlan
+         2.docker run -d --name ipvlan_c --network my_ipvlan nginx
+
+-------------------------------------------------------------------------
+
+Macvlan: 
+1.Each container gets its own MAC address like a physical device.
+2.Looks like a separate machine on the LAN.
+3.Useful for legacy apps needing Layer-2 access.
+
+example:- 1.docker network create -d macvlan \
+            --subnet=192.168.1.0/24 \
+            --gateway=192.168.1.1 \
+            -o parent=eth0 my_macvlan
+          2.docker run -d --name macvlan_c --network my_macvlan nginx
+
+-------------------------------------------------------------------------
+
+None: 
+1.No networking at all.
+2.Fully isolated container (no internet, no other containers).
+3.Used for security or testing network-less apps.
+
+example:-1.docker run -d --name isolated --network none alpine sleep 1000
+
+=======================================================================================================================================================================
+
+Key points to remember:-
+
+===========>>>
+
+FROM ubuntu:latest
+RUN apt install nginx -y
+CMD ["nginx","-g","daemon off;"]
+
+
+Note:- if u install the nginx then u have to run the CMD command to start the nginx ---> ["nginx","-g","daemon off;"]
+
+FROM nginx:latest
+COPY index.html /usr/share/nginx/html/
+EXPOSE 80
+
+Note:- if u already give the nginx as a base image then u dont have to run the cmd command because nginx has already know how to start itself.
+
+=======================================================================================================================================================================
+
+DOCKER SCOUT
+   docker scout is a security & vulnerability analysis tool by docker
+
+Docker Scout analyzes your Docker images and tells you:
+1.Known security vulnerabilities (CVEs)
+2.Outdated or risky base images
+3.Dependency risks (OS packages & language libs)
+4.How to reduce image risk (suggests safer versions) 
+
+commands:-
+1.docker scout quickview nginx
+2.docker scout cves nginx
+3.docker scout recommendations nginx
+
+=======================================================================================================================================================================
+
+DOCKER INIT 
+  its a docker tools helps us to quickly create the docker-related files.
+
+It automatically generates the...
+1.Dockerfile
+2..dockerignore
+3.docker-compose.yml
+
+commands:-
+1.docker init
+
+=======================================================================================================================================================================
+
+PATHS FOR THE NGINX / HTTPD
+
+For nginx images ==>>
+
+when i install nginx from ubuntu then assign /var/www/html these path also start the nginx using cmd
+
+#FROM ubuntu:latest
+#RUN apt update -y && \
+#    apt install nginx -y
+#COPY index.html /var/www/html/index.html
+#EXPOSE 80
+#CMD ["nginx","-g","daemon off;"]
+
+But when i install nginx from base image then the path is /usr/share/nginx/html/ and the nginx already start by itself
+
+#FROM nginx:latest
+#COPY index.html /usr/share/nginx/html/index.html
+#EXPOSE 80
+
+===========================================================================================================================
+
+For httpd images ==>>
+
+when i install httpd from ubuntu then assign /var/www/html these path also start the httpd using cmd
+
+#FROM ubuntu:latest
+#RUN apt update -y && \
+#    apt install apache2 -y
+#COPY index.html /var/www/html/index.html
+#EXPOSE 80
+#CMD ["apache2ctl","-D","FOREGROUND"]
+
+when i install httpd from base image then the path is /usr/local/apache2/htdocs/ and the httpd already start by itself
+
+#FROM httpd:2.4
+#COPY index.html /usr/local/apache2/htdocs/index.html
+#EXPOSE 80
+
+=======================================================================================================================================================================
+

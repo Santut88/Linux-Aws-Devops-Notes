@@ -1,0 +1,82 @@
+							====>>> Deployment with Django application <====
+
+***********************************************************************************************************************************************************************
+
+1.git clone https://github.com/mayurpandit25/django-notes-app.git
+2.cd django-notes-app
+3.docker build -t Django .
+4.docker tag Django mayurpandit25/Django:v1
+5.docker login -u mayurpandit25
+6.docker push mayurpandit25/Django:v1
+
+7.mkdir k8s
+8.cd k8s
+9.vim namespace.yml
+
+apiVersion: v1
+kind: Namespace
+metadata: 
+  name: notes-app
+
+10.vim deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+  name: notes-app
+  labels: 
+    app: notes-app
+    env: devops
+  namespace: notes-app
+spec: 
+  replicas: 1
+  selector: 
+    matchLabels: 
+      app: notes-app
+      env: devops
+  template: 
+    metadata: 
+      name: notes-app
+      labels: 
+        app: notes-app
+        env: devops
+    spec: 
+      containers: 
+      - name: notes-app
+        image: mayurpandit25/Django:v1
+        ports: 
+        - name: myport
+          containerPort: 8000
+
+11.vim service.yml
+
+apiVersion: v1
+kind: Service
+metadata: 
+  name: my-svc
+  labels: 
+    app: notes-app
+    env: devops
+spec: 
+  type: ClusterIP
+  selector: 
+    app: notes-app
+  ports: 
+  - name: myport
+    protocol: TCP 
+    port: 8000
+    targetPort: 8000
+
+12.kubectl apply -f namespace.yml
+13.kubectl apply -f deployment.yml
+14.kubectl apply -f service.yml
+
+15.kubectl get ns
+16.kubectl get pods -o wide -n notes-app
+17.kubectl get svc -o wide -n notes-app
+
+18.kubectl port-forward service/my-svc -n notes-app 8000:8000 --address=0.0.0.0
+
+19.(public_ip):8000
+
+***********************************************************************************************************************************************************************

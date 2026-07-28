@@ -1,0 +1,58 @@
+implement jenkins in k8s cluster and create a standard pipeline (checkout,build,push)
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.install the jenkins on the minikube with helm 
+   1.helm repo add jenkins https://charts.jenkins.io ---------#add the jenkins repo
+   2.helm repo update            -----------------------------#update the repo
+   3.helm install jenkins jenkins/jenkins --------------------#install the jenkins 
+
+2.to get the password run these command
+   kubectl get secret --namespace default jenkins -o jsonpath="{.data.jenkins-admin-password}" | base64 --decode
+
+3.to get the jenkins url run these command
+   minikube service --namespace default jenkins
+
+4.{url:port} 
+
+5.store the dockerhub-credentials in jenkins
+   < manage jenkins----> credentials-----> add credentials------> kind as secret text -----> create pat in dockerhub & paste -----> id (dockerhub-credentials-id) >
+
+7.also change the docker.sock permissions
+  { chown jenkins:jenkins /var/run/docker.sock }
+
+8.create a pipiline
+
+pipeline {
+    agent any
+
+    stages {
+        stage('checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/mayurpandit25/docker-.git'
+            }
+        }
+        stage('docker build') {
+            steps {
+                sh '''
+                docker build -t mayurpandit25/demopipline:latest .
+                '''
+            }
+        }
+        stage('docker push') {
+            steps {
+                script {
+                    withCredentials([string(credentialsId: 'dockerhub-credentials-id', variable: 'DOCKERHUB_CREDENTIALS')]) {
+                        sh "echo \$DOCKERHUB_CREDENTIALS | docker login --username mayurpandit25 --password-stdin"
+                        sh "docker push mayurpandit25/demopipline:latest"
+                    }
+                }
+            }
+        }
+    }
+}
+
+9.build now
+10.check it on dockerhub
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------

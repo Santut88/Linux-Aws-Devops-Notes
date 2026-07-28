@@ -1,0 +1,25 @@
+docker three tier architecture { simple host the wordpress application }
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1.create a mysql_container
+  { docker run -dit --name db -e MYSQL_ROOT_PASSWORD=123 -e MYSQL_DATABASE=mydb MYSQL_USER=mayur MYSQL_PASSWORD=123 mysql:latest }
+
+2.create a wokdpress_container
+  { docker run -dit --name mywp -p 8080:80 wordpress:latest }
+
+3.go to console and add the 8080 on the sg
+ 
+4.heat the { public_ip:8080 }
+
+5.then add the details 
+Database Name=
+Username=
+Password=
+Database Host=
+
+6.and create a simple wordpress 
+
+7.check the data on the mysql wheather it is save or not
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------

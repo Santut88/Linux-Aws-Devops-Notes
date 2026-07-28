@@ -1,0 +1,97 @@
+Resource Quota practical:-
+
+******************************************************************************
+
+1.namespace.yml
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: devops
+
+-------------------------------------------
+
+2.resourcequota.yml
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: devops-quota
+  namespace: devops
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.cpu: "2"
+    limits.memory: 2Gi
+    pods: "5"
+
+-------------------------------------------
+
+3.deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  namespace: devops
+  labels:
+    app: nginx
+    env: devops
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+      env: devops
+  template:
+    metadata:
+      labels:
+        app: nginx
+        env: devops
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          ports:
+            - name: nginx-port
+              containerPort: 80
+          resources:
+            requests:
+              cpu: "200m"      # Each pod requests 0.2 CPU
+              memory: "256Mi"  # Each pod requests 256Mi memory
+            limits:
+              cpu: "500m"      # Each pod can use up to 0.5 CPU
+              memory: "512Mi"  # Each pod can use up to 512Mi memory
+          volumeMounts:
+            - name: nginx-volume
+              mountPath: /usr/share/nginx/html
+      volumes:
+        - name: nginx-volume
+          emptyDir: {}
+
+
+4.kubectl apply -f namespace.yml
+5.kubectl apply -f resourcequota.yml
+6.kubectl apply -f deployment.yml
+
+7.kubectl get pods -o wide -n devops
+
+******************************************************************************
+
+✅ How They Work Together
+
+Namespace (devops) contains a ResourceQuota that defines total allowed resources.
+
+Deployment runs 2 replicas (pods).
+
+Each pod uses:
+    1.Requests: 0.2 CPU, 256Mi
+    2.Limits: 0.5 CPU, 512Mi
+      → 2 pods = total request 0.4 CPU, 512Mi (under quota ✅)
+
+If you try to create more pods or higher limits that exceed the quota, Kubernetes will block it with an error like:
+
+Error from server (Forbidden): exceeded quota: devops-quota
+
+******************************************************************************

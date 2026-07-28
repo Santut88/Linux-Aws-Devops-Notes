@@ -1,0 +1,28 @@
+ENVIRONMENTAL VARIABLES JENKINS:-
+
+#######################################################################################################################################################################
+
+(PRE-DEFINED VARIABLEs)
+
+1.create a job
+  1.name ---- myjob
+  2.freestyle
+  3.execute shell ---> echo $WORKSPACE
+  4.save and build
+
+---------------------------------------------------------------------------------
+
+GLOBAL VARIABLE:-
+
+1.manage Jenkins ----> system ----> global properties ----> environment variables
+  { name ---> server 
+    value --> Jenkins }
+
+2.create a job
+  1.name ---- myjob
+  2.freestyle
+  3.execute shell ---> echo $server
+  4.save and build
+
+#######################################################################################################################################################################
+

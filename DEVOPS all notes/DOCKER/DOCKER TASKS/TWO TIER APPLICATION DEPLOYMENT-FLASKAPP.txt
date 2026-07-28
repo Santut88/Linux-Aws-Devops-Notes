@@ -1,0 +1,104 @@
+                                                               **TWO TIER APPLICATION DEPLOYMENT**
+
+=======================================================================================================================================================================
+
+**TWO TIER APPLICATION DEPLOYMENT WITH DOCKER**
+
+1.git clone https://github.com/mayurpandit25/two-tier-flask-app.git
+2.cd two-tier-flask-app
+3.rm -rf Dockerfile
+
+----------------------------------------------------------------------------
+
+4.vim Dockerfile
+
+# Use an official Python runtime as the base image
+FROM python:3.9-slim
+
+# Set the working directory in the container
+WORKDIR /app
+
+# install required packages for system
+RUN apt-get update \
+    && apt-get upgrade -y \
+    && apt-get install -y gcc default-libmysqlclient-dev pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy the requirements file into the container
+COPY requirements.txt .
+
+# Install app dependencies
+RUN pip install mysqlclient
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the rest of the application code
+COPY . .
+
+# Specify the command to run your application
+CMD ["python", "app.py"]
+
+
+5.docker build -t flaskapp .
+
+6.docker images
+[root@ip-172-31-20-224 two-tier-flask-app]# docker images
+REPOSITORY   TAG       IMAGE ID       CREATED          SIZE
+flaskapp     latest    69b80e2bd35a   37 minutes ago   391MB
+
+---------------------------------------------------------------------------------------------------
+
+6.docker network create two-tier
+7.docker network ls
+
+1.docker run -d -p 5000:5000 --network=two-tier --name flaskapp -e MYSQL_HOST=mysql -e MYSQL_USER=admin -e MYSQL_PASSWORD=admin -e MYSQL_DB=mydb flaskapp:latest
+
+2.docker run -d -p 3306:3306 --network=two-tier --name mysql -e MYSQL_DATABASE=mydb -e MYSQL_USER=admin -e MYSQL_PASSWORD=admin -e MYSQL_ROOT_PASSWORD=admin mysql:5.7
+
+---------------------------------------------------------------------------------------------------
+
+8.click on the instance and add the port 5000 in the security group 
+   {public_ip:5000}
+
+MySQLdb.ProgrammingError: (1146, "Table 'mydb.messages' doesn't exist") -------> the error indicates that there is no table
+
+Note:-
+there is also one error is that if u not create the containers on the same network then you will get also error that's why we create the container on the same network
+
+---------------------------------------------------------------------------------------------------
+
+9.docker ps
+10.docker exec -it mysql bash
+    mysql -u admin -padmin  
+    use mydb;
+
+CREATE TABLE messages (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    message TEXT
+);
+select * from messages;
+
+---------------------------------------------------------------------------------------------------
+
+11.{public_ip:5000}
+  
+12.check it on the mysql
+   select * from messages;
+
+---------------------------------------------------------------------------------------------------
+
+12.then push the image on the dockerhub
+
+1.docker tag flaskapp mayurpandit25/flaskapp:latest
+2.docker login 
+3.docker push mayurpandit25/flaskapp:latest
+
+=======================================================================================================================================================================
+
+
+
+
+
+
+
+
+

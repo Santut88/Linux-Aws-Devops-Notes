@@ -1,0 +1,362 @@
+SCENARIO-BASED QUESTIONS AND ANSWERS
+
+======================================================================================================================================================================
+
+1.you have an application deployed on Kubernetes that is experiencing increased traffic. How would you scale the application to handle the increase load?
+
+----> we can use the autoscaling to increase or decrease the pod to handle the traffic
+
+1.Horizontal scaling:- 
+   if the bottleneck is cpu or memory i would scale the application horizontally by increasing the number of replicas using a horizontal pod autoscaler
+
+2.Vertical autoscaling:-
+   if the bottleneck is resource-specific. i would vertically scale the application by upgrading the resources allocated to each pod.
+
+3.Monitor and validate:-
+   after scaling we can monitor the application performance to ensure the desired scalability is achieved without impacting stability.
+
+======================================================================================================================================================================
+
+2.While troubleshooting a networking issue in the cluster, you noticed kube-proxy in the logs. what is the role of kube-proxy in cluster?
+---->
+
+1.kubeproxy is a component in the worker node that basically maintains the networks
+2.it runs on each node.
+3.it is also responsible for the communication between the two pods as well as the services that exposes the pods
+
+======================================================================================================================================================================
+
+3.your team is planning a high-availability Kubernetes cluster. Describe the process and considerations for designing a high availability Kubernetes cluster.
+---->
+
+1.multi-master setup
+   we deployed multiple master nodes across three availability zones to ensure redundancy and fault tolerance. These setup prevents a single point of failure at the master level.
+
+2.etcd distribution
+   we distributed etcd members across the availability zones in a similar fashion as the master nodes. This ensures data redundancy and resilience against zone failures.
+
+3.Load balancing
+   we configured a tcp load balancer to evenly distribute API requests among the api servers. This setup eliminates the risk of a single API server becoming a bottle      neck point of failure.
+
+4.node-auto repair
+   we enabled node auto-repair feature provided by Kubernetes engine 
+
+======================================================================================================================================================================
+
+4.In your Kubernetes environment, a master or worker node suddenly fails. what happens when the master or the worker node fails.
+---->
+
+Master-node failure:-
+If the master node fails, running applications continue, but scheduling and cluster management stop.
+
+Worker-node failure:-
+If a worker node fails, Kubernetes marks it NotReady, evicts the Pods, and recreates them on healthy nodes within a few minutes.
+
+======================================================================================================================================================================
+
+5.How does a ingress help in Kubernetes.
+--->
+
+1.ingress can expose our http and https routes from outside of the cluster to the services within the cluster
+2.it acts as a load balancer to the Kubernetes cluster
+3.provides the path-based routing, ssl termination and LB etc
+4.as well as the cost optimisation
+
+======================================================================================================================================================================
+
+6.Your are selecting a service to expose your application hosted on the Kubernetes. List the different types of services in Kubernetes.
+--->
+
+Cluster IP:- 
+1.Default service type
+2.Accessible only inside the cluster
+3.Used for internal communication between Pods
+4.Example: Backend service used by frontend 
+
+Node Port:-
+1.Exposes the service on a static port
+2.Accessible from outside the cluster using
+  NodeIP:NodePort
+4.Example: Testing an app from browser
+
+LoadBalancer:-
+1.Creates an external load balancer (cloud only)
+2.Automatically distributes traffic to Pods
+3.Example: Public production application 
+
+External Name:- 
+1.Maps the service to an external DNS name
+2.No Pods or selectors involved
+3.Example: Accessing an external database or API
+
+======================================================================================================================================================================
+
+7.what do you know about Headless service.
+--->
+
+1.its a type of service that doesn't allocate a cluster ip.
+2.This service is useful for stateful applications such as databases like MySQL and MongoDB, where it is important to maintain a consistent network identity for each instance.
+3.With a headless service, kube-proxy is not used for load balancing and clients connect directly to the Pods.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-headless
+spec:
+  clusterIP: None
+  selector:
+    app: mysql
+  ports:
+  - port: 3306
+    targetPort: 3306
+
+======================================================================================================================================================================
+
+8.your manager has instructed you to run several scripts before starting the main application in your Kubernetes pod and suggested using init containers. What is the init container
+--->
+1.init containers are specialised containers that run before app containers in a pod.
+2.init containers always run to completion.
+3.if a pods inits container fails , k8s repeatedly restarts the pod until the init container succeeded.
+4.init container do not support readiness probe.
+
+use cases:-
+1.seeding a database
+2.deploying application launch until the dependencies are ready.
+3.clone git repository into a volume.
+4.generate configuration file dynamically.
+5.for running script
+6.for setting up the network configuration
+7.also for downloading the configuration files
+
+======================================================================================================================================================================
+
+9.A critical application running on one of nodes is not working properly. How do you monitor applications in Kubernetes.
+--->
+
+Applications in Kubernetes are monitored using Pod status, logs, resource metrics, health probes, and monitoring tools like Prometheus and Grafana to detect failures and performance issues.
+
+1.Check Pod status
+2.Analyze logs
+3.Monitor CPU & memory
+4.Use Prometheus & Grafana for monitoring 
+5.Configure probes & alerts
+
+======================================================================================================================================================================
+
+10.Your manager read an article on gitops and want you to do POC on it. What is GitOps and how do you implement it.
+--->
+
+1.gitops is a practice where all Kubernetes configuration, including manifests and helm charts, is stored in a git repo.
+2.changes to the configuration trigger automated deployment pipelines, ensuring that the clusters desired state matches the code in the repository.
+3.tools like argocd can be used to implement it.
+
+======================================================================================================================================================================
+
+11.What is argocd and its architecture.
+--->
+  argocd is a gitops continuous delivery tool that pulls the application code from the repository and sync to the Kubernetes cluster.
+
+Architecture of argocd
+1.Git repository
+2.API server
+3.repository server
+4.application controller
+5.Argocd UI
+6.kubernetes cluster
+
+======================================================================================================================================================================
+
+12.company is very concerned about securing clusters. list some security measures that you can take while using Kubernetes.
+---->
+
+1.RBAC
+   Restricts access to cluster resources based on user roles and permissions.
+
+2.network policies
+   control pod to pod and external communication
+
+3.containers security
+   ensure secure runtimes and image scanning
+
+4.secrets management
+   protect sensitive data using Kubernetes secrets
+
+5.audit logging
+   Track and monitor cluster activities for security analysis.
+
+6.update and patching
+   maintain components and nodes current version
+
+7.Third-Party security tools
+   Use specialized Kubernetes security solutions for enhanced protection.
+
+Kubernetes clusters can be secured using RBAC, network policies, container security practices, secrets management, audit logging, regular updates, and third-party security tools.
+
+======================================================================================================================================================================
+
+13.Explain Kubernetes RBAC
+--->
+
+RBAC (Role-Based Access Control) is a method of controlling access to Kubernetes resources based on the roles assigned to users or service accounts.
+
+1.role is nothing but the set of rules
+2.it works like a iam user
+3.It works with identities like users, groups, or service accounts that make requests to the API server.
+4.Verbs (actions) → Resources (objects) → Subject (user/service account)
+The role is attached to the subject using a Role Binding or ClusterRoleBinding.
+
+======================================================================================================================================================================
+
+14.How do you perform maintenance on the k8s node
+--->
+
+1.Cordon the node
+  use kubectl cordon <node_name> to mark the node unschedulable.
+
+2.evict the pods gracefully using
+  kubectl drain <node_name> --ignore-daemonsets
+
+3.perform maintenance tasks.
+
+4.reboot the node
+
+5.Uncordon the node
+  user kubectl uncordon <node_name> to allow pods to schedule again.
+
+6.verify node status 
+  kubectl get nodes
+
+Node maintenance in Kubernetes is done by cordoning the node, draining Pods, performing maintenance, uncordoning the node and then verify the status.
+
+======================================================================================================================================================================
+
+15.Explain DaemonSets.
+---->
+
+1.DaemonSet is a pod which is running continuously in the background and can be created on every node.
+2.DaemonSets are commonly used for node-level services.
+3.generally used for log collection, monitoring agents, and networking components.
+
+======================================================================================================================================================================
+
+16.A junior engineer working with database on k8s is confused and asks you to differentiate between configmaps and secrets.
+---->
+
+ConfigMap
+Canfigmap can stored the data in the plain text form which not sensitive and generally we can used the configmaps for passing the variables in the manifests.
+
+Secrets
+Secrets can be stored the data in the base64 encoded form which is basically a sensitive data and can be used secrets for passing the variables like passwords, api tokens on the manifests
+
+======================================================================================================================================================================
+
+17.What is the purpose of the operators
+---->
+
+1.A Kubernetes Operator is used to package, deploy, and manage applications automatically on Kubernetes.
+2.It uses the Kubernetes API and custom controllers to handle tasks like deployment, scaling, upgrades, and self-healing in a declarative way.
+
+Example:-
+The Prometheus operator automates the deployment and management of Prometheus monitoring instance on Kubernetes, handling tasks such as configuration, scaling, and self-healing, there by simplifying the monitoring of Kubernetes clusters.
+
+======================================================================================================================================================================
+
+18.How you can run a pod on a specific node.
+---->
+1.node affinity ----> Advanced rules (preferred / required scheduling)
+2.node selector ----> Simple key-value matching
+2.nodeName ---------> Force Pod to run on a specific node (not recommended for production)
+
+EXAMPLE:
+1.simply we can label a node 
+  kubectl label node <node_name> name=Frontend
+
+2.Then in the manifest simple we can assign the the label name
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-pod
+spec:
+  nodeSelector:
+    name: frontend
+  containers:
+  - name: nginx
+    image: nginx
+
+3.This ensures the Pod is scheduled only on the node with label name=frontend
+
+======================================================================================================================================================================
+
+19.suppose a pod exceeds its memory limit what signal will be sent to the process
+----> 
+
+1.when a pod exceeds its memory limit the kernels out-of-memory (OOM) killer may send the SIGKILL signal to the process terminating it immediately
+
+2.so in Kubernetes, when a container in a pod is terminated due to memory limits being exceeded, then container runtime (eg. Docker, containerd) may send the SIGKILL signal to the main process within the container leading to its immediate termination.
+
+======================================================================================================================================================================
+
+20.you need to ensure that a specific pod remains operational at all times. How to make sure that pod is always running.
+---->
+
+1.A liveness probe that always checks the application in the container is running and functioning 
+2.if the checks fails the container gets restarted.
+3.This is ideal in many scenarios where the container is running but somehow the application inside a container crashes.
+
+“To ensure a pod is always running, deploy it using a Deployment controller, configure liveness and readiness probes for health checks, and optionally use a Pod Disruption Budget to guarantee availability during maintenance.”
+
+# Liveness Probe: Restarts container if app is unhealthy
+livenessProbe:
+  httpGet:
+    path: /
+    port: 80
+  initialDelaySeconds: 10
+  periodSeconds: 5
+
+======================================================================================================================================================================
+
+21.What you will do to upgrade a Kubernetes cluster.
+---->
+
+1.Check current cluster version
+  kubectl version
+
+2.Take etcd backup before ungrading
+
+3.upgrade the control plane (maste-node)
+
+4.Drain the worker node (safely evict pods)
+  kubectl drain <worker-node> --ignore-daemonsets
+
+5.Upgrade Worker Node
+
+6.Uncordon Worker Node (allow scheduling again)
+  kubectl uncordon <worker-node>
+
+7.Verify Cluster Health
+  kubectl get nodes
+
+I upgrade a Kubernetes cluster by backing up etcd, upgrading the control plane first, then draining and upgrading worker nodes one by one, and finally verifying cluster health.
+
+Backup → Upgrade control plane → Drain workers → Upgrade workers → Verify cluster
+
+======================================================================================================================================================================
+
+22.Why should we use custom namespace
+---> 
+
+1.namespaces are nothing but the logical isolated area in the cluster
+2.with these namespace we can separate production and the development environments.
+3.These makes easier to manage and maintain your resources within the cluster & also provides the security and the resource isolation.
+
+======================================================================================================================================================================
+
+23.can u schedule the pods to the node if the node is tainted.
+--->
+
+1.bydefault we can not schedule the pods on the nodes if the pods is tainted.
+2.but with a tolerations we can create the pods on the tainted nodes.
+3.tolarations are basically ignores the certain taint, allowing the schedular to schedule a pod on the tainted node.
+
+======================================================================================================================================================================

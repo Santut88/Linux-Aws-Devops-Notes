@@ -1,0 +1,17 @@
+BUILD AFTER OTHER PROJECTS ARE BUILD
+
+#######################################################################################################################################################################
+
+
+1.create a first pipeline
+   1.name--------> pipeline-1
+   2.do not build the pipeline
+
+2.create a 2nd pipeline
+   1.name--------> pipeline-2
+   2.Build after other projects are built
+         1.project to watch----> pipeline-1
+
+3.build the 1st pipeline when you build the 1st pipeline and its completed the 2nd pipeline automatically triggered.
+
+#######################################################################################################################################################################
